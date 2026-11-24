@@ -1,0 +1,89 @@
+package repository
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+
+	"github.com/vaskoyudha/krsync/internal/model"
+)
+
+type SemesterRepo struct {
+	DB *sql.DB
+}
+
+const kolomSemester = `id, tahun_ajaran, periode, status_periode,
+	DATE_FORMAT(tanggal_mulai,'%Y-%m-%d'), DATE_FORMAT(tanggal_selesai,'%Y-%m-%d')`
+
+func scanSemester(row interface{ Scan(...any) error }) (model.Semester, error) {
+	var s model.Semester
+	err := row.Scan(&s.ID, &s.TahunAjaran, &s.Periode, &s.StatusPeriode, &s.TanggalMulai, &s.TanggalSelesai)
+	return s, err
+}
+
+func (r *SemesterRepo) Semua(ctx context.Context) ([]model.Semester, error) {
+	rows, err := r.DB.QueryContext(ctx,
+		"SELECT "+kolomSemester+" FROM semester ORDER BY tahun_ajaran DESC, periode")
+	if err != nil {
+		return nil, fmt.Errorf("daftar semester: %w", err)
+	}
+	defer rows.Close()
+
+	var hasil []model.Semester
+	for rows.Next() {
+		s, err := scanSemester(rows)
+		if err != nil {
+			return nil, fmt.Errorf("scan semester: %w", err)
+		}
+		hasil = append(hasil, s)
+	}
+	return hasil, rows.Err()
+}
+
+func (r *SemesterRepo) CariByID(ctx context.Context, id int64) (model.Semester, error) {
+	s, err := scanSemester(r.DB.QueryRowContext(ctx,
+		"SELECT "+kolomSemester+" FROM semester WHERE id = ?", id))
+	if errors.Is(err, sql.ErrNoRows) {
+		return s, model.ErrNotFound
+	}
+	if err != nil {
+		return s, fmt.Errorf("cari semester %d: %w", id, err)
+	}
+	return s, nil
+}
+
+// Aktif mengembalikan semester terbaru yang belum SELESAI.
+func (r *SemesterRepo) Aktif(ctx context.Context) (model.Semester, error) {
+	s, err := scanSemester(r.DB.QueryRowContext(ctx, `
+		SELECT `+kolomSemester+` FROM semester
+		WHERE status_periode <> 'SELESAI'
+		ORDER BY tahun_ajaran DESC, periode DESC LIMIT 1`))
+	if errors.Is(err, sql.ErrNoRows) {
+		return s, model.ErrNotFound
+	}
+	if err != nil {
+		return s, fmt.Errorf("semester aktif: %w", err)
+	}
+	return s, nil
+}
+
+func (r *SemesterRepo) Tambah(ctx context.Context, s model.Semester) (int64, error) {
+	res, err := r.DB.ExecContext(ctx, `
+		INSERT INTO semester (tahun_ajaran, periode, status_periode, tanggal_mulai, tanggal_selesai)
+		VALUES (?, ?, ?, ?, ?)`,
+		s.TahunAjaran, s.Periode, s.StatusPeriode, s.TanggalMulai, s.TanggalSelesai)
+	if err != nil {
+		return 0, fmt.Errorf("tambah semester: %w", err)
+	}
+	return res.LastInsertId()
+}
+
+func (r *SemesterRepo) UbahStatus(ctx context.Context, id int64, status string) error {
+	res, err := r.DB.ExecContext(ctx,
+		"UPDATE semester SET status_periode = ? WHERE id = ?", status, id)
+	if err != nil {
+		return fmt.Errorf("ubah status semester %d: %w", id, err)
+	}
+	return pastikanAdaBaris(res)
+}

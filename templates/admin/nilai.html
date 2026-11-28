@@ -1,0 +1,70 @@
+{{define "content"}}
+<h1>Input Riwayat Nilai Mahasiswa</h1>
+
+<form method="post" action="/admin/nilai" class="card form-grid">
+  <h2>Simpan Nilai</h2>
+  <label>Mahasiswa
+    <select name="mahasiswa_id" required>
+      {{range .MahasiswaList}}
+      <option value="{{.ID}}">{{.NIM}} — {{.Nama}}</option>
+      {{end}}
+    </select>
+  </label>
+  <label>Mata Kuliah
+    <select name="mk_id" required>
+      {{range .MKList}}
+      <option value="{{.ID}}">{{.Kode}} — {{.Nama}}</option>
+      {{end}}
+    </select>
+  </label>
+  <label>Semester
+    <select name="semester_id" required>
+      {{range .SemesterList}}
+      <option value="{{.ID}}">{{.TahunAjaran}} {{.Periode}}</option>
+      {{end}}
+    </select>
+  </label>
+  <label>Nilai Huruf
+    <select name="nilai_huruf" required>
+      <option value="A">A (4.00)</option>
+      <option value="AB">AB (3.50)</option>
+      <option value="B">B (3.00)</option>
+      <option value="BC">BC (2.50)</option>
+      <option value="C">C (2.00)</option>
+      <option value="D">D (1.00)</option>
+      <option value="E">E (0.00)</option>
+    </select>
+  </label>
+  <label>Nilai Indeks
+    <input type="number" step="0.01" min="0" max="4" name="nilai_indeks" value="4.00" required>
+  </label>
+  <button type="submit" class="btn">Simpan Nilai</button>
+</form>
+
+<table class="tbl">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Mahasiswa ID</th>
+      <th>Mata Kuliah</th>
+      <th>Huruf</th>
+      <th>Indeks</th>
+      <th>Final</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{range .Daftar}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.MahasiswaID}}</td>
+      <td>{{.MkNama}}</td>
+      <td>{{.NilaiHuruf}}</td>
+      <td>{{printf "%.2f" .NilaiIndeks}}</td>
+      <td>{{if .IsFinal}}Ya{{else}}Belum{{end}}</td>
+    </tr>
+    {{else}}
+    <tr><td colspan="6">Pilih mahasiswa atau belum ada riwayat nilai.</td></tr>
+    {{end}}
+  </tbody>
+</table>
+{{end}}

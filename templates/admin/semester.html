@@ -1,0 +1,58 @@
+{{define "content"}}
+<h1>Kelola Semester</h1>
+
+<form method="post" action="/admin/semester" class="card form-grid">
+  <h2>Tambah Semester</h2>
+  <label>Tahun Ajaran
+    <input type="text" name="tahun_ajaran" placeholder="2025/2026" required>
+  </label>
+  <label>Periode
+    <select name="periode" required>
+      <option value="GANJIL">GANJIL</option>
+      <option value="GENAP">GENAP</option>
+    </select>
+  </label>
+  <label>Status Periode
+    <select name="status_periode" required>
+      <option value="PENGISIAN_KRS">PENGISIAN_KRS</option>
+      <option value="PERKULIAHAN">PERKULIAHAN</option>
+      <option value="MASA_PERUBAHAN_KRS">MASA_PERUBAHAN_KRS</option>
+      <option value="SELESAI">SELESAI</option>
+    </select>
+  </label>
+  <label>Tanggal Mulai
+    <input type="date" name="tanggal_mulai" required>
+  </label>
+  <label>Tanggal Selesai
+    <input type="date" name="tanggal_selesai" required>
+  </label>
+  <button type="submit" class="btn">Simpan Semester</button>
+</form>
+
+<table class="tbl">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Tahun Ajaran</th>
+      <th>Periode</th>
+      <th>Status</th>
+      <th>Mulai</th>
+      <th>Selesai</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{range .Daftar}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.TahunAjaran}}</td>
+      <td>{{.Periode}}</td>
+      <td>{{.StatusPeriode}}</td>
+      <td>{{.TanggalMulai}}</td>
+      <td>{{.TanggalSelesai}}</td>
+    </tr>
+    {{else}}
+    <tr><td colspan="6">Belum ada data semester.</td></tr>
+    {{end}}
+  </tbody>
+</table>
+{{end}}

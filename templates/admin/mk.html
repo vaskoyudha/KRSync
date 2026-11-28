@@ -1,0 +1,56 @@
+{{define "content"}}
+<h1>Kelola Mata Kuliah</h1>
+
+<form method="post" action="{{if .Edit}}/admin/mk/{{.Edit.ID}}/edit{{else}}/admin/mk{{end}}" class="card form-grid">
+  <h2>{{if .Edit}}Ubah Mata Kuliah{{else}}Tambah Mata Kuliah{{end}}</h2>
+  <label>Kurikulum
+    <select name="kurikulum_id" required>
+      {{range .KurikulumList}}
+      <option value="{{.ID}}" {{if $.Edit}}{{if eq $.Edit.KurikulumID .ID}}selected{{end}}{{end}}>{{.Kode}} — {{.Nama}}</option>
+      {{end}}
+    </select>
+  </label>
+  <label>Kode MK
+    <input type="text" name="kode" value="{{if .Edit}}{{.Edit.Kode}}{{end}}" placeholder="IF101" required>
+  </label>
+  <label>Nama Mata Kuliah
+    <input type="text" name="nama" value="{{if .Edit}}{{.Edit.Nama}}{{end}}" required>
+  </label>
+  <label>SKS
+    <input type="number" name="sks" min="1" max="6" value="{{if .Edit}}{{.Edit.SKS}}{{else}}3{{end}}" required>
+  </label>
+  <label>Semester Ke
+    <input type="number" name="semester_ke" min="1" max="8" value="{{if .Edit}}{{.Edit.SemesterKe}}{{else}}1{{end}}" required>
+  </label>
+  <button type="submit" class="btn">{{if .Edit}}Perbarui{{else}}Tambah Mata Kuliah{{end}}</button>
+</form>
+
+<table class="tbl">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Kurikulum ID</th>
+      <th>Kode</th>
+      <th>Nama</th>
+      <th>SKS</th>
+      <th>Semester</th>
+      <th>Aksi</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{range .Daftar}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.KurikulumID}}</td>
+      <td>{{.Kode}}</td>
+      <td>{{.Nama}}</td>
+      <td>{{.SKS}}</td>
+      <td>{{.SemesterKe}}</td>
+      <td><a href="/admin/mk/{{.ID}}/edit">Edit</a></td>
+    </tr>
+    {{else}}
+    <tr><td colspan="7">Belum ada data mata kuliah.</td></tr>
+    {{end}}
+  </tbody>
+</table>
+{{end}}

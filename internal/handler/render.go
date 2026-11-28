@@ -24,6 +24,12 @@ func NewRenderer() *Renderer {
 	halaman := []string{
 		"home.html",
 		"auth/login.html",
+		"admin/semester.html",
+		"admin/kurikulum.html",
+		"admin/mk.html",
+		"admin/kelas.html",
+		"admin/prasyarat.html",
+		"admin/nilai.html",
 	}
 
 	rd := &Renderer{tpl: make(map[string]*template.Template)}

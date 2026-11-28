@@ -1,0 +1,56 @@
+{{define "content"}}
+<h1>Kelola Prasyarat &amp; Ekuivalensi</h1>
+
+<form method="post" action="/admin/prasyarat" class="card form-grid">
+  <h2>Tambah Aturan Prasyarat</h2>
+  <label>Mata Kuliah Target
+    <select name="mk_id" required>
+      {{range .MKList}}
+      <option value="{{.ID}}">{{.Kode}} — {{.Nama}}</option>
+      {{end}}
+    </select>
+  </label>
+  <label>Kondisi Grup
+    <select name="grup_kondisi" required>
+      <option value="AND">AND (Wajib semua)</option>
+      <option value="OR">OR (Minimal satu)</option>
+    </select>
+  </label>
+  <label>MK Prasyarat
+    <select name="mk_prasyarat_id" required>
+      {{range .MKList}}
+      <option value="{{.ID}}">{{.Kode}} — {{.Nama}}</option>
+      {{end}}
+    </select>
+  </label>
+  <label>Nilai Minimal (Indeks)
+    <input type="number" step="0.01" min="0" max="4" name="nilai_min" value="2.00" required>
+  </label>
+  <button type="submit" class="btn">Simpan Prasyarat</button>
+</form>
+
+<table class="tbl">
+  <thead>
+    <tr>
+      <th>Grup ID</th>
+      <th>MK ID</th>
+      <th>Kondisi</th>
+      <th>Daftar MK Prasyarat</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{range .Daftar}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.MkID}}</td>
+      <td>{{.Kondisi}}</td>
+      <td>
+        {{range .Items}}{{.MkNama}} (min {{printf "%.2f" .NilaiMin}}); {{end}}
+      </td>
+    </tr>
+    {{else}}
+    <tr><td colspan="4">Belum ada aturan prasyarat.</td></tr>
+    {{end}}
+  </tbody>
+</table>
+{{end}}

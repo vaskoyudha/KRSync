@@ -37,6 +37,19 @@ func main() {
 	authH := &handler.AuthHandler{Svc: authSvc, View: view, CookieSecure: cfg.CookieSecure}
 	authMw := &middleware.Auth{Svc: authSvc}
 
+	adminH := &handler.AdminMasterHandler{
+		View:        view,
+		Semester:    &repository.SemesterRepo{DB: db},
+		Kurikulum:   &repository.KurikulumRepo{DB: db},
+		MK:          &repository.MataKuliahRepo{DB: db},
+		Prasyarat:   &repository.PrasyaratRepo{DB: db},
+		Ekuivalensi: &repository.EkuivalensiRepo{DB: db},
+		Kelas:       &repository.KelasParalelRepo{DB: db},
+		Mahasiswa:   &repository.MahasiswaRepo{DB: db},
+		DosenWali:   &repository.DosenWaliRepo{DB: db},
+		Nilai:       &repository.RiwayatNilaiRepo{DB: db},
+	}
+
 	// publik
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /login", authH.FormLogin)
@@ -47,6 +60,26 @@ func main() {
 	privat := http.NewServeMux()
 	privat.HandleFunc("GET /{$}", halaman.Home)
 	privat.HandleFunc("POST /logout", authH.Logout)
+
+	adminOnly := func(h http.HandlerFunc) http.Handler {
+		return authMw.RequireRole("ADMIN_PRODI", h)
+	}
+	privat.Handle("GET /admin/semester", adminOnly(adminH.DaftarSemester))
+	privat.Handle("POST /admin/semester", adminOnly(adminH.SimpanSemester))
+	privat.Handle("GET /admin/kurikulum", adminOnly(adminH.DaftarKurikulum))
+	privat.Handle("POST /admin/kurikulum", adminOnly(adminH.SimpanKurikulum))
+	privat.Handle("GET /admin/kurikulum/{id}/edit", adminOnly(adminH.FormEditKurikulum))
+	privat.Handle("POST /admin/kurikulum/{id}/edit", adminOnly(adminH.UbahKurikulum))
+	privat.Handle("GET /admin/mk", adminOnly(adminH.DaftarMK))
+	privat.Handle("POST /admin/mk", adminOnly(adminH.SimpanMK))
+	privat.Handle("GET /admin/mk/{id}/edit", adminOnly(adminH.FormEditMK))
+	privat.Handle("POST /admin/mk/{id}/edit", adminOnly(adminH.UbahMK))
+	privat.Handle("GET /admin/kelas", adminOnly(adminH.DaftarKelas))
+	privat.Handle("POST /admin/kelas", adminOnly(adminH.SimpanKelas))
+	privat.Handle("GET /admin/prasyarat", adminOnly(adminH.DaftarPrasyarat))
+	privat.Handle("POST /admin/prasyarat", adminOnly(adminH.SimpanPrasyarat))
+	privat.Handle("GET /admin/nilai", adminOnly(adminH.DaftarNilai))
+	privat.Handle("POST /admin/nilai", adminOnly(adminH.SimpanNilai))
 
 	mux.Handle("/", authMw.RequireLogin(privat))
 

@@ -1,0 +1,50 @@
+{{define "content"}}
+<h1>Kelola Kurikulum</h1>
+
+<form method="post" action="{{if .Edit}}/admin/kurikulum/{{.Edit.ID}}/edit{{else}}/admin/kurikulum{{end}}" class="card form-grid">
+  <h2>{{if .Edit}}Ubah Kurikulum{{else}}Tambah Kurikulum{{end}}</h2>
+  <label>Kode
+    <input type="text" name="kode" value="{{if .Edit}}{{.Edit.Kode}}{{end}}" placeholder="K2024" required>
+  </label>
+  <label>Nama
+    <input type="text" name="nama" value="{{if .Edit}}{{.Edit.Nama}}{{end}}" placeholder="Kurikulum 2024" required>
+  </label>
+  <label>Tahun Mulai
+    <input type="number" name="tahun_mulai" value="{{if .Edit}}{{.Edit.TahunMulai}}{{else}}2024{{end}}" required>
+  </label>
+  <label>Aktif
+    <select name="is_active">
+      <option value="1" {{if .Edit}}{{if .Edit.IsActive}}selected{{end}}{{else}}selected{{end}}>Aktif</option>
+      <option value="0" {{if .Edit}}{{if not .Edit.IsActive}}selected{{end}}{{end}}>Nonaktif</option>
+    </select>
+  </label>
+  <button type="submit" class="btn">{{if .Edit}}Perbarui{{else}}Tambah Kurikulum{{end}}</button>
+</form>
+
+<table class="tbl">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Kode</th>
+      <th>Nama</th>
+      <th>Tahun Mulai</th>
+      <th>Status</th>
+      <th>Aksi</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{range .Daftar}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.Kode}}</td>
+      <td>{{.Nama}}</td>
+      <td>{{.TahunMulai}}</td>
+      <td>{{if .IsActive}}Aktif{{else}}Nonaktif{{end}}</td>
+      <td><a href="/admin/kurikulum/{{.ID}}/edit">Edit</a></td>
+    </tr>
+    {{else}}
+    <tr><td colspan="6">Belum ada data kurikulum.</td></tr>
+    {{end}}
+  </tbody>
+</table>
+{{end}}

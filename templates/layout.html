@@ -1,0 +1,19 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} — KRSync</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  {{template "header" .}}
+  <div class="shell">
+    {{template "sidebar" .}}
+    <main>{{template "content" .}}</main>
+  </div>
+  {{template "footer" .}}
+</body>
+</html>
+{{end}}

@@ -1,0 +1,6 @@
+{{define "header"}}
+<header class="topbar">
+  <a class="brand" href="/">KRSync</a>
+  {{with .User}}{{if .Nama}}<span class="who">{{.Nama}} · {{.Role}}</span>{{end}}{{end}}
+</header>
+{{end}}

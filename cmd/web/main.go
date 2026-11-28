@@ -10,6 +10,7 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 
 	"github.com/vaskoyudha/krsync/internal/config"
+	"github.com/vaskoyudha/krsync/internal/handler"
 	"github.com/vaskoyudha/krsync/internal/middleware"
 )
 
@@ -25,11 +26,12 @@ func main() {
 	}
 	defer db.Close()
 
+	view := handler.NewRenderer()
+	halaman := &handler.HalamanHandler{View: view}
+
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write([]byte("<h1>KRSync</h1>"))
-	})
+	mux.HandleFunc("GET /{$}", halaman.Home)
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("public"))))
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,

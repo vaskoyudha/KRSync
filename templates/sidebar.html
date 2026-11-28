@@ -1,0 +1,22 @@
+{{define "sidebar"}}
+<nav class="sidebar">
+  {{with .User}}
+  {{if eq .Role "ADMIN_PRODI"}}
+    <a href="/admin/rekap">Rekap Kelas</a>
+    <a href="/admin/semester">Semester</a>
+    <a href="/admin/kurikulum">Kurikulum &amp; MK</a>
+    <a href="/admin/prasyarat">Prasyarat &amp; Ekuivalensi</a>
+    <a href="/admin/kelas">Kelas Paralel</a>
+    <a href="/admin/nilai">Input Nilai</a>
+  {{else if eq .Role "MAHASISWA"}}
+    <a href="/krs">Dashboard Akademik</a>
+    <a href="/krs/isi">Isi KRS</a>
+    <a href="/krs/tunggu">Daftar Tunggu</a>
+    <a href="/krs/lembar">Lembar KRS</a>
+  {{else if eq .Role "DOSEN_WALI"}}
+    <a href="/bimbingan">Mahasiswa Bimbingan</a>
+  {{end}}
+  <form method="post" action="/logout"><button class="btn btn-light" type="submit">Keluar</button></form>
+  {{end}}
+</nav>
+{{end}}

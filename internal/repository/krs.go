@@ -1,0 +1,144 @@
+package repository
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+
+	"github.com/vaskoyudha/krsync/internal/model"
+)
+
+type KRSRepo struct {
+	DB *sql.DB
+}
+
+const kolomKRS = `id, mahasiswa_id, semester_id, status_krs, total_sks, COALESCE(catatan_dosen,'')`
+
+func scanKRS(row interface{ Scan(...any) error }) (model.KRS, error) {
+	var k model.KRS
+	err := row.Scan(&k.ID, &k.MahasiswaID, &k.SemesterID, &k.StatusKRS, &k.TotalSKS, &k.CatatanDosen)
+	return k, err
+}
+
+func pastikanBarisTransaksi(res sql.Result) error {
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return model.ErrNotFound
+	}
+	return nil
+}
+
+func (r *KRSRepo) CariAktif(ctx context.Context, mahasiswaID, semesterID int64) (model.KRS, error) {
+	k, err := scanKRS(r.DB.QueryRowContext(ctx,
+		`SELECT `+kolomKRS+` FROM krs WHERE mahasiswa_id = ? AND semester_id = ?`,
+		mahasiswaID, semesterID))
+	if errors.Is(err, sql.ErrNoRows) {
+		return k, model.ErrNotFound
+	}
+	if err != nil {
+		return k, fmt.Errorf("cari krs: %w", err)
+	}
+	return k, nil
+}
+
+func (r *KRSRepo) CariByID(ctx context.Context, id int64) (model.KRS, error) {
+	k, err := scanKRS(r.DB.QueryRowContext(ctx,
+		`SELECT `+kolomKRS+` FROM krs WHERE id = ?`, id))
+	if errors.Is(err, sql.ErrNoRows) {
+		return k, model.ErrNotFound
+	}
+	if err != nil {
+		return k, fmt.Errorf("cari krs %d: %w", id, err)
+	}
+	return k, nil
+}
+
+func (r *KRSRepo) Tambah(ctx context.Context, mahasiswaID, semesterID int64) (int64, error) {
+	res, err := r.DB.ExecContext(ctx,
+		"INSERT INTO krs (mahasiswa_id, semester_id, status_krs) VALUES (?, ?, 'DRAFT')",
+		mahasiswaID, semesterID)
+	if err != nil {
+		return 0, fmt.Errorf("tambah krs: %w", err)
+	}
+	id, err := res.LastInsertId()
+	if err != nil {
+		return 0, fmt.Errorf("ambil id krs baru: %w", err)
+	}
+	return id, nil
+}
+
+func (r *KRSRepo) UbahStatus(ctx context.Context, id int64, dari, ke string) error {
+	res, err := r.DB.ExecContext(ctx,
+		"UPDATE krs SET status_krs = ?, updated_at = NOW() WHERE id = ? AND status_krs = ?",
+		ke, id, dari)
+	if err != nil {
+		return fmt.Errorf("ubah status krs %d: %w", id, err)
+	}
+	return pastikanBarisTransaksi(res)
+}
+
+func (r *KRSRepo) TandaiDiajukan(ctx context.Context, id int64, dari, ke string) error {
+	res, err := r.DB.ExecContext(ctx,
+		"UPDATE krs SET status_krs = ?, submitted_at = NOW(), updated_at = NOW() WHERE id = ? AND status_krs = ?",
+		ke, id, dari)
+	if err != nil {
+		return fmt.Errorf("ajukan krs %d: %w", id, err)
+	}
+	return pastikanBarisTransaksi(res)
+}
+
+// pastikanKRSAda membedakan total yang tidak berubah dari KRS yang tidak ada.
+func (r *KRSRepo) pastikanKRSAda(ctx context.Context, id int64) error {
+	var ada int
+	err := r.DB.QueryRowContext(ctx, "SELECT 1 FROM krs WHERE id = ?", id).Scan(&ada)
+	if errors.Is(err, sql.ErrNoRows) {
+		return model.ErrNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("cek krs %d: %w", id, err)
+	}
+	return nil
+}
+
+func (r *KRSRepo) UbahTotalSKS(ctx context.Context, id int64, total int) error {
+	res, err := r.DB.ExecContext(ctx,
+		"UPDATE krs SET total_sks = ?, updated_at = NOW() WHERE id = ?", total, id)
+	if err != nil {
+		return fmt.Errorf("ubah total sks %d: %w", id, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("cek perubahan total sks %d: %w", id, err)
+	}
+	if n == 0 {
+		return r.pastikanKRSAda(ctx, id)
+	}
+	return nil
+}
+
+func (r *KRSRepo) UbahTotalSKSTx(ctx context.Context, tx *sql.Tx, id int64, total int) error {
+	res, err := tx.ExecContext(ctx,
+		"UPDATE krs SET total_sks = ?, updated_at = NOW() WHERE id = ?", total, id)
+	if err != nil {
+		return fmt.Errorf("ubah total sks %d: %w", id, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("cek perubahan total sks %d dalam transaksi: %w", id, err)
+	}
+	if n == 0 {
+		var ada int
+		err := tx.QueryRowContext(ctx, "SELECT 1 FROM krs WHERE id = ?", id).Scan(&ada)
+		if errors.Is(err, sql.ErrNoRows) {
+			return model.ErrNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("cek krs %d dalam transaksi: %w", id, err)
+		}
+	}
+	return nil
+}

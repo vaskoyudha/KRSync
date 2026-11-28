@@ -9,7 +9,7 @@
 </head>
 <body>
   {{template "header" .}}
-  <div class="shell">
+  <div class="shell{{if not .User}} shell-auth{{end}}">
     {{template "sidebar" .}}
     <main>{{template "content" .}}</main>
   </div>

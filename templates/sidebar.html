@@ -1,6 +1,7 @@
 {{define "sidebar"}}
 <nav class="sidebar">
   {{with .User}}
+  {{if .ID}}
   {{if eq .Role "ADMIN_PRODI"}}
     <a href="/admin/rekap">Rekap Kelas</a>
     <a href="/admin/semester">Semester</a>
@@ -17,6 +18,7 @@
     <a href="/bimbingan">Mahasiswa Bimbingan</a>
   {{end}}
   <form method="post" action="/logout"><button class="btn btn-light" type="submit">Keluar</button></form>
+  {{end}}
   {{end}}
 </nav>
 {{end}}

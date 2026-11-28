@@ -12,6 +12,8 @@ import (
 	"github.com/vaskoyudha/krsync/internal/config"
 	"github.com/vaskoyudha/krsync/internal/handler"
 	"github.com/vaskoyudha/krsync/internal/middleware"
+	"github.com/vaskoyudha/krsync/internal/repository"
+	"github.com/vaskoyudha/krsync/internal/service"
 )
 
 func main() {
@@ -29,9 +31,24 @@ func main() {
 	view := handler.NewRenderer()
 	halaman := &handler.HalamanHandler{View: view}
 
+	userRepo := &repository.UserRepo{DB: db}
+	sessionRepo := &repository.SessionRepo{DB: db}
+	authSvc := &service.AuthService{Users: userRepo, Sessions: sessionRepo}
+	authH := &handler.AuthHandler{Svc: authSvc, View: view, CookieSecure: cfg.CookieSecure}
+	authMw := &middleware.Auth{Svc: authSvc}
+
+	// publik
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", halaman.Home)
+	mux.HandleFunc("GET /login", authH.FormLogin)
+	mux.HandleFunc("POST /login", authH.Login)
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("public"))))
+
+	// privat: semua route yang wajib login
+	privat := http.NewServeMux()
+	privat.HandleFunc("GET /{$}", halaman.Home)
+	privat.HandleFunc("POST /logout", authH.Logout)
+
+	mux.Handle("/", authMw.RequireLogin(privat))
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,

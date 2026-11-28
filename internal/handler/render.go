@@ -23,6 +23,7 @@ var funcs = template.FuncMap{
 func NewRenderer() *Renderer {
 	halaman := []string{
 		"home.html",
+		"auth/login.html",
 	}
 
 	rd := &Renderer{tpl: make(map[string]*template.Template)}
@@ -38,9 +39,15 @@ func NewRenderer() *Renderer {
 	return rd
 }
 
-// Tampil merender halaman ke buffer terlebih dahulu supaya respons tidak
-// setengah jadi ketika template gagal dieksekusi.
+// Tampil merender halaman dengan status 200.
 func (rd *Renderer) Tampil(w http.ResponseWriter, file string, data any) {
+	rd.TampilStatus(w, http.StatusOK, file, data)
+}
+
+// TampilStatus merender halaman ke buffer terlebih dahulu supaya respons
+// tidak setengah jadi ketika template gagal dieksekusi, lalu mengirim
+// status HTTP yang diminta.
+func (rd *Renderer) TampilStatus(w http.ResponseWriter, status int, file string, data any) {
 	t, ok := rd.tpl[file]
 	if !ok {
 		log.Printf("render %s: template belum terdaftar", file)
@@ -55,5 +62,6 @@ func (rd *Renderer) Tampil(w http.ResponseWriter, file string, data any) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
 	buf.WriteTo(w)
 }

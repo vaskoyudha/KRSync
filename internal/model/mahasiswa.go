@@ -9,3 +9,21 @@ type RiwayatNilai struct {
 	NilaiHuruf  string
 	IsFinal     bool
 }
+
+type Mahasiswa struct {
+	ID          int64
+	UserID      int64
+	NIM         string
+	Nama        string
+	Angkatan    int
+	KurikulumID int64
+	DosenWaliID int64 // 0 = belum punya dosen wali (kolom NULL)
+	IPSTerakhir float64
+}
+
+type DosenWali struct {
+	ID     int64
+	UserID int64
+	NIDN   string
+	Nama   string
+}

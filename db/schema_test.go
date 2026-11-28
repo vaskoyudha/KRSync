@@ -45,7 +45,7 @@ func TestTransaksi(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	for _, path := range []string{"testdata/master.sql", "schema.sql", "seed.sql"} {
+	for _, path := range []string{"schema.sql", "seed.sql"} {
 		data, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)

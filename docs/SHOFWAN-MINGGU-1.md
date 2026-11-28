@@ -44,15 +44,16 @@ Test membuat database `krsync_test_<timestamp>` sendiri lalu menghapusnya.
 Tanpa `TEST_DB_DSN`, `make test` melewati pengujian database, sedangkan
 `make test-db` gagal dengan petunjuk konfigurasi.
 
-## Task 2 — Kontrak integrasi dengan Fariz
+## Task 2 — Integrasi master (Fariz) + transaksi (Shofwan)
 
-`db/schema.sql` saat ini berisi **bagian transaksi saja**: `krs`, `krs_detail`,
-`daftar_tunggu`. Gabungkan DDL master Fariz **sebelum** bagian ini, termasuk
-`mahasiswa`, `semester`, dan `kelas_paralel` dengan PK bertipe `BIGINT` signed.
-`kelas_paralel` adalah master milik Fariz.
+`db/schema.sql` sudah berisi gabungan DDL master Fariz (12 tabel, termasuk
+`mahasiswa`, `semester`, dan `kelas_paralel` dengan PK `BIGINT` signed) dan DDL
+transaksi (`krs`, `krs_detail`, `daftar_tunggu`). File ini tidak memakai
+`CREATE DATABASE`/`USE` agar pengujian integrasi dapat memakai database
+terisolasi pilihan pemanggil.
 
-`db/seed.sql` adalah bagian transaksi untuk database demo kosong. Seed master
-harus lebih dulu menyediakan kontrak berikut:
+`db/seed.sql` sudah berisi seed master + seed transaksi untuk database demo
+kosong. Kontrak data master yang dipenuhi:
 
 | Data master | ID / nilai yang diperlukan |
 |---|---|
@@ -61,15 +62,15 @@ harus lebih dulu menyediakan kontrak berikut:
 | Kelas demo penuh | `id = 1`, `semester_id = 1`, `kuota_maksimal = 1` |
 | Mata kuliah kelas demo | `kelas_paralel.mk_id` merujuk MK 3 SKS |
 
-Jika ID master berbeda, selaraskan seed transaksi dalam PR integrasi.
 Seed ini membuat empat KRS DRAFT; mahasiswa 1 mengisi satu kursi aktif,
 mahasiswa 2 dan 3 mengantre (FIFO menurut ID), mahasiswa 4 masih kosong.
 Total SKS masing-masing `3 / 0 / 0 / 0`.
 
 Master produksi tetap harus memenuhi semua kasus Task 2: empat MK bernama,
 satu MK lama ekuivalen, prasyarat `Basis Data DAN (Web ATAU Mobile)`, akun
-dengan bcrypt nyata, dan empat kelompok IPS. `db/testdata/master.sql` hanya
-fixture minimal pengujian; jangan dipakai sebagai seed master produksi.
+dengan bcrypt nyata, dan empat kelompok IPS. `db/testdata/master.sql` sudah
+dihapus; `TestTransaksi` menerapkan `schema.sql` lalu `seed.sql` langsung ke
+database uji.
 
 Status dan indeks mengikuti locked decisions. FK detail ke KRS menggunakan
 RESTRICT (default MySQL), menggantikan contoh `ON DELETE CASCADE` di plan agar

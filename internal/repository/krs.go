@@ -57,6 +57,28 @@ func (r *KRSRepo) CariByID(ctx context.Context, id int64) (model.KRS, error) {
 	return k, nil
 }
 
+func (r *KRSRepo) Bimbingan(ctx context.Context, dosenID, semesterID int64) ([]model.RingkasanBimbingan, error) {
+	rows, err := r.DB.QueryContext(ctx, `
+		SELECT m.id, m.nim, m.nama, m.ips_terakhir, COALESCE(k.status_krs, '')
+		FROM mahasiswa m
+		LEFT JOIN krs k ON k.mahasiswa_id = m.id AND k.semester_id = ?
+		WHERE m.dosen_wali_id = ? ORDER BY m.nim`, semesterID, dosenID)
+	if err != nil {
+		return nil, fmt.Errorf("daftar KRS bimbingan: %w", err)
+	}
+	defer rows.Close()
+
+	var hasil []model.RingkasanBimbingan
+	for rows.Next() {
+		var m model.RingkasanBimbingan
+		if err := rows.Scan(&m.ID, &m.NIM, &m.Nama, &m.IPSTerakhir, &m.StatusKRS); err != nil {
+			return nil, fmt.Errorf("scan KRS bimbingan: %w", err)
+		}
+		hasil = append(hasil, m)
+	}
+	return hasil, rows.Err()
+}
+
 func (r *KRSRepo) Tambah(ctx context.Context, mahasiswaID, semesterID int64) (int64, error) {
 	res, err := r.DB.ExecContext(ctx,
 		"INSERT INTO krs (mahasiswa_id, semester_id, status_krs) VALUES (?, ?, 'DRAFT')",
@@ -87,6 +109,28 @@ func (r *KRSRepo) TandaiDiajukan(ctx context.Context, id int64, dari, ke string)
 		ke, id, dari)
 	if err != nil {
 		return fmt.Errorf("ajukan krs %d: %w", id, err)
+	}
+	return pastikanBarisTransaksi(res)
+}
+
+func (r *KRSRepo) Setujui(ctx context.Context, id, dosenID int64, dari, ke string) error {
+	res, err := r.DB.ExecContext(ctx, `
+		UPDATE krs k JOIN mahasiswa m ON m.id = k.mahasiswa_id
+		SET k.status_krs = ?, k.approved_at = NOW(), k.updated_at = NOW()
+		WHERE k.id = ? AND k.status_krs = ? AND m.dosen_wali_id = ?`, ke, id, dari, dosenID)
+	if err != nil {
+		return fmt.Errorf("setujui krs %d: %w", id, err)
+	}
+	return pastikanBarisTransaksi(res)
+}
+
+func (r *KRSRepo) MintaRevisi(ctx context.Context, id, dosenID int64, dari, ke, catatan string) error {
+	res, err := r.DB.ExecContext(ctx, `
+		UPDATE krs k JOIN mahasiswa m ON m.id = k.mahasiswa_id
+		SET k.status_krs = ?, k.catatan_dosen = ?, k.updated_at = NOW()
+		WHERE k.id = ? AND k.status_krs = ? AND m.dosen_wali_id = ?`, ke, catatan, id, dari, dosenID)
+	if err != nil {
+		return fmt.Errorf("minta revisi krs %d: %w", id, err)
 	}
 	return pastikanBarisTransaksi(res)
 }

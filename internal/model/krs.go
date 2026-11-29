@@ -45,6 +45,14 @@ type DaftarTunggu struct {
 	KodeKelas      string
 }
 
+type RingkasanBimbingan struct {
+	ID          int64
+	NIM         string
+	Nama        string
+	IPSTerakhir float64
+	StatusKRS   string
+}
+
 type RekapKelas struct {
 	KelasParalelID int64
 	MkNama         string

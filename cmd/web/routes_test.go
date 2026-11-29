@@ -1,0 +1,140 @@
+package main
+
+import (
+	"database/sql"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/go-sql-driver/mysql"
+	"github.com/vaskoyudha/krsync/internal/config"
+)
+
+func testWeb(t *testing.T) (*sql.DB, http.Handler) {
+	t.Helper()
+	dsn := os.Getenv("TEST_DB_DSN")
+	if dsn == "" {
+		t.Skip("set TEST_DB_DSN to run MySQL web integration tests")
+	}
+	cfg, err := mysql.ParseDSN(dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.DBName, cfg.MultiStatements, cfg.ParseTime = "", true, true
+	admin, err := sql.Open("mysql", cfg.FormatDSN())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { admin.Close() })
+	name := fmt.Sprintf("krsync_web_%d", time.Now().UnixNano())
+	if _, err := admin.Exec("CREATE DATABASE " + name + " CHARACTER SET utf8mb4"); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if _, err := admin.Exec("DROP DATABASE " + name); err != nil {
+			t.Error(err)
+		}
+	})
+	cfg.DBName = name
+	db, err := sql.Open("mysql", cfg.FormatDSN())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	for _, path := range []string{"../../db/schema.sql", "../../db/seed.sql"} {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(string(data)); err != nil {
+			t.Fatalf("apply %s: %v", path, err)
+		}
+	}
+	t.Chdir("../..")
+	return db, newMux(db, config.Config{})
+}
+
+func requestWeb(t *testing.T, app http.Handler, cookie *http.Cookie, method, path string, form url.Values, want int) *httptest.ResponseRecorder {
+	t.Helper()
+	r := httptest.NewRequest(method, path, strings.NewReader(form.Encode()))
+	if form != nil {
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	}
+	if cookie != nil {
+		r.AddCookie(cookie)
+	}
+	w := httptest.NewRecorder()
+	app.ServeHTTP(w, r)
+	if w.Code != want {
+		t.Fatalf("%s %s: status %d, want %d; body: %s", method, path, w.Code, want, w.Body.String())
+	}
+	return w
+}
+
+func loginWeb(t *testing.T, app http.Handler, email, password string) *http.Cookie {
+	t.Helper()
+	w := requestWeb(t, app, nil, "POST", "/login", url.Values{"email": {email}, "password": {password}}, http.StatusSeeOther)
+	for _, cookie := range w.Result().Cookies() {
+		if cookie.Name == "session" {
+			return cookie
+		}
+	}
+	t.Fatal("login did not set a session cookie")
+	return nil
+}
+
+func TestApprovalDosenWali(t *testing.T) {
+	db, app := testWeb(t)
+	if _, err := db.Exec("UPDATE mahasiswa SET dosen_wali_id = NULL WHERE id = 4"); err != nil {
+		t.Fatal(err)
+	}
+	dosen := loginWeb(t, app, "dosen@krsync.test", "dosen123")
+	budi := loginWeb(t, app, "budi@krsync.test", "mhs123")
+	requestWeb(t, app, nil, "GET", "/bimbingan", nil, http.StatusSeeOther)
+	requestWeb(t, app, budi, "GET", "/bimbingan/1", nil, http.StatusForbidden)
+	requestWeb(t, app, dosen, "GET", "/bimbingan/4", nil, http.StatusNotFound)
+	requestWeb(t, app, dosen, "POST", "/bimbingan/4/setujui", nil, http.StatusNotFound)
+	requestWeb(t, app, dosen, "POST", "/bimbingan/4/revisi", url.Values{"catatan": {"Ubah jadwal"}}, http.StatusNotFound)
+	requestWeb(t, app, dosen, "POST", "/bimbingan/1/setujui", nil, http.StatusUnprocessableEntity)
+
+	requestWeb(t, app, budi, "POST", "/krs/ajukan", nil, http.StatusSeeOther)
+	list := requestWeb(t, app, dosen, "GET", "/bimbingan", nil, http.StatusOK).Body.String()
+	if !strings.Contains(list, "Budi Santoso") || !strings.Contains(list, "DIAJUKAN") || strings.Contains(list, "Eko Wijaya") {
+		t.Fatal("daftar bimbingan tidak menampilkan mahasiswa dan status yang tepat")
+	}
+	detail := requestWeb(t, app, dosen, "GET", "/bimbingan/1", nil, http.StatusOK).Body.String()
+	if !strings.Contains(detail, "Basis Data") || !strings.Contains(detail, `/bimbingan/1/setujui`) {
+		t.Fatal("detail KRS diajukan tidak menampilkan mata kuliah dan aksi approval")
+	}
+	requestWeb(t, app, dosen, "POST", "/bimbingan/1/revisi", url.Values{"catatan": {" \t "}}, http.StatusBadRequest)
+	w := requestWeb(t, app, dosen, "POST", "/bimbingan/1/revisi", url.Values{"catatan": {" Tambahkan Pemrograman Web "}}, http.StatusSeeOther)
+	if w.Header().Get("Location") != "/bimbingan" {
+		t.Fatalf("redirect revisi: %q", w.Header().Get("Location"))
+	}
+	dash := requestWeb(t, app, budi, "GET", "/krs", nil, http.StatusOK).Body.String()
+	if !strings.Contains(dash, "REVISI") || !strings.Contains(dash, "Tambahkan Pemrograman Web") {
+		t.Fatal("mahasiswa tidak dapat melihat status dan catatan revisi")
+	}
+	requestWeb(t, app, budi, "POST", "/krs/kelas", url.Values{"kelas_paralel_id": {"2"}}, http.StatusSeeOther)
+	requestWeb(t, app, budi, "POST", "/krs/ajukan", nil, http.StatusSeeOther)
+	requestWeb(t, app, dosen, "POST", "/bimbingan/1/setujui", nil, http.StatusSeeOther)
+	approved := requestWeb(t, app, dosen, "GET", "/bimbingan/1", nil, http.StatusOK).Body.String()
+	if !strings.Contains(approved, "DISETUJUI_TERKUNCI") || !strings.Contains(approved, "Pemrograman Web") ||
+		strings.Contains(approved, `/bimbingan/1/setujui`) || strings.Contains(approved, `/bimbingan/1/revisi`) {
+		t.Fatal("KRS terkunci harus menampilkan kelas terbaru tanpa aksi approval/revisi")
+	}
+	requestWeb(t, app, dosen, "POST", "/bimbingan/1/setujui", nil, http.StatusUnprocessableEntity)
+	var status, catatan string
+	var waktu sql.NullTime
+	if err := db.QueryRow("SELECT status_krs, catatan_dosen, approved_at FROM krs WHERE id = 1").Scan(&status, &catatan, &waktu); err != nil {
+		t.Fatal(err)
+	}
+	if status != "DISETUJUI_TERKUNCI" || catatan != "Tambahkan Pemrograman Web" || !waktu.Valid {
+		t.Fatalf("status=%q, catatan=%q, approved_at=%v", status, catatan, waktu)
+	}
+}

@@ -28,6 +28,20 @@ func main() {
 	}
 	defer db.Close()
 
+	srv := &http.Server{
+		Addr:              cfg.Addr,
+		Handler:           middleware.Logging(newMux(db, cfg)),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	log.Printf("server jalan di %s", cfg.Addr)
+	log.Fatal(srv.ListenAndServe())
+}
+
+func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 	view := handler.NewRenderer()
 	halaman := &handler.HalamanHandler{View: view}
 
@@ -95,6 +109,13 @@ func main() {
 		Semester: semesterRepo,
 		Mhs:      mhsRepo,
 	}
+	dosenH := &handler.DosenHandler{
+		View: view,
+		Svc: &service.DosenService{
+			Dosen: adminH.DosenWali, Mhs: mhsRepo, Semester: semesterRepo,
+			KRS: krsRepo, Detail: detailRepo,
+		},
+	}
 
 	// publik
 	mux := http.NewServeMux()
@@ -138,19 +159,16 @@ func main() {
 	privat.Handle("GET /krs/tunggu", studentOnly(krsH.Tunggu))
 	privat.Handle("GET /krs/lembar", studentOnly(krsH.Lembar))
 
-	mux.Handle("/", authMw.RequireLogin(privat))
-
-	srv := &http.Server{
-		Addr:              cfg.Addr,
-		Handler:           middleware.Logging(mux),
-		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      30 * time.Second,
-		IdleTimeout:       60 * time.Second,
+	dosenOnly := func(h http.HandlerFunc) http.Handler {
+		return authMw.RequireRole("DOSEN_WALI", h)
 	}
+	privat.Handle("GET /bimbingan", dosenOnly(dosenH.Bimbingan))
+	privat.Handle("GET /bimbingan/{id}", dosenOnly(dosenH.Detail))
+	privat.Handle("POST /bimbingan/{id}/setujui", dosenOnly(dosenH.Setujui))
+	privat.Handle("POST /bimbingan/{id}/revisi", dosenOnly(dosenH.MintaRevisi))
 
-	log.Printf("server jalan di %s", cfg.Addr)
-	log.Fatal(srv.ListenAndServe())
+	mux.Handle("/", authMw.RequireLogin(privat))
+	return mux
 }
 
 func bukaDB(dsn string) (*sql.DB, error) {

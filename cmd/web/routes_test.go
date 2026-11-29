@@ -138,3 +138,51 @@ func TestApprovalDosenWali(t *testing.T) {
 		t.Fatalf("status=%q, catatan=%q, approved_at=%v", status, catatan, waktu)
 	}
 }
+
+func TestRekapProdi(t *testing.T) {
+	db, app := testWeb(t)
+	admin := loginWeb(t, app, "admin@krsync.test", "admin123")
+	dosen := loginWeb(t, app, "dosen@krsync.test", "dosen123")
+	requestWeb(t, app, nil, "GET", "/admin/rekap", nil, http.StatusSeeOther)
+	requestWeb(t, app, dosen, "GET", "/admin/rekap", nil, http.StatusForbidden)
+	seeded := requestWeb(t, app, admin, "GET", "/admin/rekap", nil, http.StatusOK).Body.String()
+	for _, want := range []string{
+		"Basis Data|A|R101|1 / 1|2",
+		"Basis Data Lanjut|A|R104|0 / 40|0",
+		"Pemrograman Mobile|A|R103|0 / 40|0",
+		"Pemrograman Web|A|R102|0 / 40|0",
+	} {
+		assertRekapRow(t, seeded, want)
+	}
+
+	// A second active enrolment, a cancelled entry, and a cancelled queue
+	// entry must not inflate either count when the two tables are joined.
+	for _, query := range []string{
+		"INSERT INTO krs_detail (krs_id, kelas_paralel_id, status_baris) VALUES (2, 1, 'AKTIF'), (3, 1, 'DIBATALKAN')",
+		"INSERT INTO daftar_tunggu (mahasiswa_id, kelas_paralel_id, status_antre) VALUES (4, 1, 'BATAL')",
+		"UPDATE kelas_paralel SET deleted_at = NOW() WHERE id = 2",
+		"UPDATE mata_kuliah SET deleted_at = NOW() WHERE id = 3",
+		"INSERT INTO kelas_paralel (mk_id, semester_id, kode_kelas, hari, jam_mulai, jam_selesai, ruangan, kuota_maksimal) VALUES (1, 2, 'LAMA', 'SENIN', '08:00:00', '09:40:00', 'R999', 10)",
+	} {
+		if _, err := db.Exec(query); err != nil {
+			t.Fatal(err)
+		}
+	}
+	body := requestWeb(t, app, admin, "GET", "/admin/rekap", nil, http.StatusOK).Body.String()
+	assertRekapRow(t, body, "Basis Data|A|R101|2 / 1|2")
+	for _, hidden := range []string{"R102", "R103", "R999"} {
+		if strings.Contains(body, hidden) {
+			t.Errorf("rekap menampilkan kelas yang tidak aktif: %s", hidden)
+		}
+	}
+}
+
+func assertRekapRow(t *testing.T, body, want string) {
+	t.Helper()
+	parts := strings.Split(want, "|")
+	row := "<td>" + strings.Join(parts, "</td><td>") + "</td>"
+	compact := strings.Join(strings.Fields(body), " ")
+	if !strings.Contains(strings.ReplaceAll(compact, "> <", "><"), row) {
+		t.Errorf("rekap tidak memiliki baris %q", want)
+	}
+}

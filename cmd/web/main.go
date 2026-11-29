@@ -116,6 +116,13 @@ func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 			KRS: krsRepo, Detail: detailRepo,
 		},
 	}
+	rekapH := &handler.AdminRekapHandler{
+		View: view,
+		Svc: &service.RekapService{
+			Semester: semesterRepo,
+			Rekap:    &repository.RekapRepo{DB: db},
+		},
+	}
 
 	// publik
 	mux := http.NewServeMux()
@@ -131,6 +138,7 @@ func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 	adminOnly := func(h http.HandlerFunc) http.Handler {
 		return authMw.RequireRole("ADMIN_PRODI", h)
 	}
+	privat.Handle("GET /admin/rekap", adminOnly(rekapH.Daftar))
 	privat.Handle("GET /admin/semester", adminOnly(adminH.DaftarSemester))
 	privat.Handle("POST /admin/semester", adminOnly(adminH.SimpanSemester))
 	privat.Handle("GET /admin/kurikulum", adminOnly(adminH.DaftarKurikulum))

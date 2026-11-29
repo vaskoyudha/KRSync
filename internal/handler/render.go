@@ -30,6 +30,7 @@ func NewRenderer() *Renderer {
 		"admin/kelas.html",
 		"admin/prasyarat.html",
 		"admin/nilai.html",
+		"admin/rekap.html",
 		"mahasiswa/dashboard.html",
 		"mahasiswa/isi-krs.html",
 		"mahasiswa/tunggu.html",

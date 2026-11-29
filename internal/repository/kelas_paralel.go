@@ -13,13 +13,13 @@ type KelasParalelRepo struct {
 	DB *sql.DB
 }
 
-const kolomKelas = `k.id, k.mk_id, mk.nama, k.semester_id, k.kode_kelas, COALESCE(k.dosen_id,0),
+const kolomKelas = `k.id, k.mk_id, mk.nama, mk.sks, k.semester_id, k.kode_kelas, COALESCE(k.dosen_id,0),
 	k.hari, TIME_FORMAT(k.jam_mulai,'%H:%i'), TIME_FORMAT(k.jam_selesai,'%H:%i'),
 	k.ruangan, k.kuota_maksimal`
 
 func scanKelas(row interface{ Scan(...any) error }) (model.KelasParalel, error) {
 	var k model.KelasParalel
-	err := row.Scan(&k.ID, &k.MkID, &k.MkNama, &k.SemesterID, &k.KodeKelas, &k.DosenID,
+	err := row.Scan(&k.ID, &k.MkID, &k.MkNama, &k.SKS, &k.SemesterID, &k.KodeKelas, &k.DosenID,
 		&k.Hari, &k.JamMulai, &k.JamSelesai, &k.Ruangan, &k.KuotaMaksimal)
 	return k, err
 }

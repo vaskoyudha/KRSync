@@ -1,0 +1,29 @@
+{{define "content"}}
+<h1>Daftar Tunggu</h1>
+{{with .Pesan}}<p class="notice">{{.}}</p>{{end}}
+
+{{if .Daftar}}
+<table>
+  <thead>
+    <tr>
+      <th>Mata Kuliah</th>
+      <th>Kelas</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{range .Daftar}}
+    <tr>
+      <td>{{.MkNama}}</td>
+      <td>{{.KodeKelas}}</td>
+      <td>{{.StatusAntre}}</td>
+    </tr>
+    {{end}}
+  </tbody>
+</table>
+{{else}}
+<p>Anda tidak sedang menunggu kelas mana pun.</p>
+{{end}}
+
+<p><a class="btn btn-light" href="/krs/isi">Isi KRS</a></p>
+{{end}}

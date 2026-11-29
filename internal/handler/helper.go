@@ -10,6 +10,13 @@ import (
 	"github.com/vaskoyudha/krsync/internal/service"
 )
 
+var pesanFlash = map[string]string{
+	"antre":    "Kelas penuh. Anda masuk daftar tunggu.",
+	"ditambah": "Kelas ditambahkan ke KRS.",
+	"dihapus":  "Kelas dihapus dari KRS.",
+	"diajukan": "KRS diajukan ke Dosen Wali.",
+}
+
 func atoiDefault(s string, def int) int {
 	n, err := strconv.Atoi(s)
 	if err != nil {

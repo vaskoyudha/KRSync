@@ -17,6 +17,7 @@ type KelasParalel struct {
 	ID            int64
 	MkID          int64
 	MkNama        string
+	SKS           int
 	SemesterID    int64
 	KodeKelas     string
 	DosenID       int64

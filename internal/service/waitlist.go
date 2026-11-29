@@ -43,6 +43,19 @@ func (s *WaitlistService) cobaSatu(ctx context.Context, kelasID int64) (bool, er
 	}
 	defer tx.Rollback()
 
+	// Kunci baris kelas lebih dulu agar dua pemanggilan Promosikan untuk
+	// kelas yang sama tidak sama-sama melihat kursi kosong lalu overbook.
+	var kuota int
+	if err := tx.QueryRowContext(ctx, `
+		SELECT kuota_maksimal FROM kelas_paralel
+		WHERE id = ? AND deleted_at IS NULL
+		FOR UPDATE`, kelasID).Scan(&kuota); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
+		return false, fmt.Errorf("kunci kelas: %w", err)
+	}
+
 	antreID, mhsID, err := s.Tunggu.KandidatBerikutnyaTx(ctx, tx, kelasID)
 	if errors.Is(err, model.ErrNotFound) {
 		return false, nil
@@ -59,7 +72,7 @@ func (s *WaitlistService) cobaSatu(ctx context.Context, kelasID int64) (bool, er
 	if err != nil {
 		return false, err
 	}
-	if terisi >= kelas.KuotaMaksimal {
+	if terisi >= kuota {
 		return false, nil
 	}
 

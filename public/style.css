@@ -422,6 +422,10 @@ tbody tr:hover {
   background: var(--surface);
 }
 
+.lembar-head {
+  display: none;
+}
+
 .ttd {
   display: flex;
   justify-content: space-between;
@@ -441,9 +445,15 @@ small {
 }
 
 @media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
   .topbar,
   .sidebar,
   .foot,
+  .btn,
   .no-print {
     display: none !important;
   }
@@ -453,18 +463,55 @@ small {
     background: #fff;
   }
 
+  body {
+    display: block;
+    min-height: 0;
+    font-size: 12pt;
+    line-height: 1.35;
+  }
+
   .shell {
     display: block;
   }
 
   main {
     max-width: none;
+    margin: 0;
     padding: 0;
   }
 
   .lembar {
     border: none;
     padding: 0;
+    background: #fff;
+  }
+
+  .lembar-head {
+    display: block;
+    break-after: avoid;
+  }
+
+  .lembar-head h1 {
+    font-size: 20pt;
+  }
+
+  .lembar-head h1::after {
+    display: none;
+  }
+
+  .lembar table {
+    margin: 12pt 0;
+    font-size: 11pt;
+  }
+
+  .lembar th,
+  .lembar td {
+    padding: 4pt 6pt;
+  }
+
+  .lembar tr,
+  .lembar .ttd {
+    break-inside: avoid;
   }
 
   a {

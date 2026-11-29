@@ -186,3 +186,17 @@ func assertRekapRow(t *testing.T, body, want string) {
 		t.Errorf("rekap tidak memiliki baris %q", want)
 	}
 }
+
+func TestLembarKRSSiapCetak(t *testing.T) {
+	_, app := testWeb(t)
+	budi := loginWeb(t, app, "budi@krsync.test", "mhs123")
+	body := requestWeb(t, app, budi, "GET", "/krs/lembar", nil, http.StatusOK).Body.String()
+	for _, want := range []string{
+		"<h1>Lembar Rencana Studi</h1>", "Budi Santoso", "2304130001", "2025/2026 GANJIL",
+		"Basis Data", "Total SKS", "Dosen Wali", `onclick="window.print()"`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("lembar KRS tidak memuat %q", want)
+		}
+	}
+}

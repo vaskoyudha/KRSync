@@ -50,6 +50,52 @@ func main() {
 		Nilai:       &repository.RiwayatNilaiRepo{DB: db},
 	}
 
+	krsRepo := &repository.KRSRepo{DB: db}
+	detailRepo := &repository.KRSDetailRepo{DB: db}
+	kelasRepo := &repository.KelasParalelRepo{DB: db}
+	semesterRepo := &repository.SemesterRepo{DB: db}
+	mhsRepo := &repository.MahasiswaRepo{DB: db}
+	tungguRepo := &repository.DaftarTungguRepo{DB: db}
+	riwayatRepo := &repository.RiwayatNilaiRepo{DB: db}
+	prasyaratRepo := &repository.PrasyaratRepo{DB: db}
+	ekuivalensiRepo := &repository.EkuivalensiRepo{DB: db}
+
+	validasiSvc := &service.ValidasiService{
+		Mahasiswa:   mhsRepo,
+		Riwayat:     riwayatRepo,
+		Prasyarat:   prasyaratRepo,
+		Ekuivalensi: ekuivalensiRepo,
+		Kelas:       kelasRepo,
+	}
+	waitlistSvc := &service.WaitlistService{
+		DB:        db,
+		Tunggu:    tungguRepo,
+		KRS:       krsRepo,
+		Detail:    detailRepo,
+		Kelas:     kelasRepo,
+		Mahasiswa: mhsRepo,
+		Validasi:  validasiSvc,
+	}
+	krsSvc := &service.KRSService{
+		KRS:       krsRepo,
+		Detail:    detailRepo,
+		Kelas:     kelasRepo,
+		Mahasiswa: mhsRepo,
+		Semester:  semesterRepo,
+		Tunggu:    tungguRepo,
+		Validasi:  validasiSvc,
+		Waitlist:  waitlistSvc,
+	}
+	krsH := &handler.KRSHandler{
+		View:     view,
+		Svc:      krsSvc,
+		Detail:   detailRepo,
+		DaftarWT: tungguRepo,
+		Kelas:    kelasRepo,
+		Semester: semesterRepo,
+		Mhs:      mhsRepo,
+	}
+
 	// publik
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /login", authH.FormLogin)
@@ -80,6 +126,17 @@ func main() {
 	privat.Handle("POST /admin/prasyarat", adminOnly(adminH.SimpanPrasyarat))
 	privat.Handle("GET /admin/nilai", adminOnly(adminH.DaftarNilai))
 	privat.Handle("POST /admin/nilai", adminOnly(adminH.SimpanNilai))
+
+	studentOnly := func(h http.HandlerFunc) http.Handler {
+		return authMw.RequireRole("MAHASISWA", h)
+	}
+	privat.Handle("GET /krs", studentOnly(krsH.Dashboard))
+	privat.Handle("GET /krs/isi", studentOnly(krsH.FormIsi))
+	privat.Handle("POST /krs/kelas", studentOnly(krsH.TambahKelas))
+	privat.Handle("POST /krs/kelas/{id}/hapus", studentOnly(krsH.HapusKelas))
+	privat.Handle("POST /krs/ajukan", studentOnly(krsH.Ajukan))
+	privat.Handle("GET /krs/tunggu", studentOnly(krsH.Tunggu))
+	privat.Handle("GET /krs/lembar", studentOnly(krsH.Lembar))
 
 	mux.Handle("/", authMw.RequireLogin(privat))
 

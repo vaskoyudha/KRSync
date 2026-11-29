@@ -1,0 +1,48 @@
+{{define "content"}}
+<div class="lembar">
+  <h1>Lembar KRS</h1>
+  <p>{{.Mahasiswa.Nama}} · {{.Mahasiswa.NIM}} · {{.Semester.TahunAjaran}} {{.Semester.Periode}}</p>
+  <p>Status KRS: <strong>{{.KRS.StatusKRS}}</strong></p>
+
+  {{if .Detail}}
+  <table>
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Mata Kuliah</th>
+        <th>Kelas</th>
+        <th>SKS</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range $i, $d := .Detail}}
+      <tr>
+        <td>{{add_one $i}}</td>
+        <td>{{$d.MkNama}}</td>
+        <td>{{$d.KodeKelas}}</td>
+        <td>{{$d.SKS}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3">Total SKS</td>
+        <td>{{.KRS.TotalSKS}}</td>
+      </tr>
+    </tfoot>
+  </table>
+  {{else}}
+  <p>Belum ada mata kuliah di KRS semester ini.</p>
+  {{end}}
+
+  <div class="ttd">
+    <div>Mahasiswa<br><br><br>____________________</div>
+    <div>Dosen Wali<br><br><br>____________________</div>
+  </div>
+</div>
+
+<p class="no-print">
+  <button class="btn" type="button" onclick="window.print()">Cetak</button>
+  <a class="btn btn-light" href="/krs">Kembali ke Dashboard</a>
+</p>
+{{end}}

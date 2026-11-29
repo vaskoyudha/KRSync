@@ -1,0 +1,59 @@
+{{define "content"}}
+<h1>Dashboard Akademik</h1>
+{{with .Pesan}}<p class="notice">{{.}}</p>{{end}}
+{{with .Error}}<p class="error">{{.}}</p>{{end}}
+
+<p>{{.Mahasiswa.Nama}} · {{.Mahasiswa.NIM}} · {{.Semester.TahunAjaran}} {{.Semester.Periode}}</p>
+
+<div class="stat-grid">
+  <div class="stat"><span>IPS terakhir</span><strong>{{printf "%.2f" .Mahasiswa.IPSTerakhir}}</strong></div>
+  <div class="stat"><span>Batas SKS</span><strong>{{.BatasSKS}}</strong></div>
+  <div class="stat"><span>Total SKS KRS</span><strong>{{.KRS.TotalSKS}}</strong></div>
+  <div class="stat"><span>Status KRS</span><strong>{{.KRS.StatusKRS}}</strong></div>
+</div>
+
+<h2>Mata Kuliah Diambil</h2>
+{{if .Detail}}
+<table>
+  <thead>
+    <tr>
+      <th>Mata Kuliah</th>
+      <th>Kelas</th>
+      <th>SKS</th>
+      {{if $.BolehUbah}}<th>Aksi</th>{{end}}
+    </tr>
+  </thead>
+  <tbody>
+    {{range .Detail}}
+    <tr>
+      <td>{{.MkNama}}</td>
+      <td>{{.KodeKelas}}</td>
+      <td>{{.SKS}}</td>
+      {{if $.BolehUbah}}
+      <td>
+        <form method="post" action="/krs/kelas/{{.KelasParalelID}}/hapus">
+          <button class="btn btn-light" type="submit">Hapus</button>
+        </form>
+      </td>
+      {{end}}
+    </tr>
+    {{end}}
+  </tbody>
+</table>
+{{else}}
+<p>Belum ada mata kuliah di KRS semester ini.</p>
+{{end}}
+
+{{if .BolehUbah}}
+<form method="post" action="/krs/ajukan">
+  <button class="btn" type="submit">Ajukan KRS ke Dosen Wali</button>
+</form>
+{{else}}
+<p class="hint">KRS berstatus {{.KRS.StatusKRS}} dan tidak dapat diubah.</p>
+{{end}}
+
+<p>
+  <a class="btn btn-light" href="/krs/isi">Tambah Mata Kuliah</a>
+  <a class="btn btn-light" href="/krs/lembar">Lihat Lembar KRS</a>
+</p>
+{{end}}

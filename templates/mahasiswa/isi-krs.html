@@ -1,0 +1,49 @@
+{{define "content"}}
+<h1>Isi KRS</h1>
+{{with .Pesan}}<p class="notice">{{.}}</p>{{end}}
+{{with .Error}}<p class="error">{{.}}</p>{{end}}
+
+<p>{{.Mahasiswa.Nama}} · {{.Mahasiswa.NIM}} · Total {{.KRS.TotalSKS}} SKS dari batas {{.BatasSKS}} SKS.</p>
+
+{{if .BolehUbah}}
+  {{if .Kelas}}
+  <table>
+    <thead>
+      <tr>
+        <th>Mata Kuliah</th>
+        <th>SKS</th>
+        <th>Jadwal</th>
+        <th>Ruangan</th>
+        <th>Kuota</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Kelas}}
+      <tr>
+        <td>{{.MkNama}}<br><small>{{.KodeKelas}}</small></td>
+        <td>{{.SKS}}</td>
+        <td>{{.Hari}} {{.JamMulai}}–{{.JamSelesai}}</td>
+        <td>{{.Ruangan}}</td>
+        <td>{{.JumlahTerisi}}/{{.KuotaMaksimal}}</td>
+        <td>
+          <form method="post" action="/krs/kelas">
+            <input type="hidden" name="kelas_paralel_id" value="{{.ID}}">
+            <button class="btn btn-light" type="submit">
+              {{if ge .JumlahTerisi .KuotaMaksimal}}Daftar Tunggu{{else}}Tambah{{end}}
+            </button>
+          </form>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p>Belum ada kelas yang ditawarkan pada semester ini.</p>
+  {{end}}
+{{else}}
+<p class="hint">KRS berstatus {{.KRS.StatusKRS}} dan tidak dapat diubah.</p>
+{{end}}
+
+<p><a class="btn btn-light" href="/krs">Kembali ke Dashboard</a></p>
+{{end}}

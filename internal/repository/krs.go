@@ -13,11 +13,11 @@ type KRSRepo struct {
 	DB *sql.DB
 }
 
-const kolomKRS = `id, mahasiswa_id, semester_id, status_krs, total_sks, COALESCE(catatan_dosen,'')`
+const kolomKRS = `id, mahasiswa_id, semester_id, status_krs, total_sks, COALESCE(catatan_dosen,''), COALESCE(CAST(submitted_at AS CHAR), '0')`
 
 func scanKRS(row interface{ Scan(...any) error }) (model.KRS, error) {
 	var k model.KRS
-	err := row.Scan(&k.ID, &k.MahasiswaID, &k.SemesterID, &k.StatusKRS, &k.TotalSKS, &k.CatatanDosen)
+	err := row.Scan(&k.ID, &k.MahasiswaID, &k.SemesterID, &k.StatusKRS, &k.TotalSKS, &k.CatatanDosen, &k.VersiPengajuan)
 	return k, err
 }
 
@@ -104,31 +104,36 @@ func (r *KRSRepo) UbahStatus(ctx context.Context, id int64, dari, ke string) err
 }
 
 func (r *KRSRepo) TandaiDiajukan(ctx context.Context, id int64, dari, ke string) error {
-	res, err := r.DB.ExecContext(ctx,
-		"UPDATE krs SET status_krs = ?, submitted_at = NOW(), updated_at = NOW() WHERE id = ? AND status_krs = ?",
-		ke, id, dari)
+	// submitted_at has second precision; two submissions in the same second
+	// still need distinct versions so a stale advisor form cannot act on both.
+	res, err := r.DB.ExecContext(ctx, `UPDATE krs
+		SET status_krs = ?, updated_at = NOW(),
+		    submitted_at = CASE WHEN submitted_at >= NOW() THEN submitted_at + INTERVAL 1 SECOND ELSE NOW() END
+		WHERE id = ? AND status_krs = ?`, ke, id, dari)
 	if err != nil {
 		return fmt.Errorf("ajukan krs %d: %w", id, err)
 	}
 	return pastikanBarisTransaksi(res)
 }
 
-func (r *KRSRepo) Setujui(ctx context.Context, id, dosenID int64, dari, ke string) error {
+func (r *KRSRepo) Setujui(ctx context.Context, id, dosenID int64, dari, ke, versi string) error {
 	res, err := r.DB.ExecContext(ctx, `
 		UPDATE krs k JOIN mahasiswa m ON m.id = k.mahasiswa_id
 		SET k.status_krs = ?, k.approved_at = NOW(), k.updated_at = NOW()
-		WHERE k.id = ? AND k.status_krs = ? AND m.dosen_wali_id = ?`, ke, id, dari, dosenID)
+		WHERE k.id = ? AND k.status_krs = ? AND m.dosen_wali_id = ?
+		  AND COALESCE(CAST(k.submitted_at AS CHAR), '0') = ?`, ke, id, dari, dosenID, versi)
 	if err != nil {
 		return fmt.Errorf("setujui krs %d: %w", id, err)
 	}
 	return pastikanBarisTransaksi(res)
 }
 
-func (r *KRSRepo) MintaRevisi(ctx context.Context, id, dosenID int64, dari, ke, catatan string) error {
+func (r *KRSRepo) MintaRevisi(ctx context.Context, id, dosenID int64, dari, ke, versi, catatan string) error {
 	res, err := r.DB.ExecContext(ctx, `
 		UPDATE krs k JOIN mahasiswa m ON m.id = k.mahasiswa_id
 		SET k.status_krs = ?, k.catatan_dosen = ?, k.updated_at = NOW()
-		WHERE k.id = ? AND k.status_krs = ? AND m.dosen_wali_id = ?`, ke, catatan, id, dari, dosenID)
+		WHERE k.id = ? AND k.status_krs = ? AND m.dosen_wali_id = ?
+		  AND COALESCE(CAST(k.submitted_at AS CHAR), '0') = ?`, ke, catatan, id, dari, dosenID, versi)
 	if err != nil {
 		return fmt.Errorf("minta revisi krs %d: %w", id, err)
 	}

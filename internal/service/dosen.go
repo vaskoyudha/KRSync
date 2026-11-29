@@ -80,7 +80,7 @@ func (s *DosenService) Tinjau(ctx context.Context, userID, mahasiswaID int64) (D
 }
 
 // Putuskan menjalankan aksi dosen pada KRS semester aktif mahasiswa bimbingannya.
-func (s *DosenService) Putuskan(ctx context.Context, userID, mahasiswaID int64, aksi, catatan string) error {
+func (s *DosenService) Putuskan(ctx context.Context, userID, mahasiswaID, krsID int64, versi, aksi, catatan string) error {
 	hasil, err := s.krsBimbingan(ctx, userID, mahasiswaID)
 	if err != nil {
 		return err
@@ -93,21 +93,24 @@ func (s *DosenService) Putuskan(ctx context.Context, userID, mahasiswaID int64, 
 	if err != nil {
 		return err
 	}
+	if krs.ID != krsID || krs.VersiPengajuan != versi {
+		return &ValidasiError{Pesan: "Pengajuan KRS sudah berubah. Tinjau kembali sebelum mengambil keputusan"}
+	}
 	dosenID := hasil.Mahasiswa.DosenWaliID
 	switch aksi {
 	case AksiSetujui:
-		err = s.KRS.Setujui(ctx, krs.ID, dosenID, krs.StatusKRS, ke)
+		err = s.KRS.Setujui(ctx, krs.ID, dosenID, krs.StatusKRS, ke, versi)
 	case AksiMintaRevisi:
 		catatan = strings.TrimSpace(catatan)
 		if catatan == "" {
 			return ErrCatatanRevisiWajib
 		}
-		err = s.KRS.MintaRevisi(ctx, krs.ID, dosenID, krs.StatusKRS, ke, catatan)
+		err = s.KRS.MintaRevisi(ctx, krs.ID, dosenID, krs.StatusKRS, ke, versi, catatan)
 	default:
 		return &ValidasiError{Pesan: "Aksi dosen wali tidak valid"}
 	}
 	if errors.Is(err, model.ErrNotFound) {
-		return &ValidasiError{Pesan: "Status KRS atau dosen wali sudah berubah"}
+		return &ValidasiError{Pesan: "Pengajuan KRS atau dosen wali sudah berubah. Tinjau kembali sebelum mengambil keputusan"}
 	}
 	return err
 }

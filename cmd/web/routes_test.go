@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -111,8 +112,11 @@ func TestApprovalDosenWali(t *testing.T) {
 	if !strings.Contains(detail, "Basis Data") || !strings.Contains(detail, `/bimbingan/1/setujui`) {
 		t.Fatal("detail KRS diajukan tidak menampilkan mata kuliah dan aksi approval")
 	}
-	requestWeb(t, app, dosen, "POST", "/bimbingan/1/revisi", url.Values{"catatan": {" \t "}}, http.StatusBadRequest)
-	w := requestWeb(t, app, dosen, "POST", "/bimbingan/1/revisi", url.Values{"catatan": {" Tambahkan Pemrograman Web "}}, http.StatusSeeOther)
+	pengajuan := formPengajuan(detail)
+	pengajuan.Set("catatan", " \t ")
+	requestWeb(t, app, dosen, "POST", "/bimbingan/1/revisi", pengajuan, http.StatusBadRequest)
+	pengajuan.Set("catatan", " Tambahkan Pemrograman Web ")
+	w := requestWeb(t, app, dosen, "POST", "/bimbingan/1/revisi", pengajuan, http.StatusSeeOther)
 	if w.Header().Get("Location") != "/bimbingan" {
 		t.Fatalf("redirect revisi: %q", w.Header().Get("Location"))
 	}
@@ -122,7 +126,11 @@ func TestApprovalDosenWali(t *testing.T) {
 	}
 	requestWeb(t, app, budi, "POST", "/krs/kelas", url.Values{"kelas_paralel_id": {"2"}}, http.StatusSeeOther)
 	requestWeb(t, app, budi, "POST", "/krs/ajukan", nil, http.StatusSeeOther)
-	requestWeb(t, app, dosen, "POST", "/bimbingan/1/setujui", nil, http.StatusSeeOther)
+	requestWeb(t, app, dosen, "POST", "/bimbingan/1/setujui", pengajuan, http.StatusUnprocessableEntity)
+	requestWeb(t, app, dosen, "POST", "/bimbingan/1/revisi", pengajuan, http.StatusUnprocessableEntity)
+	detailBaru := requestWeb(t, app, dosen, "GET", "/bimbingan/1", nil, http.StatusOK).Body.String()
+	pengajuanBaru := formPengajuan(detailBaru)
+	requestWeb(t, app, dosen, "POST", "/bimbingan/1/setujui", pengajuanBaru, http.StatusSeeOther)
 	approved := requestWeb(t, app, dosen, "GET", "/bimbingan/1", nil, http.StatusOK).Body.String()
 	if !strings.Contains(approved, "DISETUJUI_TERKUNCI") || !strings.Contains(approved, "Pemrograman Web") ||
 		strings.Contains(approved, `/bimbingan/1/setujui`) || strings.Contains(approved, `/bimbingan/1/revisi`) {
@@ -136,6 +144,31 @@ func TestApprovalDosenWali(t *testing.T) {
 	}
 	if status != "DISETUJUI_TERKUNCI" || catatan != "Tambahkan Pemrograman Web" || !waktu.Valid {
 		t.Fatalf("status=%q, catatan=%q, approved_at=%v", status, catatan, waktu)
+	}
+}
+
+func formPengajuan(html string) url.Values {
+	form := url.Values{}
+	fields := regexp.MustCompile(`<input type="hidden" name="(krs_id|versi_pengajuan)" value="([^"]*)">`)
+	for _, m := range fields.FindAllStringSubmatch(html, -1) {
+		form.Set(m[1], m[2])
+	}
+	return form
+}
+
+func TestKeputusanDosenMenolakPermintaanLintasOrigin(t *testing.T) {
+	_, app := testWeb(t)
+	dosen := loginWeb(t, app, "dosen@krsync.test", "dosen123")
+	for _, aksi := range []string{"setujui", "revisi"} {
+		r := httptest.NewRequest("POST", "http://krsync.test/bimbingan/1/"+aksi, nil)
+		r.AddCookie(dosen)
+		r.Header.Set("Sec-Fetch-Site", "same-site")
+		r.Header.Set("Origin", "http://lain.krsync.test")
+		w := httptest.NewRecorder()
+		app.ServeHTTP(w, r)
+		if w.Code != http.StatusForbidden {
+			t.Errorf("POST %s lintas origin: status %d, want 403", aksi, w.Code)
+		}
 	}
 }
 

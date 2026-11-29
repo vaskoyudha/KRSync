@@ -172,8 +172,9 @@ func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 	}
 	privat.Handle("GET /bimbingan", dosenOnly(dosenH.Bimbingan))
 	privat.Handle("GET /bimbingan/{id}", dosenOnly(dosenH.Detail))
-	privat.Handle("POST /bimbingan/{id}/setujui", dosenOnly(dosenH.Setujui))
-	privat.Handle("POST /bimbingan/{id}/revisi", dosenOnly(dosenH.MintaRevisi))
+	proteksiAsal := http.NewCrossOriginProtection()
+	privat.Handle("POST /bimbingan/{id}/setujui", proteksiAsal.Handler(dosenOnly(dosenH.Setujui)))
+	privat.Handle("POST /bimbingan/{id}/revisi", proteksiAsal.Handler(dosenOnly(dosenH.MintaRevisi)))
 
 	mux.Handle("/", authMw.RequireLogin(privat))
 	return mux

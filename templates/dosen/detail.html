@@ -20,9 +20,13 @@
 
 {{if .BolehPutuskan}}
 <form method="post" action="/bimbingan/{{.Bimbingan.Mahasiswa.ID}}/setujui">
+  <input type="hidden" name="krs_id" value="{{.Bimbingan.KRS.ID}}">
+  <input type="hidden" name="versi_pengajuan" value="{{.Bimbingan.KRS.VersiPengajuan}}">
   <button type="submit" class="btn">Setujui KRS</button>
 </form>
 <form class="form" method="post" action="/bimbingan/{{.Bimbingan.Mahasiswa.ID}}/revisi">
+  <input type="hidden" name="krs_id" value="{{.Bimbingan.KRS.ID}}">
+  <input type="hidden" name="versi_pengajuan" value="{{.Bimbingan.KRS.VersiPengajuan}}">
   <div class="form-group">
     <label for="catatan">Catatan revisi (wajib)</label>
     <textarea id="catatan" name="catatan" rows="3" required>{{.Catatan}}</textarea>

@@ -65,15 +65,13 @@ func (h *DosenHandler) putuskan(w http.ResponseWriter, r *http.Request, aksi str
 		return
 	}
 	u, _ := middleware.UserDari(r.Context())
-	var catatan string
-	if aksi == service.AksiMintaRevisi {
-		if err := r.ParseForm(); err != nil {
-			h.renderDetail(w, r, id, http.StatusBadRequest, "Form revisi tidak valid", "")
-			return
-		}
-		catatan = r.PostForm.Get("catatan")
+	if err := r.ParseForm(); err != nil {
+		h.renderDetail(w, r, id, http.StatusBadRequest, "Form keputusan tidak valid", "")
+		return
 	}
-	err := h.Svc.Putuskan(r.Context(), u.ID, id, aksi, catatan)
+	catatan := r.PostForm.Get("catatan")
+	krsID := int64Default(r.PostForm.Get("krs_id"), 0)
+	err := h.Svc.Putuskan(r.Context(), u.ID, id, krsID, r.PostForm.Get("versi_pengajuan"), aksi, catatan)
 	var ve *service.ValidasiError
 	switch {
 	case errors.Is(err, service.ErrCatatanRevisiWajib):

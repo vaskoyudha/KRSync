@@ -1,3 +1,4 @@
+// Berkas ini menguji helper handler dan registrasi template admin.
 package handler
 
 import (
@@ -11,6 +12,7 @@ import (
 	"github.com/vaskoyudha/krsync/internal/service"
 )
 
+// TestHandlerHelpers menguji atoiDefault, idDariPath, dan pemetaan error gagal.
 func TestHandlerHelpers(t *testing.T) {
 	if got := atoiDefault("42", 0); got != 42 {
 		t.Fatalf("atoiDefault(42) = %d, want 42", got)
@@ -50,6 +52,7 @@ func TestHandlerHelpers(t *testing.T) {
 	}
 }
 
+// TestNewRendererParsesAdminTemplates memastikan template admin terdaftar di renderer.
 func TestNewRendererParsesAdminTemplates(t *testing.T) {
 	orig, err := os.Getwd()
 	if err != nil {

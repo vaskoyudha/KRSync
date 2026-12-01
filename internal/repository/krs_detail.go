@@ -1,3 +1,4 @@
+// Berkas ini berisi repository detail baris KRS (mata kuliah yang diambil).
 package repository
 
 import (
@@ -8,6 +9,7 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// KRSDetailRepo mengelola tabel krs_detail.
 type KRSDetailRepo struct {
 	DB *sql.DB
 }
@@ -38,6 +40,7 @@ func (r *KRSDetailRepo) Hapus(ctx context.Context, krsID, kelasID int64) error {
 	return pastikanBarisTransaksi(res)
 }
 
+// Semua mengembalikan seluruh detail (aktif maupun dibatalkan) satu KRS.
 func (r *KRSDetailRepo) Semua(ctx context.Context, krsID int64) ([]model.KRSDetail, error) {
 	rows, err := r.DB.QueryContext(ctx, `
 		SELECT d.id, d.krs_id, d.kelas_paralel_id, d.status_baris,

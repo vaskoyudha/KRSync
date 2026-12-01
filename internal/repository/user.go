@@ -1,3 +1,4 @@
+// Berkas ini berisi repository akun user.
 package repository
 
 import (
@@ -11,10 +12,12 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// UserRepo mengelola tabel users (akun login).
 type UserRepo struct {
 	DB *sql.DB
 }
 
+// Tambah membuat akun user baru; email duplikat dikembalikan sebagai ErrEmailTerpakai.
 func (r *UserRepo) Tambah(ctx context.Context, nama, email, hash, role string) error {
 	_, err := r.DB.ExecContext(ctx,
 		"INSERT INTO users (nama, email, password_hash, role) VALUES (?, ?, ?, ?)",
@@ -50,6 +53,7 @@ func (r *UserRepo) HashByEmail(ctx context.Context, email string) (int64, string
 	return id, hash, active, nil
 }
 
+// CariByID mengambil user aktif berdasarkan id.
 func (r *UserRepo) CariByID(ctx context.Context, id int64) (model.User, error) {
 	var u model.User
 	err := r.DB.QueryRowContext(ctx,

@@ -1,3 +1,5 @@
+// Berkas ini berisi uji integrasi MySQL untuk promosi waitlist tanpa overbook.
+// Dilewati otomatis bila TEST_DB_DSN tidak di-set.
 package service
 
 import (
@@ -14,6 +16,7 @@ import (
 	"github.com/vaskoyudha/krsync/internal/repository"
 )
 
+// newWaitlistIntegrationDB membuat database sementara + seed, mengembalikan koneksinya.
 func newWaitlistIntegrationDB(t *testing.T) *sql.DB {
 	t.Helper()
 	dsn := os.Getenv("TEST_DB_DSN")
@@ -61,6 +64,7 @@ func newWaitlistIntegrationDB(t *testing.T) *sql.DB {
 	return db
 }
 
+// newWaitlistService merakit WaitlistService dengan repository nyata di atas db.
 func newWaitlistService(db *sql.DB) *WaitlistService {
 	validasi := &ValidasiService{
 		Mahasiswa:   &repository.MahasiswaRepo{DB: db},
@@ -80,6 +84,8 @@ func newWaitlistService(db *sql.DB) *WaitlistService {
 	}
 }
 
+// TestPromosikanTidakOverbookSaatKonkuren menjalankan Promosikan secara paralel
+// dan memastikan hanya satu kursi terisi (tidak overbook) serta urutan FIFO terjaga.
 func TestPromosikanTidakOverbookSaatKonkuren(t *testing.T) {
 	db := newWaitlistIntegrationDB(t)
 	wl := newWaitlistService(db)

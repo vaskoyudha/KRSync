@@ -1,4 +1,5 @@
 {{define "content"}}
+{{/* Dashboard akademik mahasiswa: IPS, batas SKS, status KRS, dan MK diambil. */}}
 <h1>Dashboard Akademik</h1>
 {{with .Pesan}}<p class="notice">{{.}}</p>{{end}}
 {{with .Error}}<p class="error">{{.}}</p>{{end}}
@@ -9,7 +10,7 @@
   <div class="stat"><span>IPS terakhir</span><strong>{{printf "%.2f" .Mahasiswa.IPSTerakhir}}</strong></div>
   <div class="stat"><span>Batas SKS</span><strong>{{.BatasSKS}}</strong></div>
   <div class="stat"><span>Total SKS KRS</span><strong>{{.KRS.TotalSKS}}</strong></div>
-  <div class="stat"><span>Status KRS</span><strong>{{.KRS.StatusKRS}}</strong></div>
+  <div class="stat"><span>Status KRS</span><strong><span class="badge badge-{{.KRS.StatusKRS}}">{{.KRS.StatusKRS}}</span></strong></div>
 </div>
 {{if eq .KRS.StatusKRS "REVISI"}}
 {{with .KRS.CatatanDosen}}<p class="notice"><strong>Catatan dosen wali:</strong> {{.}}</p>{{end}}

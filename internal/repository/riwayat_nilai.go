@@ -1,3 +1,4 @@
+// Berkas ini berisi repository riwayat nilai mahasiswa.
 package repository
 
 import (
@@ -8,6 +9,7 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// RiwayatNilaiRepo mengelola tabel riwayat_nilai.
 type RiwayatNilaiRepo struct {
 	DB *sql.DB
 }

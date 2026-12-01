@@ -1,3 +1,5 @@
+// Berkas ini berisi handler CRUD data master oleh Admin Prodi
+// (semester, kurikulum, mata kuliah, kelas, prasyarat, dan nilai).
 package handler
 
 import (
@@ -8,6 +10,8 @@ import (
 	"github.com/vaskoyudha/krsync/internal/repository"
 )
 
+// AdminMasterHandler mengelola data master akademik.
+// Setiap field repository dipakai oleh endpoint terkait.
 type AdminMasterHandler struct {
 	View        *Renderer
 	Semester    *repository.SemesterRepo
@@ -21,6 +25,7 @@ type AdminMasterHandler struct {
 	Nilai       *repository.RiwayatNilaiRepo
 }
 
+// DaftarSemester menampilkan daftar semua semester.
 func (h *AdminMasterHandler) DaftarSemester(w http.ResponseWriter, r *http.Request) {
 	u, _ := middleware.UserDari(r.Context())
 	daftar, err := h.Semester.Semua(r.Context())
@@ -33,6 +38,7 @@ func (h *AdminMasterHandler) DaftarSemester(w http.ResponseWriter, r *http.Reque
 	})
 }
 
+// SimpanSemester membaca form dan menyimpan semester baru.
 func (h *AdminMasterHandler) SimpanSemester(w http.ResponseWriter, r *http.Request) {
 	s := model.Semester{
 		TahunAjaran:    r.PostFormValue("tahun_ajaran"),
@@ -48,6 +54,7 @@ func (h *AdminMasterHandler) SimpanSemester(w http.ResponseWriter, r *http.Reque
 	http.Redirect(w, r, "/admin/semester", http.StatusSeeOther)
 }
 
+// DaftarKurikulum menampilkan daftar semua kurikulum.
 func (h *AdminMasterHandler) DaftarKurikulum(w http.ResponseWriter, r *http.Request) {
 	u, _ := middleware.UserDari(r.Context())
 	daftar, err := h.Kurikulum.Semua(r.Context())
@@ -60,6 +67,7 @@ func (h *AdminMasterHandler) DaftarKurikulum(w http.ResponseWriter, r *http.Requ
 	})
 }
 
+// FormEditKurikulum menampilkan daftar kurikulum dengan satu baris dalam mode edit.
 func (h *AdminMasterHandler) FormEditKurikulum(w http.ResponseWriter, r *http.Request) {
 	id, ok := idDariPath(w, r)
 	if !ok {
@@ -81,6 +89,7 @@ func (h *AdminMasterHandler) FormEditKurikulum(w http.ResponseWriter, r *http.Re
 	})
 }
 
+// SimpanKurikulum membaca form dan menyimpan kurikulum baru.
 func (h *AdminMasterHandler) SimpanKurikulum(w http.ResponseWriter, r *http.Request) {
 	k := model.Kurikulum{
 		Kode:       r.PostFormValue("kode"),
@@ -95,6 +104,7 @@ func (h *AdminMasterHandler) SimpanKurikulum(w http.ResponseWriter, r *http.Requ
 	http.Redirect(w, r, "/admin/kurikulum", http.StatusSeeOther)
 }
 
+// UbahKurikulum memperbarui data kurikulum yang sudah ada.
 func (h *AdminMasterHandler) UbahKurikulum(w http.ResponseWriter, r *http.Request) {
 	id, ok := idDariPath(w, r)
 	if !ok {
@@ -114,6 +124,7 @@ func (h *AdminMasterHandler) UbahKurikulum(w http.ResponseWriter, r *http.Reques
 	http.Redirect(w, r, "/admin/kurikulum", http.StatusSeeOther)
 }
 
+// DaftarMK menampilkan daftar mata kuliah beserta daftar kurikulum untuk filter.
 func (h *AdminMasterHandler) DaftarMK(w http.ResponseWriter, r *http.Request) {
 	u, _ := middleware.UserDari(r.Context())
 	daftar, err := h.MK.Semua(r.Context(), 0)
@@ -131,6 +142,7 @@ func (h *AdminMasterHandler) DaftarMK(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// FormEditMK menampilkan daftar mata kuliah dengan satu baris dalam mode edit.
 func (h *AdminMasterHandler) FormEditMK(w http.ResponseWriter, r *http.Request) {
 	id, ok := idDariPath(w, r)
 	if !ok {
@@ -157,6 +169,7 @@ func (h *AdminMasterHandler) FormEditMK(w http.ResponseWriter, r *http.Request) 
 	})
 }
 
+// SimpanMK membaca form dan menyimpan mata kuliah baru.
 func (h *AdminMasterHandler) SimpanMK(w http.ResponseWriter, r *http.Request) {
 	m := model.MataKuliah{
 		KurikulumID: int64Default(r.PostFormValue("kurikulum_id"), 0),
@@ -172,6 +185,7 @@ func (h *AdminMasterHandler) SimpanMK(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/admin/mk", http.StatusSeeOther)
 }
 
+// UbahMK memperbarui data mata kuliah yang sudah ada.
 func (h *AdminMasterHandler) UbahMK(w http.ResponseWriter, r *http.Request) {
 	id, ok := idDariPath(w, r)
 	if !ok {
@@ -192,6 +206,8 @@ func (h *AdminMasterHandler) UbahMK(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/admin/mk", http.StatusSeeOther)
 }
 
+// DaftarKelas menampilkan kelas paralel pada semester aktif (atau semester
+// terbaru bila tidak ada yang aktif), beserta data pendukung untuk form.
 func (h *AdminMasterHandler) DaftarKelas(w http.ResponseWriter, r *http.Request) {
 	u, _ := middleware.UserDari(r.Context())
 	semesterList, err := h.Semester.Semua(r.Context())
@@ -226,6 +242,7 @@ func (h *AdminMasterHandler) DaftarKelas(w http.ResponseWriter, r *http.Request)
 	})
 }
 
+// SimpanKelas membaca form dan menyimpan kelas paralel baru.
 func (h *AdminMasterHandler) SimpanKelas(w http.ResponseWriter, r *http.Request) {
 	k := model.KelasParalel{
 		SemesterID:    int64Default(r.PostFormValue("semester_id"), 0),
@@ -245,6 +262,7 @@ func (h *AdminMasterHandler) SimpanKelas(w http.ResponseWriter, r *http.Request)
 	http.Redirect(w, r, "/admin/kelas", http.StatusSeeOther)
 }
 
+// DaftarPrasyarat menampilkan daftar prasyarat/ekuivalensi beserta daftar MK.
 func (h *AdminMasterHandler) DaftarPrasyarat(w http.ResponseWriter, r *http.Request) {
 	u, _ := middleware.UserDari(r.Context())
 	daftar, err := h.Prasyarat.Semua(r.Context())
@@ -262,6 +280,7 @@ func (h *AdminMasterHandler) DaftarPrasyarat(w http.ResponseWriter, r *http.Requ
 	})
 }
 
+// SimpanPrasyarat membuat grup prasyarat lalu menambahkan satu item ke dalamnya.
 func (h *AdminMasterHandler) SimpanPrasyarat(w http.ResponseWriter, r *http.Request) {
 	mkID := int64Default(r.PostFormValue("mk_id"), 0)
 	kondisi := r.PostFormValue("grup_kondisi")
@@ -280,6 +299,8 @@ func (h *AdminMasterHandler) SimpanPrasyarat(w http.ResponseWriter, r *http.Requ
 	http.Redirect(w, r, "/admin/prasyarat", http.StatusSeeOther)
 }
 
+// DaftarNilai menampilkan riwayat nilai seorang mahasiswa (default: mahasiswa
+// pertama) beserta data pendukung untuk form input nilai.
 func (h *AdminMasterHandler) DaftarNilai(w http.ResponseWriter, r *http.Request) {
 	u, _ := middleware.UserDari(r.Context())
 	mhsList, err := h.Mahasiswa.Semua(r.Context())
@@ -317,6 +338,7 @@ func (h *AdminMasterHandler) DaftarNilai(w http.ResponseWriter, r *http.Request)
 	})
 }
 
+// SimpanNilai membaca form dan menyimpan satu nilai final mahasiswa.
 func (h *AdminMasterHandler) SimpanNilai(w http.ResponseWriter, r *http.Request) {
 	n := model.RiwayatNilai{
 		MahasiswaID: int64Default(r.PostFormValue("mahasiswa_id"), 0),

@@ -1,5 +1,9 @@
+// Package model berisi struct dan konstanta inti yang merepresentasikan
+// data akademik (mahasiswa, kelas, mata kuliah, KRS, dan lainnya).
 package model
 
+// PrasyaratGrup adalah sekumpulan syarat mata kuliah dengan kondisi logika
+// AND atau OR yang harus dipenuhi agar sebuah mata kuliah bisa diambil.
 type PrasyaratGrup struct {
 	ID      int64
 	MkID    int64
@@ -7,12 +11,15 @@ type PrasyaratGrup struct {
 	Items   []PrasyaratItem
 }
 
+// PrasyaratItem adalah satu mata kuliah prasyarat beserta nilai minimumnya.
 type PrasyaratItem struct {
 	MkID     int64
 	MkNama   string
 	NilaiMin float64
 }
 
+// KelasParalel merepresentasikan satu kelas yang ditawarkan pada suatu semester,
+// lengkap dengan jadwal, ruangan, kuota, dan jumlah kursi yang sudah terisi.
 type KelasParalel struct {
 	ID            int64
 	MkID          int64
@@ -29,6 +36,8 @@ type KelasParalel struct {
 	JumlahTerisi  int
 }
 
+// Semester menyimpan informasi periode akademik dan statusnya
+// (mis. sedang PENGISIAN_KRS atau sudah SELESAI).
 type Semester struct {
 	ID             int64
 	TahunAjaran    string
@@ -38,6 +47,7 @@ type Semester struct {
 	TanggalSelesai string // "YYYY-MM-DD"
 }
 
+// Kurikulum adalah daftar mata kuliah untuk satu angkatan/tahun tertentu.
 type Kurikulum struct {
 	ID         int64
 	Kode       string
@@ -46,6 +56,7 @@ type Kurikulum struct {
 	IsActive   bool
 }
 
+// MataKuliah adalah mata kuliah yang terdaftar dalam sebuah kurikulum.
 type MataKuliah struct {
 	ID          int64
 	KurikulumID int64
@@ -55,6 +66,8 @@ type MataKuliah struct {
 	SemesterKe  int
 }
 
+// Ekuivalensi memetakan mata kuliah baru ke mata kuliah lama yang setara,
+// dipakai saat penggantian kurikulum.
 type Ekuivalensi struct {
 	ID       int64
 	MkBaruID int64

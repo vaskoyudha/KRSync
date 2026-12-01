@@ -1,3 +1,5 @@
+// Berkas ini menguji DDL dan seed transaksi terhadap MySQL terisolasi:
+// constraint, status yang diizinkan, duplikasi, dan konsistensi jumlah kursi.
 package db_test
 
 import (
@@ -11,9 +13,9 @@ import (
 	"github.com/go-sql-driver/mysql"
 )
 
-// TestTransaksi runs the real DDL and seed against an isolated MySQL database.
-// Missing FKs, permissive statuses, duplicate KRS, or incorrect seat totals
-// must fail here rather than appear later in the approval/reporting flows.
+// TestTransaksi menjalankan DDL dan seed nyata terhadap database MySQL terisolasi.
+// Ketiadaan FK, status yang terlalu longgar, KRS duplikat, atau total kursi yang
+// salah harus gagal di sini, bukan muncul belakangan di alur approval/laporan.
 func TestTransaksi(t *testing.T) {
 	dsn := os.Getenv("TEST_DB_DSN")
 	if dsn == "" {

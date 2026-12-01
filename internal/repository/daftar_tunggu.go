@@ -1,3 +1,4 @@
+// Berkas ini berisi repository daftar tunggu kelas (antrean saat kelas penuh).
 package repository
 
 import (
@@ -9,10 +10,13 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// DaftarTungguRepo mengelola tabel daftar_tunggu.
 type DaftarTungguRepo struct {
 	DB *sql.DB
 }
 
+// Antre memasukkan mahasiswa ke antrean sebuah kelas bila belum antre.
+// Kelas dikunci (FOR UPDATE) agar aman dari balapan saat promo waitlist.
 func (r *DaftarTungguRepo) Antre(ctx context.Context, mahasiswaID, kelasID int64) error {
 	tx, err := r.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -56,6 +60,7 @@ func (r *DaftarTungguRepo) Antre(ctx context.Context, mahasiswaID, kelasID int64
 	return nil
 }
 
+// SemuaMilik mengembalikan seluruh antrean milik satu mahasiswa.
 func (r *DaftarTungguRepo) SemuaMilik(ctx context.Context, mahasiswaID int64) ([]model.DaftarTunggu, error) {
 	rows, err := r.DB.QueryContext(ctx, `
 		SELECT t.id, t.mahasiswa_id, t.kelas_paralel_id, t.status_antre,
@@ -104,6 +109,7 @@ func (r *DaftarTungguRepo) KandidatBerikutnyaTx(ctx context.Context, tx *sql.Tx,
 	return id, mhsID, nil
 }
 
+// UbahStatusTx mengubah status antre yang masih MENUNGGU menjadi status baru.
 func (r *DaftarTungguRepo) UbahStatusTx(ctx context.Context, tx *sql.Tx, id int64, status string) error {
 	res, err := tx.ExecContext(ctx, `
 		UPDATE daftar_tunggu

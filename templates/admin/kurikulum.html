@@ -1,4 +1,5 @@
 {{define "content"}}
+{{/* Halaman kelola kurikulum: form tambah/ubah dan tabel daftar. */}}
 <h1>Kelola Kurikulum</h1>
 
 <form method="post" action="{{if .Edit}}/admin/kurikulum/{{.Edit.ID}}/edit{{else}}/admin/kurikulum{{end}}" class="card form-grid">
@@ -21,6 +22,7 @@
   <button type="submit" class="btn">{{if .Edit}}Perbarui{{else}}Tambah Kurikulum{{end}}</button>
 </form>
 
+{{/* Tabel daftar kurikulum dengan tautan edit tiap baris. */}}
 <table class="tbl">
   <thead>
     <tr>

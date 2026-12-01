@@ -1,3 +1,4 @@
+// Berkas ini berisi repository kurikulum.
 package repository
 
 import (
@@ -9,18 +10,22 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// KurikulumRepo mengelola tabel kurikulum.
 type KurikulumRepo struct {
 	DB *sql.DB
 }
 
+// kolomKurikulum adalah daftar kolom standar untuk SELECT kurikulum.
 const kolomKurikulum = "id, kode, nama, tahun_mulai, is_active"
 
+// scanKurikulum memindai satu baris hasil query ke model.Kurikulum.
 func scanKurikulum(row interface{ Scan(...any) error }) (model.Kurikulum, error) {
 	var k model.Kurikulum
 	err := row.Scan(&k.ID, &k.Kode, &k.Nama, &k.TahunMulai, &k.IsActive)
 	return k, err
 }
 
+// Semua mengembalikan seluruh kurikulum yang belum dihapus.
 func (r *KurikulumRepo) Semua(ctx context.Context) ([]model.Kurikulum, error) {
 	rows, err := r.DB.QueryContext(ctx,
 		"SELECT "+kolomKurikulum+" FROM kurikulum WHERE deleted_at IS NULL ORDER BY tahun_mulai DESC, kode")
@@ -40,6 +45,7 @@ func (r *KurikulumRepo) Semua(ctx context.Context) ([]model.Kurikulum, error) {
 	return hasil, rows.Err()
 }
 
+// CariByID mengambil satu kurikulum berdasarkan id (bila belum dihapus).
 func (r *KurikulumRepo) CariByID(ctx context.Context, id int64) (model.Kurikulum, error) {
 	k, err := scanKurikulum(r.DB.QueryRowContext(ctx,
 		"SELECT "+kolomKurikulum+" FROM kurikulum WHERE id = ? AND deleted_at IS NULL", id))
@@ -52,6 +58,7 @@ func (r *KurikulumRepo) CariByID(ctx context.Context, id int64) (model.Kurikulum
 	return k, nil
 }
 
+// Tambah menyimpan kurikulum baru dan mengembalikan id-nya.
 func (r *KurikulumRepo) Tambah(ctx context.Context, k model.Kurikulum) (int64, error) {
 	res, err := r.DB.ExecContext(ctx,
 		"INSERT INTO kurikulum (kode, nama, tahun_mulai, is_active) VALUES (?, ?, ?, ?)",
@@ -62,6 +69,7 @@ func (r *KurikulumRepo) Tambah(ctx context.Context, k model.Kurikulum) (int64, e
 	return res.LastInsertId()
 }
 
+// Ubah memperbarui data kurikulum yang sudah ada.
 func (r *KurikulumRepo) Ubah(ctx context.Context, k model.Kurikulum) error {
 	res, err := r.DB.ExecContext(ctx, `
 		UPDATE kurikulum SET kode=?, nama=?, tahun_mulai=?, is_active=?, updated_at=NOW()

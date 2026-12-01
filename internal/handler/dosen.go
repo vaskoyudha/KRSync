@@ -1,3 +1,5 @@
+// Berkas ini berisi handler untuk dosen wali: daftar bimbingan dan
+// keputusan KRS (setujui / minta revisi).
 package handler
 
 import (
@@ -9,11 +11,13 @@ import (
 	"github.com/vaskoyudha/krsync/internal/service"
 )
 
+// DosenHandler menangani halaman dosen wali.
 type DosenHandler struct {
 	View *Renderer
 	Svc  *service.DosenService
 }
 
+// Bimbingan menampilkan daftar mahasiswa bimbingan milik dosen yang login.
 func (h *DosenHandler) Bimbingan(w http.ResponseWriter, r *http.Request) {
 	u, _ := middleware.UserDari(r.Context())
 	daftar, err := h.Svc.Bimbingan(r.Context(), u.ID)
@@ -26,6 +30,7 @@ func (h *DosenHandler) Bimbingan(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Detail menampilkan detail KRS satu mahasiswa bimbingan dengan status 200.
 func (h *DosenHandler) Detail(w http.ResponseWriter, r *http.Request) {
 	id, ok := idDariPath(w, r)
 	if !ok {
@@ -34,6 +39,8 @@ func (h *DosenHandler) Detail(w http.ResponseWriter, r *http.Request) {
 	h.renderDetail(w, r, id, http.StatusOK, "", "")
 }
 
+// renderDetail mengambil data bimbingan lalu merender halaman detail
+// dengan status HTTP dan pesan tertentu (dipakai untuk error validasi).
 func (h *DosenHandler) renderDetail(w http.ResponseWriter, r *http.Request, id int64, status int, pesan, catatan string) {
 	u, _ := middleware.UserDari(r.Context())
 	hasil, err := h.Svc.Tinjau(r.Context(), u.ID, id)
@@ -51,14 +58,18 @@ func (h *DosenHandler) renderDetail(w http.ResponseWriter, r *http.Request, id i
 	})
 }
 
+// Setujui memproses aksi persetujuan KRS oleh dosen wali.
 func (h *DosenHandler) Setujui(w http.ResponseWriter, r *http.Request) {
 	h.putuskan(w, r, service.AksiSetujui)
 }
 
+// MintaRevisi memproses aksi meminta revisi KRS oleh dosen wali.
 func (h *DosenHandler) MintaRevisi(w http.ResponseWriter, r *http.Request) {
 	h.putuskan(w, r, service.AksiMintaRevisi)
 }
 
+// putuskan menjalankan keputusan (aksi) pada satu KRS bimbingan.
+// Error validasi ditampilkan kembali di halaman detail, bukan sebagai halaman error.
 func (h *DosenHandler) putuskan(w http.ResponseWriter, r *http.Request, aksi string) {
 	id, ok := idDariPath(w, r)
 	if !ok {
@@ -71,16 +82,20 @@ func (h *DosenHandler) putuskan(w http.ResponseWriter, r *http.Request, aksi str
 	}
 	catatan := r.PostForm.Get("catatan")
 	krsID := int64Default(r.PostForm.Get("krs_id"), 0)
+	// Jalankan aksi; versi_pengajuan dipakai untuk menolak form usang.
 	err := h.Svc.Putuskan(r.Context(), u.ID, id, krsID, r.PostForm.Get("versi_pengajuan"), aksi, catatan)
 	var ve *service.ValidasiError
 	switch {
 	case errors.Is(err, service.ErrCatatanRevisiWajib):
+		// Revisi wajib disertai catatan untuk mahasiswa.
 		h.renderDetail(w, r, id, http.StatusBadRequest, err.Error(), catatan)
 	case errors.As(err, &ve):
+		// Validasi bisnis lain gagal -> tampilkan pesan ke form.
 		h.renderDetail(w, r, id, http.StatusUnprocessableEntity, ve.Pesan, catatan)
 	case err != nil:
 		gagal(w, err)
 	default:
+		// Sukses -> kembali ke daftar bimbingan.
 		http.Redirect(w, r, "/bimbingan", http.StatusSeeOther)
 	}
 }

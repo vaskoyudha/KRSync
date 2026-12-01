@@ -1,7 +1,9 @@
+// Berkas ini berisi unit test machine state (transisi status) KRS.
 package service
 
 import "testing"
 
+// TestTransisiStatus memverifikasi transisi yang sah berhasil dan yang tidak sah ditolak.
 func TestTransisiStatus(t *testing.T) {
 	ok := []struct{ dari, aksi, want string }{
 		{"DRAFT", AksiAjukan, "DIAJUKAN"},

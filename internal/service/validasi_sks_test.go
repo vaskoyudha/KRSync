@@ -1,7 +1,9 @@
+// Berkas ini berisi unit test aturan batas SKS berdasarkan IPS.
 package service
 
 import "testing"
 
+// TestBatasSKS memverifikasi ambang batas SKS untuk tiap rentang IPS.
 func TestBatasSKS(t *testing.T) {
 	cases := []struct {
 		ips  float64

@@ -1,3 +1,4 @@
+// Berkas ini berisi service promosi daftar tunggu (waitlist) saat kursi kosong.
 package service
 
 import (
@@ -10,6 +11,7 @@ import (
 	"github.com/vaskoyudha/krsync/internal/repository"
 )
 
+// WaitlistService mempromosikan kandidat antrean ke kursi yang kosong.
 type WaitlistService struct {
 	DB        *sql.DB
 	Tunggu    *repository.DaftarTungguRepo
@@ -36,6 +38,8 @@ func (s *WaitlistService) Promosikan(ctx context.Context, kelasID int64) error {
 	}
 }
 
+// cobaSatu memproses satu kandidat antrean dalam satu transaksi.
+// Mengembalikan true bila masih ada kandidat yang mungkin bisa diproses lagi.
 func (s *WaitlistService) cobaSatu(ctx context.Context, kelasID int64) (bool, error) {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -129,6 +133,7 @@ func (s *WaitlistService) cobaSatu(ctx context.Context, kelasID int64) (bool, er
 	return true, nil
 }
 
+// jumlahTerisiTx menghitung kursi terisi (baris AKTIF) dalam transaksi.
 func jumlahTerisiTx(ctx context.Context, tx *sql.Tx, kelasID int64) (int, error) {
 	var n int
 	err := tx.QueryRowContext(ctx, `
@@ -140,6 +145,7 @@ func jumlahTerisiTx(ctx context.Context, tx *sql.Tx, kelasID int64) (int, error)
 	return n, nil
 }
 
+// totalSKSTx menghitung total SKS baris aktif sebuah KRS dalam transaksi.
 func totalSKSTx(ctx context.Context, tx *sql.Tx, krsID int64) (int, error) {
 	var total int
 	err := tx.QueryRowContext(ctx, `

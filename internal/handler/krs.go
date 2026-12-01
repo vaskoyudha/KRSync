@@ -1,3 +1,5 @@
+// Berkas ini berisi handler KRS untuk mahasiswa: dashboard, isi KRS,
+// daftar tunggu, pengajuan, dan lembar KRS.
 package handler
 
 import (
@@ -10,6 +12,7 @@ import (
 	"github.com/vaskoyudha/krsync/internal/service"
 )
 
+// KRSHandler mengelola alur KRS mahasiswa.
 type KRSHandler struct {
 	View     *Renderer
 	Svc      *service.KRSService
@@ -20,10 +23,13 @@ type KRSHandler struct {
 	Mhs      *repository.MahasiswaRepo
 }
 
+// Dashboard menampilkan ringkasan KRS mahasiswa dengan status 200.
 func (h *KRSHandler) Dashboard(w http.ResponseWriter, r *http.Request) {
 	h.renderDashboard(w, r, http.StatusOK, "")
 }
 
+// renderDashboard memuat KRS & detail aktif laku merender dashboard
+// dengan status dan pesan error tertentu.
 func (h *KRSHandler) renderDashboard(w http.ResponseWriter, r *http.Request, status int, errMsg string) {
 	u, _ := middleware.UserDari(r.Context())
 	krs, mhs, err := h.Svc.Ambil(r.Context(), u.ID)
@@ -64,10 +70,13 @@ func (h *KRSHandler) renderDashboard(w http.ResponseWriter, r *http.Request, sta
 	})
 }
 
+// FormIsi menampilkan halaman pengisian KRS dengan status 200.
 func (h *KRSHandler) FormIsi(w http.ResponseWriter, r *http.Request) {
 	h.renderFormIsi(w, r, http.StatusOK, "")
 }
 
+// renderFormIsi memuat daftar kelas pada semester tersebut (lengkap dengan
+// jumlah terisi), lalu merender halaman isi KRS.
 func (h *KRSHandler) renderFormIsi(w http.ResponseWriter, r *http.Request, status int, errMsg string) {
 	u, _ := middleware.UserDari(r.Context())
 	krs, mhs, err := h.Svc.Ambil(r.Context(), u.ID)
@@ -103,6 +112,7 @@ func (h *KRSHandler) renderFormIsi(w http.ResponseWriter, r *http.Request, statu
 	})
 }
 
+// TambahKelas menambahkan satu kelas ke KRS; bila penuh, mahasiswa masuk daftar tunggu.
 func (h *KRSHandler) TambahKelas(w http.ResponseWriter, r *http.Request) {
 	u, _ := middleware.UserDari(r.Context())
 	krs, _, err := h.Svc.Ambil(r.Context(), u.ID)
@@ -135,6 +145,7 @@ func (h *KRSHandler) TambahKelas(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/krs/isi?pesan=ditambah", http.StatusSeeOther)
 }
 
+// HapusKelas menghapus satu kelas (berdasarkan id di path) dari KRS.
 func (h *KRSHandler) HapusKelas(w http.ResponseWriter, r *http.Request) {
 	kelasID, ok := idDariPath(w, r)
 	if !ok {
@@ -161,6 +172,7 @@ func (h *KRSHandler) HapusKelas(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/krs?pesan=dihapus", http.StatusSeeOther)
 }
 
+// Ajukan mengajukan KRS ke dosen wali setelah validasi terpenuhi.
 func (h *KRSHandler) Ajukan(w http.ResponseWriter, r *http.Request) {
 	u, _ := middleware.UserDari(r.Context())
 	krs, _, err := h.Svc.Ambil(r.Context(), u.ID)
@@ -182,6 +194,7 @@ func (h *KRSHandler) Ajukan(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/krs?pesan=diajukan", http.StatusSeeOther)
 }
 
+// Tunggu menampilkan daftar tunggu kelas milik mahasiswa yang login.
 func (h *KRSHandler) Tunggu(w http.ResponseWriter, r *http.Request) {
 	u, _ := middleware.UserDari(r.Context())
 	mhs, err := h.Mhs.CariByUserID(r.Context(), u.ID)
@@ -204,6 +217,7 @@ func (h *KRSHandler) Tunggu(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Lembar menampilkan lembar KRS siap cetak (hanya detail berstatus aktif).
 func (h *KRSHandler) Lembar(w http.ResponseWriter, r *http.Request) {
 	u, _ := middleware.UserDari(r.Context())
 	krs, mhs, err := h.Svc.Ambil(r.Context(), u.ID)

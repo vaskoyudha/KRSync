@@ -1,3 +1,4 @@
+// Berkas ini berisi unit test untuk validasi login.
 package service
 
 import (
@@ -6,6 +7,7 @@ import (
 	"testing"
 )
 
+// TestLogin_EmptyInput memastikan email/password kosong ditolak dengan ValidasiError.
 func TestLogin_EmptyInput(t *testing.T) {
 	s := &AuthService{}
 
@@ -33,6 +35,7 @@ func TestLogin_EmptyInput(t *testing.T) {
 	}
 }
 
+// TestLogin_EmailDinormalisasi memastikan email yang hanya berisi spasi tetap ditolak.
 func TestLogin_EmailDinormalisasi(t *testing.T) {
 	s := &AuthService{}
 

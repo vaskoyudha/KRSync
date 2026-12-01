@@ -1,3 +1,5 @@
+// Berkas ini menguji alur web end-to-end (login, bimbingan, approval, rekap,
+// lembar KRS) terhadap database MySQL nyata. Di-skip bila TEST_DB_DSN kosong.
 package main
 
 import (
@@ -16,6 +18,8 @@ import (
 	"github.com/vaskoyudha/krsync/internal/config"
 )
 
+// testWeb menyiapkan database MySQL terisolasi (schema+seed), memakai ulang
+// TEST_DB_DSN, lalu mengembalikan koneksi DB dan handler mux siap uji.
 func testWeb(t *testing.T) (*sql.DB, http.Handler) {
 	t.Helper()
 	dsn := os.Getenv("TEST_DB_DSN")
@@ -60,6 +64,8 @@ func testWeb(t *testing.T) (*sql.DB, http.Handler) {
 	return db, newMux(db, config.Config{})
 }
 
+// requestWeb menjalankan satu request HTTP ke handler uji dan memastikan
+// status respons sesuai `want` (gagal test bila berbeda).
 func requestWeb(t *testing.T, app http.Handler, cookie *http.Cookie, method, path string, form url.Values, want int) *httptest.ResponseRecorder {
 	t.Helper()
 	r := httptest.NewRequest(method, path, strings.NewReader(form.Encode()))
@@ -77,6 +83,7 @@ func requestWeb(t *testing.T, app http.Handler, cookie *http.Cookie, method, pat
 	return w
 }
 
+// loginWeb melakukan POST /login lalu mengambil cookie session yang di-set.
 func loginWeb(t *testing.T, app http.Handler, email, password string) *http.Cookie {
 	t.Helper()
 	w := requestWeb(t, app, nil, "POST", "/login", url.Values{"email": {email}, "password": {password}}, http.StatusSeeOther)
@@ -89,6 +96,8 @@ func loginWeb(t *testing.T, app http.Handler, email, password string) *http.Cook
 	return nil
 }
 
+// TestApprovalDosenWali menguji alur menyetujui/meminta revisi KRS oleh
+// dosen wali, termasuk validasi catatan, deteksi form usang, dan hasil akhir.
 func TestApprovalDosenWali(t *testing.T) {
 	db, app := testWeb(t)
 	if _, err := db.Exec("UPDATE mahasiswa SET dosen_wali_id = NULL WHERE id = 4"); err != nil {
@@ -147,6 +156,8 @@ func TestApprovalDosenWali(t *testing.T) {
 	}
 }
 
+// formPengajuan mengekstrak field tersembunyi (krs_id, versi_pengajuan) dari
+// halaman detail untuk dipakai sebagai payload form keputusan dosen.
 func formPengajuan(html string) url.Values {
 	form := url.Values{}
 	fields := regexp.MustCompile(`<input type="hidden" name="(krs_id|versi_pengajuan)" value="([^"]*)">`)
@@ -156,6 +167,8 @@ func formPengajuan(html string) url.Values {
 	return form
 }
 
+// TestKeputusanDosenMenolakPermintaanLintasOrigin memastikan aksi dosen
+// ditolak (403) bila request berasal dari origin berbeda (proteksi CSRF).
 func TestKeputusanDosenMenolakPermintaanLintasOrigin(t *testing.T) {
 	_, app := testWeb(t)
 	dosen := loginWeb(t, app, "dosen@krsync.test", "dosen123")
@@ -172,6 +185,8 @@ func TestKeputusanDosenMenolakPermintaanLintasOrigin(t *testing.T) {
 	}
 }
 
+// TestRekapProdi menguji rekap kelas: angka terisi/antrean, entri dibatalkan
+// dan kelas terhapus tidak ikut terhitung, serta pembatasan akses role.
 func TestRekapProdi(t *testing.T) {
 	db, app := testWeb(t)
 	admin := loginWeb(t, app, "admin@krsync.test", "admin123")
@@ -210,6 +225,7 @@ func TestRekapProdi(t *testing.T) {
 	}
 }
 
+// assertRekapRow memastikan satu baris rekap tertentu muncul di HTML body.
 func assertRekapRow(t *testing.T, body, want string) {
 	t.Helper()
 	parts := strings.Split(want, "|")
@@ -220,6 +236,8 @@ func assertRekapRow(t *testing.T, body, want string) {
 	}
 }
 
+// TestLembarKRSSiapCetak memastikan halaman lembar KRS memuat data penting
+// (nama, NIM, semester, mata kuliah, total SKS, tombol cetak).
 func TestLembarKRSSiapCetak(t *testing.T) {
 	_, app := testWeb(t)
 	budi := loginWeb(t, app, "budi@krsync.test", "mhs123")

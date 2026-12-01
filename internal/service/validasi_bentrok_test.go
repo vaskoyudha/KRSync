@@ -1,3 +1,4 @@
+// Berkas ini berisi unit test deteksi bentrok jadwal dan ruangan.
 package service
 
 import (
@@ -6,10 +7,12 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// kp adalah helper singkat membuat model.KelasParalel untuk test.
 func kp(id int64, hari, mulai, selesai, ruang string) model.KelasParalel {
 	return model.KelasParalel{ID: id, Hari: hari, JamMulai: mulai, JamSelesai: selesai, Ruangan: ruang}
 }
 
+// TestBentrokJadwal menguji berbagai skenario irisan jadwal.
 func TestBentrokJadwal(t *testing.T) {
 	kandidat := kp(9, "SENIN", "08:00", "09:40", "A101")
 
@@ -38,6 +41,7 @@ func TestBentrokJadwal(t *testing.T) {
 	})
 }
 
+// TestBentrokRuangan menguji deteksi pemakaian ruangan yang sama.
 func TestBentrokRuangan(t *testing.T) {
 	kandidat := kp(9, "SENIN", "08:00", "09:40", "A101")
 	bentrok := BentrokRuangan(kandidat, []model.KelasParalel{kp(5, "SENIN", "08:30", "10:00", "A101")})

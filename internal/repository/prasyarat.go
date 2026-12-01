@@ -1,3 +1,4 @@
+// Berkas ini berisi repository prasyarat mata kuliah (grup AND/OR beserta item).
 package repository
 
 import (
@@ -8,10 +9,12 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// PrasyaratRepo mengelola tabel prasyarat_grup dan prasyarat_item.
 type PrasyaratRepo struct {
 	DB *sql.DB
 }
 
+// queryGrup adalah query dasar join grup-item-MK; pemakaian menambahkan WHERE/ORDER.
 const queryGrup = `
 	SELECT g.id, g.mk_id, g.grup_kondisi, i.mk_prasyarat_id, mk.nama, i.nilai_min
 	FROM prasyarat_grup g
@@ -62,6 +65,7 @@ func bacaGrup(rows *sql.Rows) ([]model.PrasyaratGrup, error) {
 	return hasil, rows.Err()
 }
 
+// TambahGrup membuat satu grup prasyarat dengan kondisi AND/OR.
 func (r *PrasyaratRepo) TambahGrup(ctx context.Context, mkID int64, kondisi string) (int64, error) {
 	res, err := r.DB.ExecContext(ctx,
 		"INSERT INTO prasyarat_grup (mk_id, grup_kondisi) VALUES (?, ?)", mkID, kondisi)
@@ -71,6 +75,7 @@ func (r *PrasyaratRepo) TambahGrup(ctx context.Context, mkID int64, kondisi stri
 	return res.LastInsertId()
 }
 
+// TambahItem menambahkan satu mata kuliah prasyarat ke sebuah grup.
 func (r *PrasyaratRepo) TambahItem(ctx context.Context, grupID, mkPrasyaratID int64, nilaiMin float64) error {
 	_, err := r.DB.ExecContext(ctx,
 		"INSERT INTO prasyarat_item (grup_id, mk_prasyarat_id, nilai_min) VALUES (?, ?, ?)",

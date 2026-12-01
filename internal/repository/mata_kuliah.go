@@ -1,3 +1,4 @@
+// Berkas ini berisi repository mata kuliah.
 package repository
 
 import (
@@ -9,12 +10,15 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// MataKuliahRepo mengelola tabel mata_kuliah.
 type MataKuliahRepo struct {
 	DB *sql.DB
 }
 
+// kolomMK adalah daftar kolom standar untuk SELECT mata kuliah.
 const kolomMK = "id, kurikulum_id, kode, nama, sks, semester_ke"
 
+// scanMK memindai satu baris hasil query ke model.MataKuliah.
 func scanMK(row interface{ Scan(...any) error }) (model.MataKuliah, error) {
 	var m model.MataKuliah
 	err := row.Scan(&m.ID, &m.KurikulumID, &m.Kode, &m.Nama, &m.SKS, &m.SemesterKe)
@@ -43,6 +47,7 @@ func (r *MataKuliahRepo) Semua(ctx context.Context, kurikulumID int64) ([]model.
 	return hasil, rows.Err()
 }
 
+// CariByID mengambil satu mata kuliah berdasarkan id (bila belum dihapus).
 func (r *MataKuliahRepo) CariByID(ctx context.Context, id int64) (model.MataKuliah, error) {
 	m, err := scanMK(r.DB.QueryRowContext(ctx,
 		"SELECT "+kolomMK+" FROM mata_kuliah WHERE id = ? AND deleted_at IS NULL", id))
@@ -55,6 +60,7 @@ func (r *MataKuliahRepo) CariByID(ctx context.Context, id int64) (model.MataKuli
 	return m, nil
 }
 
+// Tambah menyimpan mata kuliah baru dan mengembalikan id-nya.
 func (r *MataKuliahRepo) Tambah(ctx context.Context, m model.MataKuliah) (int64, error) {
 	res, err := r.DB.ExecContext(ctx, `
 		INSERT INTO mata_kuliah (kurikulum_id, kode, nama, sks, semester_ke)
@@ -66,6 +72,7 @@ func (r *MataKuliahRepo) Tambah(ctx context.Context, m model.MataKuliah) (int64,
 	return res.LastInsertId()
 }
 
+// Ubah memperbarui data mata kuliah yang sudah ada.
 func (r *MataKuliahRepo) Ubah(ctx context.Context, m model.MataKuliah) error {
 	res, err := r.DB.ExecContext(ctx, `
 		UPDATE mata_kuliah SET kurikulum_id=?, kode=?, nama=?, sks=?, semester_ke=?, updated_at=NOW()

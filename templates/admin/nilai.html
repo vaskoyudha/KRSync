@@ -1,4 +1,5 @@
 {{define "content"}}
+{{/* Halaman input nilai: form simpan nilai dan tabel riwayat nilai. */}}
 <h1>Input Riwayat Nilai Mahasiswa</h1>
 
 <form method="post" action="/admin/nilai" class="card form-grid">
@@ -41,6 +42,7 @@
   <button type="submit" class="btn">Simpan Nilai</button>
 </form>
 
+{{/* Tabel riwayat nilai (bisa kosong bila mahasiswa belum dipilih). */}}
 <table class="tbl">
   <thead>
     <tr>

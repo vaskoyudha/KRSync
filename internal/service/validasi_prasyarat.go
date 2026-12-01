@@ -1,3 +1,4 @@
+// Berkas ini berisi evaluasi prasyarat mata kuliah (grup AND/OR).
 package service
 
 import (
@@ -6,6 +7,7 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// HasilPrasyarat adalah hasil evaluasi prasyarat suatu mata kuliah.
 type HasilPrasyarat struct {
 	Lolos  bool
 	Kurang []string
@@ -40,6 +42,7 @@ func CekPrasyarat(grup []model.PrasyaratGrup, nilai map[int64]float64) HasilPras
 	return HasilPrasyarat{Lolos: len(kurang) == 0, Kurang: kurang}
 }
 
+// Pesan mengembalikan teks ringkas daftar prasyarat yang belum terpenuhi.
 func (h HasilPrasyarat) Pesan() string {
 	if h.Lolos {
 		return ""

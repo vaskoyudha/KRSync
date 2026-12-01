@@ -1,5 +1,6 @@
 {{define "sidebar"}}
-<nav class="sidebar">
+{{/* Menu samping; tautan berbeda sesuai role user (admin, mahasiswa, dosen). */}}
+<nav class="sidebar" aria-label="Navigasi utama">
   {{with .User}}
   {{if .ID}}
   {{if eq .Role "ADMIN_PRODI"}}

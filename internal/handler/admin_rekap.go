@@ -1,3 +1,4 @@
+// Berkas ini berisi handler rekap kelas untuk Admin Prodi.
 package handler
 
 import (
@@ -7,11 +8,13 @@ import (
 	"github.com/vaskoyudha/krsync/internal/service"
 )
 
+// AdminRekapHandler menampilkan rekap isi kelas per semester.
 type AdminRekapHandler struct {
 	View *Renderer
 	Svc  *service.RekapService
 }
 
+// Daftar menampilkan rekap kelas pada semester aktif.
 func (h *AdminRekapHandler) Daftar(w http.ResponseWriter, r *http.Request) {
 	u, _ := middleware.UserDari(r.Context())
 	semester, kelas, err := h.Svc.SemesterAktif(r.Context())

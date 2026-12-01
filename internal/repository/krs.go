@@ -1,3 +1,4 @@
+// Berkas ini berisi repository inti KRS: pencarian, status, dan persetujuan.
 package repository
 
 import (
@@ -9,18 +10,24 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// KRSRepo mengelola tabel krs.
 type KRSRepo struct {
 	DB *sql.DB
 }
 
+// kolomKRS adalah daftar kolom standar untuk SELECT KRS.
+// submitted_at di-cast ke string agar bisa dipakai sebagai "versi" form.
 const kolomKRS = `id, mahasiswa_id, semester_id, status_krs, total_sks, COALESCE(catatan_dosen,''), COALESCE(CAST(submitted_at AS CHAR), '0')`
 
+// scanKRS memindai satu baris hasil query ke model.KRS.
 func scanKRS(row interface{ Scan(...any) error }) (model.KRS, error) {
 	var k model.KRS
 	err := row.Scan(&k.ID, &k.MahasiswaID, &k.SemesterID, &k.StatusKRS, &k.TotalSKS, &k.CatatanDosen, &k.VersiPengajuan)
 	return k, err
 }
 
+// pastikanBarisTransaksi mengubah "0 baris terpengaruh" menjadi ErrNotFound
+// (dipakai untuk UPDATE yang menggunakan transaksi).
 func pastikanBarisTransaksi(res sql.Result) error {
 	n, err := res.RowsAffected()
 	if err != nil {
@@ -32,6 +39,7 @@ func pastikanBarisTransaksi(res sql.Result) error {
 	return nil
 }
 
+// CariAktif mengambil KRS seorang mahasiswa pada semester tertentu.
 func (r *KRSRepo) CariAktif(ctx context.Context, mahasiswaID, semesterID int64) (model.KRS, error) {
 	k, err := scanKRS(r.DB.QueryRowContext(ctx,
 		`SELECT `+kolomKRS+` FROM krs WHERE mahasiswa_id = ? AND semester_id = ?`,
@@ -45,6 +53,7 @@ func (r *KRSRepo) CariAktif(ctx context.Context, mahasiswaID, semesterID int64) 
 	return k, nil
 }
 
+// CariByID mengambil satu KRS berdasarkan id.
 func (r *KRSRepo) CariByID(ctx context.Context, id int64) (model.KRS, error) {
 	k, err := scanKRS(r.DB.QueryRowContext(ctx,
 		`SELECT `+kolomKRS+` FROM krs WHERE id = ?`, id))
@@ -57,6 +66,8 @@ func (r *KRSRepo) CariByID(ctx context.Context, id int64) (model.KRS, error) {
 	return k, nil
 }
 
+// Bimbingan mengembalikan ringkasan KRS seluruh mahasiswa bimbingan dosen.
+// Mahasiswa tanpa KRS tetap muncul (status kosong).
 func (r *KRSRepo) Bimbingan(ctx context.Context, dosenID, semesterID int64) ([]model.RingkasanBimbingan, error) {
 	rows, err := r.DB.QueryContext(ctx, `
 		SELECT m.id, m.nim, m.nama, m.ips_terakhir, COALESCE(k.status_krs, '')
@@ -79,6 +90,7 @@ func (r *KRSRepo) Bimbingan(ctx context.Context, dosenID, semesterID int64) ([]m
 	return hasil, rows.Err()
 }
 
+// Tambah membuat KRS baru berstatus DRAFT dan mengembalikan id-nya.
 func (r *KRSRepo) Tambah(ctx context.Context, mahasiswaID, semesterID int64) (int64, error) {
 	res, err := r.DB.ExecContext(ctx,
 		"INSERT INTO krs (mahasiswa_id, semester_id, status_krs) VALUES (?, ?, 'DRAFT')",
@@ -93,6 +105,8 @@ func (r *KRSRepo) Tambah(ctx context.Context, mahasiswaID, semesterID int64) (in
 	return id, nil
 }
 
+// UbahStatus memindahkan status KRS dari `dari` ke `ke`
+// (dipakai untuk transisi yang tidak menyentuh submitted_at).
 func (r *KRSRepo) UbahStatus(ctx context.Context, id int64, dari, ke string) error {
 	res, err := r.DB.ExecContext(ctx,
 		"UPDATE krs SET status_krs = ?, updated_at = NOW() WHERE id = ? AND status_krs = ?",
@@ -103,6 +117,7 @@ func (r *KRSRepo) UbahStatus(ctx context.Context, id int64, dari, ke string) err
 	return pastikanBarisTransaksi(res)
 }
 
+// TandaiDiajukan memindahkan status sekaligus memperbarui submitted_at.
 func (r *KRSRepo) TandaiDiajukan(ctx context.Context, id int64, dari, ke string) error {
 	// submitted_at has second precision; two submissions in the same second
 	// still need distinct versions so a stale advisor form cannot act on both.
@@ -116,6 +131,8 @@ func (r *KRSRepo) TandaiDiajukan(ctx context.Context, id int64, dari, ke string)
 	return pastikanBarisTransaksi(res)
 }
 
+// Setujui menandai KRS disetujui oleh dosen wali pemilik mahasiswa.
+// versi harus cocok (cegah form usang menyetujui pengajuan yang lebih baru).
 func (r *KRSRepo) Setujui(ctx context.Context, id, dosenID int64, dari, ke, versi string) error {
 	res, err := r.DB.ExecContext(ctx, `
 		UPDATE krs k JOIN mahasiswa m ON m.id = k.mahasiswa_id
@@ -128,6 +145,8 @@ func (r *KRSRepo) Setujui(ctx context.Context, id, dosenID int64, dari, ke, vers
 	return pastikanBarisTransaksi(res)
 }
 
+// MintaRevisi memindahkan status ke revisi dan menyimpan catatan dosen.
+// versi harus cocok agar tidak menyentuh pengajuan yang lebih baru.
 func (r *KRSRepo) MintaRevisi(ctx context.Context, id, dosenID int64, dari, ke, versi, catatan string) error {
 	res, err := r.DB.ExecContext(ctx, `
 		UPDATE krs k JOIN mahasiswa m ON m.id = k.mahasiswa_id
@@ -153,6 +172,7 @@ func (r *KRSRepo) pastikanKRSAda(ctx context.Context, id int64) error {
 	return nil
 }
 
+// UbahTotalSKS menyimpan total SKS KRS; error ErrNotFound bila KRS tidak ada.
 func (r *KRSRepo) UbahTotalSKS(ctx context.Context, id int64, total int) error {
 	res, err := r.DB.ExecContext(ctx,
 		"UPDATE krs SET total_sks = ?, updated_at = NOW() WHERE id = ?", total, id)
@@ -169,6 +189,7 @@ func (r *KRSRepo) UbahTotalSKS(ctx context.Context, id int64, total int) error {
 	return nil
 }
 
+// UbahTotalSKSTx sama seperti UbahTotalSKS tetapi ikut dalam transaksi yang sedang berjalan.
 func (r *KRSRepo) UbahTotalSKSTx(ctx context.Context, tx *sql.Tx, id int64, total int) error {
 	res, err := tx.ExecContext(ctx,
 		"UPDATE krs SET total_sks = ?, updated_at = NOW() WHERE id = ?", total, id)

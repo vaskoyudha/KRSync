@@ -1,3 +1,4 @@
+// Berkas ini berisi unit test evaluasi prasyarat (grup AND/OR).
 package service
 
 import (
@@ -7,10 +8,12 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// grupAnd adalah helper membuat satu grup prasyarat berkondisi AND.
 func grupAnd(items ...model.PrasyaratItem) model.PrasyaratGrup {
 	return model.PrasyaratGrup{ID: 1, Kondisi: "AND", Items: items}
 }
 
+// TestCekPrasyarat menguji kombinasi prasyarat AND dengan cabang OR.
 func TestCekPrasyarat(t *testing.T) {
 	// Basis Data DAN (Pemrograman Web ATAU Pemrograman Mobile)
 	grup := []model.PrasyaratGrup{

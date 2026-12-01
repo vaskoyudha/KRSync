@@ -1,3 +1,4 @@
+// Berkas ini berisi service untuk dosen wali (bimbingan dan keputusan KRS).
 package service
 
 import (
@@ -9,8 +10,10 @@ import (
 	"github.com/vaskoyudha/krsync/internal/repository"
 )
 
+// ErrCatatanRevisiWajib dikembalikan bila minta revisi tanpa catatan.
 var ErrCatatanRevisiWajib = errors.New("Catatan revisi wajib diisi")
 
+// DosenService menghubungkan dosen wali dengan KRS mahasiswa bimbingannya.
 type DosenService struct {
 	Dosen    *repository.DosenWaliRepo
 	Mhs      *repository.MahasiswaRepo
@@ -19,6 +22,7 @@ type DosenService struct {
 	Detail   *repository.KRSDetailRepo
 }
 
+// DetailBimbingan adalah data lengkap satu KRS mahasiswa untuk ditinjau dosen.
 type DetailBimbingan struct {
 	Mahasiswa model.Mahasiswa
 	Semester  model.Semester
@@ -26,6 +30,7 @@ type DetailBimbingan struct {
 	Detail    []model.KRSDetail
 }
 
+// Bimbingan mengembalikan ringkasan KRS seluruh mahasiswa bimbingan dosen pada semester aktif.
 func (s *DosenService) Bimbingan(ctx context.Context, userID int64) ([]model.RingkasanBimbingan, error) {
 	dosen, err := s.Dosen.CariByUserID(ctx, userID)
 	if err != nil {
@@ -38,6 +43,8 @@ func (s *DosenService) Bimbingan(ctx context.Context, userID int64) ([]model.Rin
 	return s.KRS.Bimbingan(ctx, dosen.ID, semester.ID)
 }
 
+// krsBimbingan memuat data KRS + mahasiswa setelah memastikan mahasiswa
+// benar dibimbing oleh dosen pemilik akun ini.
 func (s *DosenService) krsBimbingan(ctx context.Context, userID, mahasiswaID int64) (DetailBimbingan, error) {
 	var hasil DetailBimbingan
 	dosen, err := s.Dosen.CariByUserID(ctx, userID)
@@ -62,6 +69,7 @@ func (s *DosenService) krsBimbingan(ctx context.Context, userID, mahasiswaID int
 	return hasil, err
 }
 
+// Tinjau mengambil data KRS bimbingan beserta detail baris yang aktif saja.
 func (s *DosenService) Tinjau(ctx context.Context, userID, mahasiswaID int64) (DetailBimbingan, error) {
 	hasil, err := s.krsBimbingan(ctx, userID, mahasiswaID)
 	if err != nil || hasil.KRS.ID == 0 {

@@ -1,3 +1,4 @@
+// Berkas ini berisi unit test pengolahan nilai terbaik dan peta nilai.
 package service
 
 import (
@@ -6,6 +7,7 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// TestNilaiTerbaik memverifikasi pemilihan nilai tertinggi termasuk MK ekuivalen.
 func TestNilaiTerbaik(t *testing.T) {
 	riwayat := []model.RiwayatNilai{
 		{MkID: 10, NilaiIndeks: 2.00, IsFinal: true},  // MK baru
@@ -34,6 +36,7 @@ func TestNilaiTerbaik(t *testing.T) {
 	})
 }
 
+// TestPetaNilai memastikan peta nilai hanya menyimpan nilai final tertinggi tiap MK.
 func TestPetaNilai(t *testing.T) {
 	p := PetaNilai([]model.RiwayatNilai{
 		{MkID: 10, NilaiIndeks: 2.75, IsFinal: true},

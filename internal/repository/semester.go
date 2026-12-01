@@ -1,3 +1,4 @@
+// Berkas ini berisi repository semester (periode akademik).
 package repository
 
 import (
@@ -9,19 +10,24 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// SemesterRepo mengelola tabel semester.
 type SemesterRepo struct {
 	DB *sql.DB
 }
 
+// kolomSemester adalah daftar kolom standar untuk SELECT semester.
+// Tanggal diformat ke YYYY-MM-DD agar mudah ditampilkan/diparsing.
 const kolomSemester = `id, tahun_ajaran, periode, status_periode,
 	DATE_FORMAT(tanggal_mulai,'%Y-%m-%d'), DATE_FORMAT(tanggal_selesai,'%Y-%m-%d')`
 
+// scanSemester memindai satu baris hasil query ke model.Semester.
 func scanSemester(row interface{ Scan(...any) error }) (model.Semester, error) {
 	var s model.Semester
 	err := row.Scan(&s.ID, &s.TahunAjaran, &s.Periode, &s.StatusPeriode, &s.TanggalMulai, &s.TanggalSelesai)
 	return s, err
 }
 
+// Semua mengembalikan seluruh semester.
 func (r *SemesterRepo) Semua(ctx context.Context) ([]model.Semester, error) {
 	rows, err := r.DB.QueryContext(ctx,
 		"SELECT "+kolomSemester+" FROM semester ORDER BY tahun_ajaran DESC, periode")
@@ -41,6 +47,7 @@ func (r *SemesterRepo) Semua(ctx context.Context) ([]model.Semester, error) {
 	return hasil, rows.Err()
 }
 
+// CariByID mengambil satu semester berdasarkan id.
 func (r *SemesterRepo) CariByID(ctx context.Context, id int64) (model.Semester, error) {
 	s, err := scanSemester(r.DB.QueryRowContext(ctx,
 		"SELECT "+kolomSemester+" FROM semester WHERE id = ?", id))
@@ -68,6 +75,7 @@ func (r *SemesterRepo) Aktif(ctx context.Context) (model.Semester, error) {
 	return s, nil
 }
 
+// Tambah menyimpan semester baru dan mengembalikan id-nya.
 func (r *SemesterRepo) Tambah(ctx context.Context, s model.Semester) (int64, error) {
 	res, err := r.DB.ExecContext(ctx, `
 		INSERT INTO semester (tahun_ajaran, periode, status_periode, tanggal_mulai, tanggal_selesai)
@@ -79,6 +87,7 @@ func (r *SemesterRepo) Tambah(ctx context.Context, s model.Semester) (int64, err
 	return res.LastInsertId()
 }
 
+// UbahStatus mengubah status periode semester (mis. ke SELESAI).
 func (r *SemesterRepo) UbahStatus(ctx context.Context, id int64, status string) error {
 	res, err := r.DB.ExecContext(ctx,
 		"UPDATE semester SET status_periode = ? WHERE id = ?", status, id)

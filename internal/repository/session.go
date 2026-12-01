@@ -1,3 +1,4 @@
+// Berkas ini berisi repository session login (token cookie).
 package repository
 
 import (
@@ -10,10 +11,12 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// SessionRepo mengelola tabel sessions.
 type SessionRepo struct {
 	DB *sql.DB
 }
 
+// Buat membuat session baru dengan token acak (berlaku 7 hari) dan mengembalikan token-nya.
 func (r *SessionRepo) Buat(ctx context.Context, userID int64) (string, error) {
 	token := rand.Text()
 	_, err := r.DB.ExecContext(ctx, `
@@ -25,6 +28,7 @@ func (r *SessionRepo) Buat(ctx context.Context, userID int64) (string, error) {
 	return token, nil
 }
 
+// UserDariToken mengambil user aktif pemilik token yang belum kedaluwarsa.
 func (r *SessionRepo) UserDariToken(ctx context.Context, token string) (model.User, error) {
 	var u model.User
 	err := r.DB.QueryRowContext(ctx, `
@@ -42,6 +46,7 @@ func (r *SessionRepo) UserDariToken(ctx context.Context, token string) (model.Us
 	return u, nil
 }
 
+// Hapus menghapus session (logout) berdasarkan token.
 func (r *SessionRepo) Hapus(ctx context.Context, token string) error {
 	_, err := r.DB.ExecContext(ctx, "DELETE FROM sessions WHERE token = ?", token)
 	return err

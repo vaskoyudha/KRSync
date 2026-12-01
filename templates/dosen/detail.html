@@ -1,10 +1,11 @@
 {{define "content"}}
+{{/* Halaman detail KRS bimbingan: rincian kelas dan tombol keputusan dosen. */}}
 <h1>Detail KRS Bimbingan</h1>
 <p>{{.Bimbingan.Mahasiswa.Nama}} · {{.Bimbingan.Mahasiswa.NIM}} · {{.Bimbingan.Semester.TahunAjaran}} {{.Bimbingan.Semester.Periode}}</p>
 {{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
 
 {{if .Bimbingan.KRS.ID}}
-<p>Status KRS: <strong>{{.Bimbingan.KRS.StatusKRS}}</strong></p>
+<p>Status KRS: <span class="badge badge-{{.Bimbingan.KRS.StatusKRS}}">{{.Bimbingan.KRS.StatusKRS}}</span></p>
 {{with .Bimbingan.Detail}}
 <table>
   <thead><tr><th scope="col">Mata Kuliah</th><th scope="col">Kelas</th><th scope="col">SKS</th></tr></thead>

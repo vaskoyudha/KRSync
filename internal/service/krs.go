@@ -1,3 +1,5 @@
+// Berkas ini berisi service inti KRS: aturan transisi status, validasi
+// penambahan kelas, dan alur isi/pengajuan KRS mahasiswa.
 package service
 
 import (
@@ -9,6 +11,7 @@ import (
 	"github.com/vaskoyudha/krsync/internal/repository"
 )
 
+// Nama-nama aksi yang memicu transisi status KRS.
 const (
 	AksiAjukan        = "AJUKAN"
 	AksiSetujui       = "SETUJUI"
@@ -17,6 +20,8 @@ const (
 	AksiKunciFinal    = "KUNCI_FINAL"
 )
 
+// transisi memetakan status saat ini → aksi → status berikutnya.
+// Menjadi sumber tunggal kebenaran machine state KRS.
 var transisi = map[string]map[string]string{
 	model.StatusDraft: {
 		AksiAjukan: model.StatusDiajukan,
@@ -36,6 +41,8 @@ var transisi = map[string]map[string]string{
 	},
 }
 
+// TransisiStatus mengembalikan status tujuan untuk aksi dari status tertentu,
+// atau ValidasiError bila transisi tidak diizinkan.
 func TransisiStatus(dari, aksi string) (string, error) {
 	ke, ok := transisi[dari][aksi]
 	if !ok {
@@ -44,6 +51,7 @@ func TransisiStatus(dari, aksi string) (string, error) {
 	return ke, nil
 }
 
+// ValidasiService menjalankan aturan bisnis untuk penambahan kelas ke KRS.
 type ValidasiService struct {
 	Mahasiswa   *repository.MahasiswaRepo
 	Riwayat     *repository.RiwayatNilaiRepo
@@ -118,6 +126,7 @@ func (s *ValidasiService) CekTambahKelas(
 	return nil
 }
 
+// KRSService mengatur alur KRS mahasiswa: ambil, tambah/hapus kelas, ajukan.
 type KRSService struct {
 	KRS       *repository.KRSRepo
 	Detail    *repository.KRSDetailRepo
@@ -160,6 +169,8 @@ func (s *KRSService) Ambil(ctx context.Context, userID int64) (model.KRS, model.
 	return krs, mhs, nil
 }
 
+// TambahKelas menambahkan satu kelas ke KRS; bila kelas penuh, mahasiswa masuk
+// daftar tunggu dan bool kedua bernilai true.
 func (s *KRSService) TambahKelas(ctx context.Context, krsID, kelasID int64) (bool, error) {
 	krs, err := s.KRS.CariByID(ctx, krsID)
 	if err != nil {
@@ -213,6 +224,7 @@ func (s *KRSService) TambahKelas(ctx context.Context, krsID, kelasID int64) (boo
 	return false, nil
 }
 
+// HapusKelas membatalkan satu kelas dari KRS lalu mempromosikan antrean waitlist.
 func (s *KRSService) HapusKelas(ctx context.Context, krsID, kelasID int64) error {
 	krs, err := s.KRS.CariByID(ctx, krsID)
 	if err != nil {
@@ -237,6 +249,7 @@ func (s *KRSService) HapusKelas(ctx context.Context, krsID, kelasID int64) error
 	return nil
 }
 
+// Ajukan mengajukan KRS ke dosen wali bila status dan isinya memenuhi syarat.
 func (s *KRSService) Ajukan(ctx context.Context, krsID int64) error {
 	krs, err := s.KRS.CariByID(ctx, krsID)
 	if err != nil {
@@ -274,6 +287,7 @@ func (s *KRSService) Ajukan(ctx context.Context, krsID int64) error {
 	return s.KRS.TandaiDiajukan(ctx, krsID, krs.StatusKRS, ke)
 }
 
+// hitungUlangSKS menjumlah SKS baris aktif dan menyimpannya ke KRS.
 func (s *KRSService) hitungUlangSKS(ctx context.Context, krsID int64) error {
 	detail, err := s.Detail.Semua(ctx, krsID)
 	if err != nil {
@@ -288,10 +302,12 @@ func (s *KRSService) hitungUlangSKS(ctx context.Context, krsID int64) error {
 	return s.KRS.UbahTotalSKS(ctx, krsID, total)
 }
 
+// bolehUbahKRS menandakan apakah status KRS masih bisa diubah isinya.
 func bolehUbahKRS(status string) bool {
 	return status == model.StatusDraft || status == model.StatusRevisi
 }
 
+// periodePengisianAktif menandakan apakah semester sedang dalam masa pengisian KRS.
 func periodePengisianAktif(status string) bool {
 	return status == "PENGISIAN_KRS" || status == "MASA_PERUBAHAN_KRS"
 }

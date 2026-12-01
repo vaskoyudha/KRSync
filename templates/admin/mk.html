@@ -1,4 +1,5 @@
 {{define "content"}}
+{{/* Halaman kelola mata kuliah: form tambah/ubah dan tabel daftar. */}}
 <h1>Kelola Mata Kuliah</h1>
 
 <form method="post" action="{{if .Edit}}/admin/mk/{{.Edit.ID}}/edit{{else}}/admin/mk{{end}}" class="card form-grid">
@@ -25,6 +26,7 @@
   <button type="submit" class="btn">{{if .Edit}}Perbarui{{else}}Tambah Mata Kuliah{{end}}</button>
 </form>
 
+{{/* Tabel daftar mata kuliah dengan tautan edit tiap baris. */}}
 <table class="tbl">
   <thead>
     <tr>

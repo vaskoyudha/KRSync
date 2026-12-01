@@ -1,3 +1,4 @@
+// Berkas ini berisi repository data dosen wali.
 package repository
 
 import (
@@ -9,10 +10,12 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// DosenWaliRepo mengelola tabel dosen_wali.
 type DosenWaliRepo struct {
 	DB *sql.DB
 }
 
+// CariByUserID mengambil profil dosen wali berdasarkan id user pemilik akun.
 func (r *DosenWaliRepo) CariByUserID(ctx context.Context, userID int64) (model.DosenWali, error) {
 	var d model.DosenWali
 	err := r.DB.QueryRowContext(ctx,
@@ -27,6 +30,7 @@ func (r *DosenWaliRepo) CariByUserID(ctx context.Context, userID int64) (model.D
 	return d, nil
 }
 
+// Semua mengembalikan seluruh dosen wali (untuk pilihan form).
 func (r *DosenWaliRepo) Semua(ctx context.Context) ([]model.DosenWali, error) {
 	rows, err := r.DB.QueryContext(ctx,
 		"SELECT id, user_id, nidn, nama FROM dosen_wali ORDER BY nama")

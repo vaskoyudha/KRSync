@@ -1,3 +1,4 @@
+// Berkas ini berisi repository kelas paralel (kelas yang ditawarkan tiap semester).
 package repository
 
 import (
@@ -9,14 +10,17 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// KelasParalelRepo mengelola tabel kelas_paralel.
 type KelasParalelRepo struct {
 	DB *sql.DB
 }
 
+// kolomKelas adalah daftar kolom standar untuk SELECT kelas (dipakai bersama).
 const kolomKelas = `k.id, k.mk_id, mk.nama, mk.sks, k.semester_id, k.kode_kelas, COALESCE(k.dosen_id,0),
 	k.hari, TIME_FORMAT(k.jam_mulai,'%H:%i'), TIME_FORMAT(k.jam_selesai,'%H:%i'),
 	k.ruangan, k.kuota_maksimal`
 
+// scanKelas memindai satu baris hasil query ke model.KelasParalel.
 func scanKelas(row interface{ Scan(...any) error }) (model.KelasParalel, error) {
 	var k model.KelasParalel
 	err := row.Scan(&k.ID, &k.MkID, &k.MkNama, &k.SKS, &k.SemesterID, &k.KodeKelas, &k.DosenID,
@@ -24,6 +28,7 @@ func scanKelas(row interface{ Scan(...any) error }) (model.KelasParalel, error) 
 	return k, err
 }
 
+// Semua mengembalikan kelas yang belum dihapus pada semester tertentu.
 func (r *KelasParalelRepo) Semua(ctx context.Context, semesterID int64) ([]model.KelasParalel, error) {
 	rows, err := r.DB.QueryContext(ctx, `
 		SELECT `+kolomKelas+`
@@ -47,6 +52,7 @@ func (r *KelasParalelRepo) Semua(ctx context.Context, semesterID int64) ([]model
 	return hasil, rows.Err()
 }
 
+// CariByID mengambil satu kelas berdasarkan id (bila belum dihapus).
 func (r *KelasParalelRepo) CariByID(ctx context.Context, id int64) (model.KelasParalel, error) {
 	k, err := scanKelas(r.DB.QueryRowContext(ctx, `
 		SELECT `+kolomKelas+`
@@ -103,6 +109,7 @@ func dosenNull(id int64) sql.NullInt64 {
 	return sql.NullInt64{Int64: id, Valid: id > 0}
 }
 
+// Tambah menyimpan kelas paralel baru dan mengembalikan id-nya.
 func (r *KelasParalelRepo) Tambah(ctx context.Context, k model.KelasParalel) (int64, error) {
 	res, err := r.DB.ExecContext(ctx, `
 		INSERT INTO kelas_paralel
@@ -116,6 +123,7 @@ func (r *KelasParalelRepo) Tambah(ctx context.Context, k model.KelasParalel) (in
 	return res.LastInsertId()
 }
 
+// Ubah memperbarui data kelas paralel yang sudah ada.
 func (r *KelasParalelRepo) Ubah(ctx context.Context, k model.KelasParalel) error {
 	res, err := r.DB.ExecContext(ctx, `
 		UPDATE kelas_paralel

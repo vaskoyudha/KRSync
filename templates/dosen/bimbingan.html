@@ -1,4 +1,5 @@
 {{define "content"}}
+{{/* Halaman dosen: daftar mahasiswa bimbingan dengan status KRS lifetime. */}}
 <h1>Mahasiswa Bimbingan</h1>
 {{if .Daftar}}
 <table>
@@ -9,7 +10,7 @@
       <td>{{.NIM}}</td>
       <td>{{.Nama}}</td>
       <td>{{printf "%.2f" .IPSTerakhir}}</td>
-      <td>{{if .StatusKRS}}{{.StatusKRS}}{{else}}Belum ada KRS{{end}}</td>
+      <td>{{if .StatusKRS}}<span class="badge badge-{{.StatusKRS}}">{{.StatusKRS}}</span>{{else}}<span class="muted">Belum ada KRS</span>{{end}}</td>
       <td><a href="/bimbingan/{{.ID}}" aria-label="Lihat KRS {{.Nama}}">Lihat KRS</a></td>
     </tr>
     {{end}}

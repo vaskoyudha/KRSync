@@ -1,3 +1,6 @@
+// Package main adalah titik masuk aplikasi web KRSync.
+// Berkas ini menyusun seluruh dependensi (config, database, repository,
+// service, handler), mendaftarkan route, lalu menjalankan server HTTP.
 package main
 
 import (
@@ -16,18 +19,24 @@ import (
 	"github.com/vaskoyudha/krsync/internal/service"
 )
 
+// main menjalankan urutan startup: baca konfigurasi, buka koneksi database,
+// susun server HTTP (dengan middleware logging), lalu mulai mendengarkan.
 func main() {
+	// Muat konfigurasi dari environment (alamat server, DSN, dll).
 	cfg, err := config.Load()
 	if err != nil {
 		log.Fatal(err)
 	}
 
+	// Buka pool koneksi database MySQL.
 	db, err := bukaDB(cfg.DBDSN)
 	if err != nil {
 		log.Fatal(err)
 	}
+	// Pastikan pool ditutup saat aplikasi berhenti.
 	defer db.Close()
 
+	// Konfigurasi server HTTP beserta batas waktu (timeout) untuk keamanan.
 	srv := &http.Server{
 		Addr:              cfg.Addr,
 		Handler:           middleware.Logging(newMux(db, cfg)),
@@ -38,13 +47,19 @@ func main() {
 	}
 
 	log.Printf("server jalan di %s", cfg.Addr)
+	// ListenAndServe memblokir sampai server berhenti; error fatal dicatat.
 	log.Fatal(srv.ListenAndServe())
 }
 
+// newMux merangkai seluruh lapisan aplikasi (repository, service, handler)
+// lalu mendaftarkan semua route ke http.ServeMux. Dependensi disuntikkan
+// manual di sini (dependency injection sederhana tanpa framework).
 func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
+	// Renderer menyiapkan mesin template HTML untuk semua halaman.
 	view := handler.NewRenderer()
 	halaman := &handler.HalamanHandler{View: view}
 
+	// --- Lapisan autentikasi: repository user/session + service + handler + middleware ---
 	userRepo := &repository.UserRepo{DB: db}
 	sessionRepo := &repository.SessionRepo{DB: db}
 	authSvc := &service.AuthService{Users: userRepo, Sessions: sessionRepo}
@@ -64,6 +79,7 @@ func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 		Nilai:       &repository.RiwayatNilaiRepo{DB: db},
 	}
 
+	// --- Repository transaksi KRS (dipakai bersama oleh service KRS, waitlist, dan rekap) ---
 	krsRepo := &repository.KRSRepo{DB: db}
 	detailRepo := &repository.KRSDetailRepo{DB: db}
 	kelasRepo := &repository.KelasParalelRepo{DB: db}
@@ -74,6 +90,8 @@ func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 	prasyaratRepo := &repository.PrasyaratRepo{DB: db}
 	ekuivalensiRepo := &repository.EkuivalensiRepo{DB: db}
 
+	// Service validasi memeriksa aturan bisnis sebelum kelas ditambahkan
+	// (duplikasi, bentrok jadwal, batas SKS, prasyarat, ekuivalensi).
 	validasiSvc := &service.ValidasiService{
 		Mahasiswa:   mhsRepo,
 		Riwayat:     riwayatRepo,
@@ -81,6 +99,8 @@ func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 		Ekuivalensi: ekuivalensiRepo,
 		Kelas:       kelasRepo,
 	}
+	// Service waitlist menangani promosi otomatis dari daftar tunggu
+	// ketika ada kursi kelas yang kosong.
 	waitlistSvc := &service.WaitlistService{
 		DB:        db,
 		Tunggu:    tungguRepo,
@@ -90,6 +110,8 @@ func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 		Mahasiswa: mhsRepo,
 		Validasi:  validasiSvc,
 	}
+	// Service KRS mengorkestrasi pengisian KRS mahasiswa: tambah/hapus kelas,
+	// ajukan ke dosen wali, dan perhitungan ulang total SKS.
 	krsSvc := &service.KRSService{
 		KRS:       krsRepo,
 		Detail:    detailRepo,
@@ -100,6 +122,7 @@ func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 		Validasi:  validasiSvc,
 		Waitlist:  waitlistSvc,
 	}
+	// --- Handler: menerjemahkan request HTTP menjadi pemanggilan service ---
 	krsH := &handler.KRSHandler{
 		View:     view,
 		Svc:      krsSvc,
@@ -124,17 +147,20 @@ func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 		},
 	}
 
-	// publik
+	// --- Registrasi route ---
+	// mux publik: halaman login dan berkas statis yang boleh diakses tanpa login.
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /login", authH.FormLogin)
 	mux.HandleFunc("POST /login", authH.Login)
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("public"))))
 
-	// privat: semua route yang wajib login
+	// privat: route yang wajib login. Semua route di bawah ini juga dibungkus
+	// middleware RequireLogin sebelum dipasang ke mux utama.
 	privat := http.NewServeMux()
 	privat.HandleFunc("GET /{$}", halaman.Home)
 	privat.HandleFunc("POST /logout", authH.Logout)
 
+	// adminOnly membatasi sebuah handler agar hanya bisa diakses role ADMIN_PRODI.
 	adminOnly := func(h http.HandlerFunc) http.Handler {
 		return authMw.RequireRole("ADMIN_PRODI", h)
 	}
@@ -156,6 +182,7 @@ func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 	privat.Handle("GET /admin/nilai", adminOnly(adminH.DaftarNilai))
 	privat.Handle("POST /admin/nilai", adminOnly(adminH.SimpanNilai))
 
+	// studentOnly membatasi sebuah handler agar hanya bisa diakses role MAHASISWA.
 	studentOnly := func(h http.HandlerFunc) http.Handler {
 		return authMw.RequireRole("MAHASISWA", h)
 	}
@@ -167,11 +194,13 @@ func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 	privat.Handle("GET /krs/tunggu", studentOnly(krsH.Tunggu))
 	privat.Handle("GET /krs/lembar", studentOnly(krsH.Lembar))
 
+	// dosenOnly membatasi sebuah handler agar hanya bisa diakses role DOSEN_WALI.
 	dosenOnly := func(h http.HandlerFunc) http.Handler {
 		return authMw.RequireRole("DOSEN_WALI", h)
 	}
 	privat.Handle("GET /bimbingan", dosenOnly(dosenH.Bimbingan))
 	privat.Handle("GET /bimbingan/{id}", dosenOnly(dosenH.Detail))
+	// proteksiAsal menolak keputusan dosen yang dikirim dari situs lain (anti-CSRF).
 	proteksiAsal := http.NewCrossOriginProtection()
 	privat.Handle("POST /bimbingan/{id}/setujui", proteksiAsal.Handler(dosenOnly(dosenH.Setujui)))
 	privat.Handle("POST /bimbingan/{id}/revisi", proteksiAsal.Handler(dosenOnly(dosenH.MintaRevisi)))
@@ -180,6 +209,8 @@ func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 	return mux
 }
 
+// bukaDB membuka pool koneksi MySQL, memverifikasi koneksi dengan Ping,
+// dan mengatur batas jumlah serta umur koneksi.
 func bukaDB(dsn string) (*sql.DB, error) {
 	db, err := sql.Open("mysql", dsn)
 	if err != nil {
@@ -194,8 +225,10 @@ func bukaDB(dsn string) (*sql.DB, error) {
 		return nil, err
 	}
 
+	// Batasi jumlah koneksi agar tidak membebani database.
 	db.SetMaxOpenConns(25)
 	db.SetMaxIdleConns(25)
+	// Daur ulang koneksi setiap 5 menit agar tidak basi.
 	db.SetConnMaxLifetime(5 * time.Minute)
 
 	log.Println("database terhubung")

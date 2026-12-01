@@ -1,3 +1,4 @@
+// Berkas ini berisi renderer template HTML beserta layout bersama.
 package handler
 
 import (
@@ -14,7 +15,9 @@ type Renderer struct {
 	tpl map[string]*template.Template
 }
 
+// funcs berisi helper function yang bisa dipakai di dalam template.
 var funcs = template.FuncMap{
+	// add_one menambah satu; dipakai untuk penomoran baris di template.
 	"add_one": func(n int) int { return n + 1 },
 }
 
@@ -39,8 +42,10 @@ func NewRenderer() *Renderer {
 		"dosen/detail.html",
 	}
 
+	// Siapkan map template lalu rakit tiap halaman di atas layout bersama.
 	rd := &Renderer{tpl: make(map[string]*template.Template)}
 	for _, file := range halaman {
+		// Gabungkan layout, header, sidebar, footer dengan halaman tujuan.
 		rd.tpl[file] = template.Must(template.New("layout").Funcs(funcs).ParseFiles(
 			"templates/layout.html",
 			"templates/header.html",

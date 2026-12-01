@@ -1,3 +1,5 @@
+// Berkas ini menguji middleware autentikasi: pengambilan user dari context
+// dan pembatasan akses berdasarkan role.
 package middleware
 
 import (
@@ -9,6 +11,8 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// TestUserDari memastikan UserDari mengembalikan user yang benar dari context
+// dan gagal bila context tidak memuat user.
 func TestUserDari(t *testing.T) {
 	if _, ok := UserDari(context.Background()); ok {
 		t.Fatal("context kosong tidak boleh menghasilkan user")
@@ -21,6 +25,8 @@ func TestUserDari(t *testing.T) {
 	}
 }
 
+// TestRequireRole memastikan RequireRole menolak (403) tanpa user/role salah
+// dan meloloskan (200) bila role cocok.
 func TestRequireRole(t *testing.T) {
 	okHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)

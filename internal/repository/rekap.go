@@ -1,3 +1,4 @@
+// Berkas ini berisi repository rekap kelas untuk Admin Prodi.
 package repository
 
 import (
@@ -8,10 +9,13 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// RekapRepo menghasilkan rekap isi kelas per semester.
 type RekapRepo struct {
 	DB *sql.DB
 }
 
+// RekapKelas mengembalikan isi tiap kelas pada semester tertentu:
+// kapasitas, jumlah kursi terisi, dan jumlah antrean menunggu.
 func (r *RekapRepo) RekapKelas(ctx context.Context, semesterID int64) ([]model.RekapKelas, error) {
 	rows, err := r.DB.QueryContext(ctx, `
 		SELECT k.id, mk.nama, k.kode_kelas, k.ruangan, k.kuota_maksimal,

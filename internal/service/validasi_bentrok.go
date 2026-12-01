@@ -1,7 +1,9 @@
+// Berkas ini berisi aturan deteksi bentrok jadwal dan ruangan.
 package service
 
 import "github.com/vaskoyudha/krsync/internal/model"
 
+// overlap menandakan dua kelas beririsan waktu (format HH:MM, string terurut secara leksikografis).
 func overlap(a, b model.KelasParalel) bool {
 	return a.JamMulai < b.JamSelesai && a.JamSelesai > b.JamMulai
 }

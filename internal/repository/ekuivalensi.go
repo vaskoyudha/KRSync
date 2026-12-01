@@ -1,3 +1,4 @@
+// Berkas ini berisi repository ekuivalensi mata kuliah (MK baru <-> MK lama).
 package repository
 
 import (
@@ -8,6 +9,7 @@ import (
 	"github.com/vaskoyudha/krsync/internal/model"
 )
 
+// EkuivalensiRepo mengelola tabel ekuivalensi_mk.
 type EkuivalensiRepo struct {
 	DB *sql.DB
 }
@@ -73,6 +75,7 @@ func (r *EkuivalensiRepo) Semua(ctx context.Context) ([]model.Ekuivalensi, error
 	return hasil, rows.Err()
 }
 
+// Tambah menyimpan satu pasangan ekuivalensi baru dan mengembalikan id-nya.
 func (r *EkuivalensiRepo) Tambah(ctx context.Context, mkBaruID, mkLamaID int64) (int64, error) {
 	res, err := r.DB.ExecContext(ctx,
 		"INSERT INTO ekuivalensi_mk (mk_baru_id, mk_lama_id) VALUES (?, ?)", mkBaruID, mkLamaID)

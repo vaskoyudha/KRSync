@@ -1,3 +1,4 @@
+// Berkas ini berisi helper bersama untuk repository.
 package repository
 
 import (

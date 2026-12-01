@@ -1,3 +1,4 @@
+// Berkas ini menguji bahwa template halaman mahasiswa berhasil di-parse.
 package handler
 
 import (
@@ -5,6 +6,7 @@ import (
 	"testing"
 )
 
+// TestNewRendererParsesMahasiswaTemplates memastikan template mahasiswa terdaftar di renderer.
 func TestNewRendererParsesMahasiswaTemplates(t *testing.T) {
 	orig, err := os.Getwd()
 	if err != nil {

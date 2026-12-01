@@ -1,4 +1,23 @@
 {{define "content"}}
-<h1>Selamat datang{{with .User}}{{if .Nama}}, {{.Nama}}{{end}}{{end}}</h1>
-<p>Gunakan menu di samping sesuai peran Anda.</p>
+{{/* Halaman beranda: hero sambutan dan tautan cepat sesuai role user. */}}
+<section class="hero">
+  <p class="eyebrow">Sistem KRS Prodi</p>
+  <h1>Selamat datang{{with .User}}{{if .Nama}}, {{.Nama}}{{end}}{{end}}</h1>
+  <p class="lead">Kelola rencana studi, pantau kuota kelas, dan ajukan KRS ke dosen wali dalam satu tempat.</p>
+</section>
+{{with .User}}
+<div class="quick-grid">
+  {{if eq .Role "ADMIN_PRODI"}}
+  <a class="quick" href="/admin/rekap"><span class="quick-kicker">Administrasi</span><strong>Rekap Kelas</strong><span class="quick-desc">Pantau keterisian kelas dan daftar tunggu.</span></a>
+  <a class="quick" href="/admin/kelas"><span class="quick-kicker">Administrasi</span><strong>Kelas Paralel</strong><span class="quick-desc">Atur jadwal, ruangan, dan kuota kelas.</span></a>
+  <a class="quick" href="/admin/nilai"><span class="quick-kicker">Akademik</span><strong>Input Nilai</strong><span class="quick-desc">Catat riwayat nilai mahasiswa.</span></a>
+  {{else if eq .Role "MAHASISWA"}}
+  <a class="quick" href="/krs"><span class="quick-kicker">Mahasiswa</span><strong>Dashboard Akademik</strong><span class="quick-desc">Lihat IPS, batas SKS, dan status KRS.</span></a>
+  <a class="quick" href="/krs/isi"><span class="quick-kicker">Mahasiswa</span><strong>Isi KRS</strong><span class="quick-desc">Pilih kelas dan ajukan rencana studi.</span></a>
+  <a class="quick" href="/krs/lembar"><span class="quick-kicker">Mahasiswa</span><strong>Lembar KRS</strong><span class="quick-desc">Cetak lembar rencana studi siap tanda tangan.</span></a>
+  {{else if eq .Role "DOSEN_WALI"}}
+  <a class="quick" href="/bimbingan"><span class="quick-kicker">Dosen Wali</span><strong>Mahasiswa Bimbingan</strong><span class="quick-desc">Tinjau dan setujui pengajuan KRS.</span></a>
+  {{end}}
+</div>
+{{end}}
 {{end}}

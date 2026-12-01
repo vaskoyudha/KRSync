@@ -1,3 +1,5 @@
+// Berkas ini berisi uji integrasi repository terhadap MySQL sungguhan.
+// Dilewati otomatis bila TEST_DB_DSN tidak di-set.
 package repository_test
 
 import (
@@ -14,6 +16,8 @@ import (
 	"github.com/vaskoyudha/krsync/internal/repository"
 )
 
+// setupTestDB membuat database sementara, menjalankan schema.sql + seed.sql,
+// lalu mengembalikan koneksi. Database dihapus otomatis saat test selesai.
 func setupTestDB(t *testing.T) *sql.DB {
 	t.Helper()
 	dsn := os.Getenv("TEST_DB_DSN")
@@ -61,6 +65,7 @@ func setupTestDB(t *testing.T) *sql.DB {
 	return db
 }
 
+// TestMasterRepositories menguji repository data master terhadap data seed.
 func TestMasterRepositories(t *testing.T) {
 	db := setupTestDB(t)
 	ctx := context.Background()

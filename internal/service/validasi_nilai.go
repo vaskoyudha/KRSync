@@ -1,3 +1,4 @@
+// Berkas ini berisi helper pengolahan nilai mahasiswa (nilai terbaik & peta nilai).
 package service
 
 import "github.com/vaskoyudha/krsync/internal/model"

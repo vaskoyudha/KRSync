@@ -1,5 +1,8 @@
+// Package model berisi struct data mahasiswa, riwayat nilai, dan dosen wali.
 package model
 
+// RiwayatNilai adalah satu catatan nilai mata kuliah yang telah ditempuh
+// mahasiswa pada semester lampau.
 type RiwayatNilai struct {
 	ID          int64
 	MahasiswaID int64
@@ -10,6 +13,7 @@ type RiwayatNilai struct {
 	IsFinal     bool
 }
 
+// Mahasiswa adalah profil akademik mahasiswa yang terhubung ke akun user.
 type Mahasiswa struct {
 	ID          int64
 	UserID      int64
@@ -21,6 +25,7 @@ type Mahasiswa struct {
 	IPSTerakhir float64
 }
 
+// DosenWali adalah profil dosen pembimbing akademik mahasiswa.
 type DosenWali struct {
 	ID     int64
 	UserID int64

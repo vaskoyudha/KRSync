@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>KRSync — Panduan Kode untuk Pemula</title>
+<style>
+@page {
+  size: A4;
+  margin: 20mm 18mm 20mm 18mm;
+  @bottom-right { content: counter(page) " / " counter(pages); font-size: 8.5pt; color: #777; }
+  @bottom-left { content: "KRSync — Panduan untuk Pemula"; font-size: 8.5pt; color: #999; }
+}
+@page cover { margin: 0; @bottom-right { content: none; } @bottom-left { content: none; } }
+html { font-size: 10.6pt; }
+body {
+  font-family: "DejaVu Sans", "Liberation Sans", sans-serif;
+  color: #23201b; line-height: 1.65; margin: 0;
+}
+.cover { page: cover; height: 297mm; background: #1b1916; color: #f3eee4;
+  display: flex; flex-direction: column; justify-content: space-between; padding: 30mm; box-sizing: border-box; }
+.cover .mark { font-family: Georgia, serif; font-size: 84pt; line-height: 1; color: #e8c07a; }
+.cover h1 { font-size: 32pt; margin: 10mm 0 4mm; color: #fff; font-weight: 700; line-height: 1.15; }
+.cover .sub { font-size: 14pt; color: #d8cdb8; margin: 0; }
+.cover .meta { font-size: 10pt; color: #b9ad96; }
+.cover .meta b { color: #f3eee4; }
+.cover .rule { width: 60mm; height: 3px; background: #e8c07a; margin: 6mm 0; }
+
+h1.chapter { break-before: page; font-size: 20pt; color: #1b1916; margin: 0 0 4mm;
+  border-bottom: 2px solid #e8c07a; padding-bottom: 3mm; }
+h2 { font-size: 13.5pt; color: #8a5a17; margin: 7mm 0 2.5mm; }
+h3 { font-size: 11.5pt; color: #1b1916; margin: 5mm 0 1.5mm; }
+p { margin: 0 0 3mm; text-align: justify; }
+ul, ol { margin: 0 0 3mm 6mm; padding: 0; }
+li { margin-bottom: 1.4mm; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt;
+  background: #f1ece1; padding: 0.5px 3px; border-radius: 3px; color: #5a3d12; }
+pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.8pt; line-height: 1.5;
+  background: #f7f3ea; border: 1px solid #e4dccb; border-left: 4px solid #e8c07a;
+  padding: 3mm 3.5mm; border-radius: 4px; white-space: pre-wrap; word-wrap: break-word;
+  margin: 2mm 0 3mm; color: #2c2822; }
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 2mm 0 4mm; }
+th, td { border: 1px solid #d9d0be; padding: 1.6mm 2mm; text-align: left; vertical-align: top; }
+th { background: #f0e8d6; color: #4a3a1c; font-weight: 700; }
+tr:nth-child(even) td { background: #fbf8f1; }
+.box { padding: 3mm 4mm; border-radius: 5px; margin: 3mm 0; font-size: 9.8pt; }
+.analogy { background: #eef3fb; border-left: 4px solid #4d7fd6; }
+.tip { background: #edf6ee; border-left: 4px solid #4c9a5a; }
+.warn { background: #fbefea; border-left: 4px solid #cf6a45; }
+.box b { color: #1b1916; }
+.small { font-size: 8.8pt; color: #6b6459; }
+.toc-title { font-size: 18pt; margin: 0 0 5mm; }
+ul.toc { list-style: none; margin: 0; padding: 0; }
+ul.toc li { margin: 0; padding: 1.4mm 0; border-bottom: 1px dotted #d9d0be; font-size: 10.6pt; }
+ul.toc a { color: #23201b; text-decoration: none; }
+ul.toc a::after { content: target-counter(attr(href), page); float: right; color: #8a5a17; font-weight: 700; }
+.big { font-size: 12.5pt; color: #1b1916; font-weight: 700; }
+.badge { display: inline-block; font-size: 7.6pt; font-weight: 700; padding: 0.6mm 2.4mm;
+  border-radius: 9px; color: #fff; letter-spacing: .2px; }
+.vasco { background: #4d7fd6; } .ricky { background: #c1663f; }
+.saghita { background: #2f8f6b; } .fariz { background: #8a5a17; }
+.shofwan { background: #8e4b8e; }
+.snip-head { margin: 4mm 0 0.6mm; font-size: 9pt; }
+.snip-head .path { font-family: "DejaVu Sans Mono", monospace; background: #f1ece1;
+  padding: 0.4mm 2mm; border-radius: 3px; color: #5a3d12; margin-right: 2mm; }
+pre.snips { border-left-color: #4d7fd6; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<section class="cover">
+  <div>
+    <div class="mark">K</div>
+    <div class="rule"></div>
+    <h1>KRSync<br>Panduan Kode<br>untuk Pemula</h1>
+    <p class="sub">Dijelaskan dengan bahasa sehari-hari, analogi, dan langkah demi langkah</p>
+  </div>
+  <div class="meta">
+    <p><b>Repositori:</b> github.com/vaskoyudha/krsync</p>
+    <p><b>Teknologi:</b> Go · MySQL · tampilan web biasa (HTML/CSS)</p>
+    <p><b>Untuk siapa:</b> yang baru mulai belajar membaca kode proyek nyata</p>
+  </div>
+</section>
+
+<!-- TOC -->
+<section>
+  <h1 class="toc-title" style="border-bottom:2px solid #e8c07a;padding-bottom:3mm;">Daftar Isi</h1>
+  <ul class="toc">
+    <li><a href="#apa">1. Apa itu KRSync? (Cerita Singkat)</a></li>
+    <li><a href="#pengguna">2. Tiga Pengguna dan Pekerjaannya</a></li>
+    <li><a href="#istilah">3. Istilah Penting, Dijelaskan Sederhana</a></li>
+    <li><a href="#perjalanan">4. Perjalanan Lengkap: dari Login sampai KRS Disetujui</a></li>
+    <li><a href="#folder">5. Isi Folder Proyek</a></li>
+    <li><a href="#lapisan">6. Cara Program Disusun: Empat Lapisan</a></li>
+    <li><a href="#database">7. Database: Lemari Arsip Data</a></li>
+    <li><a href="#status">8. Status KRS: Seperti Status Pesanan Online</a></li>
+    <li><a href="#aturan">9. Aturan Main yang Dijaga Aplikasi</a></li>
+    <li><a href="#klik1">10. Mengikuti Satu Klik: "Tambah Kelas"</a></li>
+    <li><a href="#klik2">11. Mengikuti Satu Klik: "Ajukan" dan "Setujui"</a></li>
+    <li><a href="#antrean">12. Bagaimana Antrean Kursi Bekerja</a></li>
+    <li><a href="#keamanan">13. Keamanan, Dijelaskan Sederhana</a></li>
+    <li><a href="#menjalankan">14. Cara Menjalankan Aplikasi</a></li>
+    <li><a href="#tes">15. Cara Memastikan Tidak Ada yang Rusak</a></li>
+    <li><a href="#kamus">16. Kamus Istilah</a></li>
+    <li><a href="#rute">17. Daftar Halaman (Rute)</a></li>
+    <li><a href="#membaca">18. Cara Membaca Kode Selanjutnya</a></li>
+    <li><a href="#lampiran">Lampiran A. Kode Asli, Lokasi Berkas, dan Pemilik Tugas</a></li>
+  </ul>
+</section>
+
+<!-- 1 -->
+<h1 class="chapter" id="apa">1. Apa itu KRSync? (Cerita Singkat)</h1>
+<p>Bayangkan kamu mahasiswa yang akan memilih mata kuliah untuk semester depan. Kamu tidak memilih seenaknya — ada mata kuliah yang harus sudah lulus dulu, ada batas jumlah mata kuliah yang boleh diambil, dan ada jadwal yang bisa bertabrakan. Setelah kamu menyusun daftar pilihan, daftar itu harus dilihat dan disetujui oleh dosen wali kamu.</p>
+<p><b>KRSync adalah aplikasi web yang mengurus semua itu.</b> Ia membantu kamu memilih kelas, langsung memberi tahu kalau pilihanmu bentrok atau melebihi batas, lalu mengirim daftar pilihanmu ke dosen wali untuk diperiksa.</p>
+
+<div class="box analogy">
+<b>Analogi:</b> KRSync itu seperti sistem pemesanan kursi bioskop, tetapi untuk mata kuliah. Setiap mata kuliah punya beberapa “jadwal” (kelas), dan tiap jadwal punya kursi terbatas. Kalau kursi penuh, kamu masuk daftar tunggu. Kalau dua jadwal bertabrakan jamnya, sistem menolak. Kamu tidak bisa memesan lebih dari kuota tiket yang menjadi hakmu.
+</div>
+
+<p>Aplikasi ini dibuat dengan bahasa pemrograman <b>Go</b> dan menyimpan data di <b>MySQL</b> (sebuah database). Tampilannya berupa halaman web biasa yang dirender di server — bukan aplikasi yang rumit di browser.</p>
+
+<!-- 2 -->
+<h1 class="chapter" id="pengguna">2. Tiga Pengguna dan Pekerjaannya</h1>
+<p>Ada tiga jenis pengguna. Masing-masing melihat menu yang berbeda, sesuai pekerjaannya.</p>
+<table>
+<tr><th>Pengguna</th><th>Pekerjaan utama</th><th>Contoh halaman</th></tr>
+<tr><td><b>Admin Prodi</b></td><td>Mengisi dan merawat data dasar: kurikulum, mata kuliah, prasyarat, jadwal kelas, semester, dan nilai. Juga melihat rekap kelas.</td><td>Rekap Kelas, Mata Kuliah, Kelas Paralel, Input Nilai</td></tr>
+<tr><td><b>Mahasiswa</b></td><td>Menyusun KRS: memilih kelas, melihat batas SKS, masuk daftar tunggu, mengajukan ke dosen, mencetak lembar KRS.</td><td>Dashboard, Isi KRS, Daftar Tunggu, Lembar KRS</td></tr>
+<tr><td><b>Dosen Wali</b></td><td>Memeriksa KRS mahasiswa bimbingannya, lalu menyetujui atau meminta revisi.</td><td>Mahasiswa Bimbingan, Detail Review</td></tr>
+</table>
+
+<div class="box tip"><b>Kenapa dipisah?</b> Supaya setiap orang hanya bisa mengerjakan bagiannya. Mahasiswa tidak bisa mengubah nilai, dan dosen tidak bisa mengubah jadwal kelas. Batas ini dijaga oleh aplikasi, bukan sekadar disembunyikan di tampilan.</div>
+
+<!-- 3 -->
+<h1 class="chapter" id="istilah">3. Istilah Penting, Dijelaskan Sederhana</h1>
+<p>Sebelum masuk lebih jauh, kenali dulu kata-kata yang akan sering muncul. Semua dijelaskan dengan analogi sehari-hari.</p>
+<table>
+<tr><th>Istilah</th><th>Artinya (bahasa sederhana)</th></tr>
+<tr><td><b>KRS</b></td><td>Kartu Rencana Studi. Isinya daftar mata kuliah yang kamu ambil di satu semester. Analogi: daftar belanja kuliahmu.</td></tr>
+<tr><td><b>Semester</b></td><td>Periode kuliah, misalnya “2025/2026 Ganjil”. Hanya ada satu semester yang sedang “aktif” untuk pengisian KRS.</td></tr>
+<tr><td><b>Mata kuliah (MK)</b></td><td>Pelajarannya, misalnya “Basis Data”. Punya bobot SKS dan semester ke berapa biasanya diambil.</td></tr>
+<tr><td><b>SKS</b></td><td>Satuan bobot mata kuliah. Makin besar SKS, makin “berat”. Total SKS per semester dibatasi.</td></tr>
+<tr><td><b>Kelas paralel</b></td><td>Satu penawaran jadwal untuk sebuah MK, misalnya “Basis Data kelas A, Senin 08:00, ruang R101”. Punya kuota kursi.</td></tr>
+<tr><td><b>Prasyarat</b></td><td>Syarat “harus sudah lulus dulu”. Contoh: untuk mengambil “Basis Data Lanjut”, kamu harus lulus “Basis Data” dengan nilai minimal tertentu.</td></tr>
+<tr><td><b>Ekuivalensi</b></td><td>Dua mata kuliah lama dan baru yang dianggap sama. Jadi nilai MK lama tetap dihitung untuk MK baru.</td></tr>
+<tr><td><b>Daftar tunggu</b></td><td>Antrean ketika kelas sudah penuh. Analogi: daftar tunggu kursi bioskop.</td></tr>
+<tr><td><b>Dosen wali</b></td><td>Dosen pembimbing yang menyetujui KRS kamu. Analogi: wali kelas.</td></tr>
+<tr><td><b>Status KRS</b></td><td>Tahap KRS sekarang: masih disusun, sudah diajukan, diminta revisi, atau sudah disetujui.</td></tr>
+</table>
+
+<!-- 4 -->
+<h1 class="chapter" id="perjalanan">4. Perjalanan Lengkap: dari Login sampai KRS Disetujui</h1>
+<p>Mari ikuti satu cerita utuh. Ini gambaran besar yang nanti akan kita bedah bagian demi bagian.</p>
+<ol>
+  <li><b>Login.</b> Kamu membuka halaman login, memasukkan email dan password. Kalau benar, aplikasi memberi kamu “tanda pengenal” (cookie session) supaya tidak perlu login lagi di setiap halaman.</li>
+  <li><b>Melihat dashboard.</b> Kamu melihat IPS terakhir, berapa batas SKS kamu, dan status KRS.</li>
+  <li><b>Mengisi KRS.</b> Kamu membuka halaman Isi KRS dan melihat daftar kelas yang tersedia beserta sisa kursinya.</li>
+  <li><b>Memilih kelas.</b> Kamu klik “Tambah”. Aplikasi langsung memeriksa: apakah MK ini sudah kamu ambil? Apakah jadwalnya bentrok? Apakah total SKS masih muat? Apakah prasyaratnya sudah lulus? Kalau semua aman, kelas masuk ke KRS. Kalau kursi penuh, kamu masuk daftar tunggu.</li>
+  <li><b>Mengajukan.</b> Setelah puas, kamu klik “Ajukan KRS”. Status berubah dari DRAFT menjadi DIAJUKAN, dan dosen wali bisa melihatnya.</li>
+  <li><b>Dosen memeriksa.</b> Dosen membuka daftar bimbingan, memilih namamu, lalu membaca isi KRS.</li>
+  <li><b>Dosen memutuskan.</b> Dosen bisa “Setujui” (status jadi DISETUJUI dan terkunci) atau “Minta Revisi” dengan catatan (status jadi REVISI, kamu perbaiki lalu ajukan lagi).</li>
+  <li><b>Selesai.</b> Kamu bisa membuka Lembar KRS dan mencetaknya untuk tanda tangan.</li>
+</ol>
+
+<!-- 5 -->
+<h1 class="chapter" id="folder">5. Isi Folder Proyek</h1>
+<p>Kode disusun rapi dalam beberapa folder. Kamu tidak perlu menghafal semuanya sekarang — cukup tahu “siapa tinggal di mana”.</p>
+<table>
+<tr><th>Folder</th><th>Isinya</th></tr>
+<tr><td><code>cmd/web</code></td><td>Pintu masuk aplikasi (<code>main.go</code>). Di sini semua bagian disambungkan dan daftar halaman didaftarkan.</td></tr>
+<tr><td><code>internal/handler</code></td><td>“Pelayan”: menerima permintaan dari browser, memanggil aturan, lalu menampilkan halaman.</td></tr>
+<tr><td><code>internal/service</code></td><td>“Manajer aturan”: tempat semua aturan bisnis tinggal (batas SKS, prasyarat, antrean, persetujuan).</td></tr>
+<tr><td><code>internal/repository</code></td><td>“Petugas gudang data”: satu-satunya bagian yang berbicara langsung ke database.</td></tr>
+<tr><td><code>internal/model</code></td><td>“Kotak data”: bentuk-bentuk data yang dipakai bersama (Mahasiswa, KRS, Kelas, dan sebagainya).</td></tr>
+<tr><td><code>internal/middleware</code></td><td>“Penjaga pintu”: mencatat aktivitas dan memeriksa apakah pengguna sudah login dan punya hak.</td></tr>
+<tr><td><code>internal/config</code></td><td>Membaca pengaturan dari file <code>.env</code> atau environment (alamat server, alamat database).</td></tr>
+<tr><td><code>templates</code></td><td>Halaman HTML yang dilihat pengguna.</td></tr>
+<tr><td><code>public</code></td><td>File tampilan: <code>style.css</code> (warna &amp; tata letak) dan <code>app.js</code> (sedikit interaksi).</td></tr>
+<tr><td><code>db</code></td><td><code>schema.sql</code> (membuat tabel) dan <code>seed.sql</code> (data contoh untuk demo).</td></tr>
+</table>
+
+<!-- 6 -->
+<h1 class="chapter" id="lapisan">6. Cara Program Disusun: Empat Lapisan</h1>
+<p>Kode ini sengaja dibagi menjadi beberapa “lapisan”. Tujuannya sederhana: supaya tiap bagian punya tugas yang jelas dan tidak saling campur.</p>
+
+<div class="box analogy">
+<b>Analogi restoran.</b>
+<ul style="margin-bottom:0">
+<li><b>Pelayan</b> (handler) menerima pesanan dari pelanggan, membawanya ke dapur, lalu menyajikan makanan.</li>
+<li><b>Koki/manajer</b> (service) tahu resep dan aturan: bahan apa yang boleh dipakai, takarannya berapa. Ia yang memutuskan pesanan bisa dibuat atau tidak.</li>
+<li><b>Petugas gudang</b> (repository) mengambil bahan dari lemari penyimpanan (database). Hanya dia yang boleh membuka lemari.</li>
+<li><b>Kotak bahan</b> (model) adalah wadah seragam untuk membawa bahan dari gudang ke dapur ke pelayan.</li>
+</ul>
+</div>
+
+<p>Aturan pentingnya:</p>
+<ul>
+  <li>Pelayan tidak membuka lemari sendiri. Ia meminta ke gudang.</li>
+  <li>Koki tidak melayani pelanggan langsung. Ia hanya memasak.</li>
+  <li>Hanya petugas gudang yang tahu cara mengambil data (menulis perintah SQL).</li>
+</ul>
+<p>Dengan pemisahan ini, kalau suatu hari database diganti, kamu cukup memperbaiki “petugas gudang”, tanpa mengacak-acak pelayan atau koki.</p>
+
+<!-- 7 -->
+<h1 class="chapter" id="database">7. Database: Lemari Arsip Data</h1>
+<p>Database itu seperti lemari arsip besar berisi banyak laci. Setiap laci disebut <b>tabel</b>. Di dalam laci ada banyak <b>kartu</b>; setiap kartu disebut <b>baris</b>. Aplikasi KRSync punya 15 laci.</p>
+<table>
+<tr><th>Laci (tabel)</th><th>Isinya</th></tr>
+<tr><td><code>users</code></td><td>Akun untuk login (nama, email, password terenkripsi, peran).</td></tr>
+<tr><td><code>sessions</code></td><td>Tanda pengenal sementara setelah login (berlaku 7 hari).</td></tr>
+<tr><td><code>semester</code></td><td>Daftar periode kuliah dan statusnya.</td></tr>
+<tr><td><code>kurikulum</code>, <code>mata_kuliah</code></td><td>Daftar pelajaran dan kurikulumnya.</td></tr>
+<tr><td><code>prasyarat_grup</code>, <code>prasyarat_item</code></td><td>Aturan syarat mata kuliah (lihat Bab 9).</td></tr>
+<tr><td><code>ekuivalensi_mk</code></td><td>Pasangan mata kuliah lama dan baru yang dianggap sama.</td></tr>
+<tr><td><code>dosen_wali</code>, <code>mahasiswa</code>, <code>riwayat_nilai</code></td><td>Profil dosen, profil mahasiswa, dan nilai-nilai lampau.</td></tr>
+<tr><td><code>kelas_paralel</code></td><td>Jadwal kelas yang ditawarkan: hari, jam, ruangan, kuota.</td></tr>
+<tr><td><code>krs</code>, <code>krs_detail</code>, <code>daftar_tunggu</code></td><td>Dokumen KRS, baris mata kuliah yang diambil, dan antrean kursi.</td></tr>
+</table>
+
+<div class="box analogy"><b>Relasi:</b> kartu-kartu di laci bisa saling menunjuk. Misalnya kartu “KRS” menulis nomor mahasiswa pemiliknya, dan kartu “mahasiswa” menulis nomor dosen walinya. Ini seperti catatan silang: “lihat kartu nomor 3 di laci lain”. Database memastikan catatan silang ini selalu menunjuk ke kartu yang benar-benar ada.</div>
+
+<p>Ada dua kebiasaan penting di database ini:</p>
+<ul>
+  <li><b>Data master tidak benar-benar dihapus.</b> Ketika admin “menghapus” kurikulum atau kelas, aplikasi hanya memberi tanda “sudah dihapus” (kolom <code>deleted_at</code>). Datanya masih ada, hanya disembunyikan. Ini supaya riwayat tidak rusak.</li>
+  <li><b>Data transaksi tidak dihapus, hanya diubah status.</b> Baris KRS yang dibatalkan tidak hilang; statusnya berubah menjadi “dibatalkan”. Jadi riwayat tetap bisa ditelusuri.</li>
+</ul>
+
+<!-- 8 -->
+<h1 class="chapter" id="status">8. Status KRS: Seperti Status Pesanan Online</h1>
+<p>KRS punya beberapa tahap, mirip status pesanan di toko online.</p>
+<table>
+<tr><th>Status</th><th>Artinya</th><th>Boleh diubah?</th></tr>
+<tr><td><b>DRAFT</b></td><td>Masih disusun. Seperti barang masih di keranjang.</td><td>Ya</td></tr>
+<tr><td><b>DIAJUKAN</b></td><td>Sudah dikirim ke dosen wali. Seperti sudah checkout, menunggu konfirmasi.</td><td>Tidak</td></tr>
+<tr><td><b>REVISI</b></td><td>Dikembalikan dosen untuk diperbaiki.</td><td>Ya</td></tr>
+<tr><td><b>DISETUJUI_TERKUNCI</b></td><td>Sudah disetujui dan dikunci.</td><td>Tidak</td></tr>
+<tr><td><b>MASA_PERUBAHAN</b></td><td>Periode khusus untuk perubahan (belum dipakai di tahap ini).</td><td>Tidak</td></tr>
+<tr><td><b>TERKUNCI_FINAL</b></td><td>Final, tidak bisa diubah lagi.</td><td>Tidak</td></tr>
+</table>
+<p>Perpindahan status mengikuti aturan tetap. Contohnya: dari DRAFT hanya bisa “Ajukan”; dari DIAJUKAN bisa “Setujui” atau “Minta Revisi”; dari REVISI bisa “Ajukan” lagi. Aplikasi menolak perpindahan yang tidak masuk akal, misalnya menyetujui KRS yang masih DRAFT.</p>
+
+<!-- 9 -->
+<h1 class="chapter" id="aturan">9. Aturan Main yang Dijaga Aplikasi</h1>
+<p>Inilah empat aturan yang paling sering kamu temui. Semuanya dicek otomatis saat kamu menambah kelas.</p>
+
+<h2>9.1 Batas SKS: jatah kuliahmu</h2>
+<p>Makin tinggi IPS (nilai rata-rata) kamu, makin banyak SKS yang boleh diambil. Ini seperti jatah belanja yang bertambah kalau kamu berprestasi.</p>
+<table>
+<tr><th>IPS terakhir</th><th>Batas SKS</th></tr>
+<tr><td>3.00 ke atas</td><td>24 SKS</td></tr>
+<tr><td>2.50 – 2.99</td><td>21 SKS</td></tr>
+<tr><td>2.00 – 2.49</td><td>18 SKS</td></tr>
+<tr><td>di bawah 2.00</td><td>15 SKS</td></tr>
+</table>
+<p>Kalau total SKS setelah menambah kelas melebihi batas, aplikasi menolak dengan pesan “Batas SKS … terlampaui”.</p>
+
+<h2>9.2 Prasyarat: syarat naik level</h2>
+<p>Beberapa mata kuliah hanya boleh diambil kalau kamu sudah lulus mata kuliah lain. Prasyarat bisa berupa <b>DAN</b> atau <b>ATAU</b>.</p>
+<div class="box analogy"><b>Contoh:</b> “Basis Data Lanjut” butuh <b>Basis Data</b> DAN (Pemrograman Web ATAU Pemrograman Mobile). Artinya: kamu wajib lulus Basis Data, dan cukup salah satu dari Web atau Mobile.</div>
+<p>Nilai mata kuliah lama yang <b>ekuivalen</b> (dianggap sama) juga ikut dihitung. Jadi kalau dulu kamu lulus “Pemrograman Web (kurikulum lama)”, nilai itu tetap berlaku untuk syarat di kurikulum baru.</p>
+
+<h2>9.3 Bentrok jadwal: tidak bisa dua tempat sekaligus</h2>
+<p>Kalau dua kelas berlangsung di hari yang sama dan jamnya bertabrakan, aplikasi menolak. Contoh: kelas A Senin 08:00–09:40 dan kelas B Senin 09:00–10:40 jelas bertabrakan. Aplikasi juga memperhatikan ruangan yang dipakai bersamaan.</p>
+
+<h2>9.4 Daftar tunggu: antrean saat kursi penuh</h2>
+<p>Kalau kuota kelas sudah penuh, kamu tidak langsung ditolak — kamu masuk daftar tunggu. Saat ada orang lain melepas kursinya, orang paling depan di antrean otomatis dipromosikan mendapat kursi (kalau masih memenuhi syarat). Bab 12 menjelaskan ini lebih detail.</p>
+
+<!-- 10 -->
+<h1 class="chapter" id="klik1">10. Mengikuti Satu Klik: "Tambah Kelas"</h1>
+<p>Mari telusuri apa yang terjadi saat kamu menekan tombol “Tambah” pada sebuah kelas. Kita ikuti dari browser sampai database, dengan bahasa sederhana.</p>
+<ol>
+  <li><b>Browser mengirim permintaan.</b> Tombol mengirim data ke alamat <code>POST /krs/kelas</code>, membawa nomor kelas yang kamu pilih.</li>
+  <li><b>Penjaga pintu memeriksa.</b> Sebelum sampai ke “pelayan”, middleware memastikan kamu sudah login dan berperan sebagai mahasiswa.</li>
+  <li><b>Pelayan menerima.</b> Handler <code>TambahKelas</code> mengambil KRS aktifmu, membaca nomor kelas, lalu meminta “manajer aturan” memprosesnya.</li>
+  <li><b>Manajer memeriksa aturan.</b> Service memastikan: KRS masih boleh diubah, semester sedang masa pengisian, MK belum diambil, jadwal tidak bentrok, SKS masih cukup, dan prasyarat terpenuhi.</li>
+  <li><b>Melihat kursi.</b> Aplikasi menghitung berapa kursi terisi.
+    <ul>
+      <li>Kalau <b>penuh</b>: kamu dimasukkan ke daftar tunggu, lalu diarahkan ke halaman daftar tunggu.</li>
+      <li>Kalau <b>masih ada</b>: kelas dicatat di KRS, total SKS dihitung ulang, lalu kamu kembali ke halaman Isi KRS.</li>
+    </ul>
+  </li>
+  <li><b>Kalau ada yang salah.</b> Misalnya bentrok jadwal, halaman ditampilkan ulang dengan pesan kesalahan yang jelas. Tidak ada data yang tersimpan setengah jadi.</li>
+</ol>
+<div class="box tip"><b>Perhatikan:</b> semua pemeriksaan terjadi di “manajer aturan”, bukan di tampilan. Artinya, walaupun seseorang mencoba mengakali tampilan, aturannya tetap dijaga di sisi server.</div>
+
+<!-- 11 -->
+<h1 class="chapter" id="klik2">11. Mengikuti Satu Klik: "Ajukan" dan "Setujui"</h1>
+<h2>11.1 Kamu menekan "Ajukan KRS"</h2>
+<ol>
+  <li>Aplikasi memeriksa status KRS: hanya boleh mengajukan kalau statusnya DRAFT atau REVISI.</li>
+  <li>Aplikasi memastikan minimal ada satu mata kuliah yang benar-benar diambil (tidak kosong).</li>
+  <li>Aplikasi mencatat waktu pengajuan, lalu mengubah status menjadi DIAJUKAN.</li>
+  <li>Halaman berpindah ke dashboard dengan pesan “berhasil diajukan”.</li>
+</ol>
+
+<h2>11.2 Dosen menekan "Setujui" atau "Minta Revisi"</h2>
+<ol>
+  <li>Dosen hanya bisa memutuskan untuk mahasiswa yang memang bimbingannya. Aplikasi memeriksa kepemilikan ini, bukan hanya mengandalkan tampilan.</li>
+  <li>Aplikasi memastikan KRS yang sedang dibuka masih KRS yang sama dengan yang dilihat dosen. Jika mahasiswa sempat mengubah/mengajukan ulang, keputusan dari halaman lama ditolak dengan pesan “Pengajuan KRS sudah berubah, tinjau kembali”. Ini mencegah dosen tanpa sengaja menyetujui versi yang sudah usang.</li>
+  <li>Jika <b>Setujui</b>: status menjadi DISETUJUI dan terkunci, waktu persetujuan dicatat.</li>
+  <li>Jika <b>Minta Revisi</b>: dosen wajib menulis catatan. Catatan disimpan, status menjadi REVISI, dan mahasiswa bisa memperbaiki.</li>
+  <li>Permintaan yang datang dari situs lain (bukan dari aplikasi) ditolak. Ini pengaman tambahan terhadap trik jahat.</li>
+</ol>
+
+<!-- 12 -->
+<h1 class="chapter" id="antrean">12. Bagaimana Antrean Kursi Bekerja</h1>
+<div class="box analogy"><b>Analogi bioskop:</b> Kelas penuh? Kamu dapat nomor antrean. Ketika satu penonton keluar, kasir memanggil nomor paling awal. Kasir mengunci kursi itu sebentar supaya tidak ada dua orang yang sama-sama mendapat kursi yang sama.</div>
+<p>Saat ada kursi dilepas (misalnya ada mahasiswa menghapus kelas), aplikasi menjalankan proses promosi antrean:</p>
+<ol>
+  <li><b>Kunci kelas dulu.</b> Aplikasi “mengunci” data kelas sebentar, supaya dua proses promosi tidak berjalan bersamaan dan menjual kursi yang sama dua kali.</li>
+  <li><b>Ambil orang paling depan.</b> Antrean diurutkan berdasarkan nomor urut (yang mendaftar lebih dulu, dilayani lebih dulu).</li>
+  <li><b>Periksa kelayakan.</b> Apakah KRS-nya masih bisa diubah? Apakah masih memenuhi prasyarat dan batas SKS?</li>
+  <li><b>Kalau layak:</b> kursi diisi, total SKS diperbarui, dan status antreannya menjadi “dipromosikan”.</li>
+  <li><b>Kalau tidak layak:</b> statusnya menjadi “gagal”, lalu aplikasi lanjut memeriksa orang berikutnya di antrean.</li>
+  <li>Proses berhenti kalau kursi sudah penuh lagi atau antrean habis.</li>
+</ol>
+<div class="box warn"><b>Kenapa dikunci?</b> Tanpa penguncian, dua orang bisa “menang” kursi yang sama di waktu yang hampir bersamaan. Penguncian membuat proses berjalan bergiliran dan aman.</div>
+
+<!-- 13 -->
+<h1 class="chapter" id="keamanan">13. Keamanan, Dijelaskan Sederhana</h1>
+<table>
+<tr><th>Hal</th><th>Caranya (bahasa sederhana)</th></tr>
+<tr><td>Password</td><td>Password tidak disimpan apa adanya. Ia diubah menjadi “acak” (hash) sehingga tidak bisa dibaca balik, dan dicocokkan saat login.</td></tr>
+<tr><td>Ingat login</td><td>Setelah login, aplikasi memberi “tanda pengenal” (cookie) yang berlaku 7 hari. Tanda ini tidak bisa dibaca oleh skrip jahat di browser.</td></tr>
+<tr><td>Hak akses</td><td>Setiap halaman memeriksa peran pengguna. Mahasiswa tidak bisa membuka halaman admin, dan sebaliknya.</td></tr>
+<tr><td>Kepemilikan data</td><td>Dosen hanya bisa melihat mahasiswa bimbingannya. Mahasiswa hanya bisa mengubah KRS miliknya sendiri.</td></tr>
+<tr><td>Form palsu</td><td>Permintaan penting (seperti menyetujui KRS) ditolak kalau datang dari situs lain, untuk mencegah aksi tanpa sepengetahuan pengguna.</td></tr>
+<tr><td>Data dari pengguna</td><td>Semua masukan diproses dengan cara aman sehingga tidak bisa disusupi perintah berbahaya ke database.</td></tr>
+<tr><td>Berebut data</td><td>Proses penting memakai penguncian supaya tidak ada dua orang yang mengubah data yang sama secara bersamaan dan saling menimpa.</td></tr>
+</table>
+
+<!-- 14 -->
+<h1 class="chapter" id="menjalankan">14. Cara Menjalankan Aplikasi</h1>
+<p>Kamu butuh <b>Go</b> dan <b>MySQL</b> terpasang di komputer.</p>
+<pre># 1. Buat tabel dan isi data contoh
+make schema DB_NAME=krsync
+make seed   DB_NAME=krsync
+
+# 2. Siapkan file .env, isi alamat database, misalnya:
+#    DB_DSN=app:pass@tcp(127.0.0.1:3306)/krsync?parseTime=true&amp;charset=utf8mb4
+#    ADDR=:8080
+
+# 3. Jalankan
+make dev        # lalu buka http://localhost:8080</pre>
+
+<p>Setelah berjalan, kamu bisa login dengan akun contoh berikut (<b>hanya untuk belajar/demo</b>):</p>
+<table>
+<tr><th>Peran</th><th>Email</th><th>Password</th></tr>
+<tr><td>Admin Prodi</td><td><code>admin@krsync.test</code></td><td><code>admin123</code></td></tr>
+<tr><td>Dosen Wali</td><td><code>dosen@krsync.test</code></td><td><code>dosen123</code></td></tr>
+<tr><td>Mahasiswa (Budi, IPS 3.25)</td><td><code>budi@krsync.test</code></td><td><code>mhs123</code></td></tr>
+<tr><td>Mahasiswa (Citra, IPS 2.75)</td><td><code>citra@krsync.test</code></td><td><code>mhs123</code></td></tr>
+<tr><td>Mahasiswa (Dian, IPS 2.10)</td><td><code>dian@krsync.test</code></td><td><code>mhs123</code></td></tr>
+<tr><td>Mahasiswa (Eko, IPS 1.80)</td><td><code>eko@krsync.test</code></td><td><code>mhs123</code></td></tr>
+</table>
+<p class="small">Panduan uji coba langkah demi langkah (skenario apa yang harus diklik dan hasil yang diharapkan) ada di berkas <code>docs/DEMO.md</code>.</p>
+
+<!-- 15 -->
+<h1 class="chapter" id="tes">15. Cara Memastikan Tidak Ada yang Rusak</h1>
+<p>Proyek ini punya dua jenis pemeriksaan otomatis:</p>
+<ul>
+  <li><b>Tes logika (tanpa database).</b> Memeriksa aturan murni: perpindahan status, batas SKS, prasyarat, bentrok jadwal, dan pengambilan nilai terbaik.</li>
+  <li><b>Tes dengan database sungguhan.</b> Memeriksa hal yang butuh MySQL: struktur tabel, alur persetujuan dosen, rekap kelas, antrean kursi, dan halaman cetak.</li>
+</ul>
+<pre>go build ./...   # memastikan kode bisa dibangun
+go vet ./...     # memeriksa keanehan umum
+go test ./...    # menjalankan semua tes logika
+
+# tes yang butuh database (isi alamat database uji dulu):
+make test-db TEST_DB_DSN='root@tcp(127.0.0.1:3306)/?parseTime=true&amp;multiStatements=true'</pre>
+<p>Kalau semua lolos tanpa pesan error, berarti bagian-bagian utama bekerja sesuai harapan.</p>
+
+<!-- 16 -->
+<h1 class="chapter" id="kamus">16. Kamus Istilah</h1>
+<table>
+<tr><th>Istilah</th><th>Penjelasan</th></tr>
+<tr><td>Handler</td><td>Bagian yang menerima permintaan dari browser dan menyiapkan jawaban (halaman). Analogi: pelayan.</td></tr>
+<tr><td>Service</td><td>Bagian yang menyimpan aturan bisnis. Analogi: koki/manajer yang tahu resep.</td></tr>
+<tr><td>Repository</td><td>Bagian yang mengambil dan menyimpan data ke database. Analogi: petugas gudang.</td></tr>
+<tr><td>Model</td><td>Bentuk data yang dipakai bersama. Analogi: kotak seragam untuk membawa bahan.</td></tr>
+<tr><td>Middleware</td><td>Penjaga yang berjalan sebelum permintaan sampai ke handler (cek login, catat aktivitas).</td></tr>
+<tr><td>Route</td><td>Alamat halaman, misalnya <code>/krs/isi</code>.</td></tr>
+<tr><td>Transaksi</td><td>Satu paket perubahan database yang harus berhasil semua atau tidak sama sekali.</td></tr>
+<tr><td>Cookie session</td><td>Tanda pengenal yang disimpan browser agar kamu tetap login.</td></tr>
+<tr><td>Antrean FIFO</td><td>Siapa datang lebih dulu, dilayani lebih dulu.</td></tr>
+</table>
+
+<!-- 17 -->
+<h1 class="chapter" id="rute">17. Daftar Halaman (Rute)</h1>
+<table>
+<tr><th>Alamat</th><th>Untuk siapa</th><th>Kegunaan</th></tr>
+<tr><td><code>/login</code></td><td>Semua</td><td>Masuk ke aplikasi.</td></tr>
+<tr><td><code>/</code></td><td>Sudah login</td><td>Beranda dengan tautan cepat.</td></tr>
+<tr><td><code>/admin/rekap</code></td><td>Admin</td><td>Rekap keterisian kelas dan antrean.</td></tr>
+<tr><td><code>/admin/semester</code>, <code>/admin/kurikulum</code>, <code>/admin/mk</code>, <code>/admin/kelas</code>, <code>/admin/prasyarat</code>, <code>/admin/nilai</code></td><td>Admin</td><td>Mengelola data dasar kampus.</td></tr>
+<tr><td><code>/krs</code></td><td>Mahasiswa</td><td>Dashboard: IPS, batas SKS, status KRS.</td></tr>
+<tr><td><code>/krs/isi</code></td><td>Mahasiswa</td><td>Memilih kelas.</td></tr>
+<tr><td><code>/krs/tunggu</code></td><td>Mahasiswa</td><td>Melihat antrean milikmu.</td></tr>
+<tr><td><code>/krs/lembar</code></td><td>Mahasiswa</td><td>Lembar KRS siap dicetak.</td></tr>
+<tr><td><code>/bimbingan</code></td><td>Dosen Wali</td><td>Daftar mahasiswa bimbingan.</td></tr>
+<tr><td><code>/bimbingan/{id}</code></td><td>Dosen Wali</td><td>Memeriksa satu KRS dan memutuskan.</td></tr>
+</table>
+
+<!-- 18 -->
+<h1 class="chapter" id="membaca">18. Cara Membaca Kode Selanjutnya</h1>
+<p>Kalau kamu ingin mulai membaca kode sumbernya, ikuti urutan ini supaya tidak bingung:</p>
+<ol>
+  <li>Buka <code>cmd/web/main.go</code>. Perhatikan fungsi <code>newMux</code>: di sanalah semua bagian disambungkan dan semua halaman didaftarkan. Ini seperti peta besar aplikasi.</li>
+  <li>Pilih satu alur, misalnya “Tambah Kelas”. Cari rutenya (<code>POST /krs/kelas</code>), lalu buka handler-nya di <code>internal/handler/krs.go</code>.</li>
+  <li>Dari handler, ikuti panggilan ke service di <code>internal/service/krs.go</code>. Baca komentar yang menjelaskan tiap langkah.</li>
+  <li>Dari service, ikuti panggilan ke repository di <code>internal/repository/</code>. Di sinilah kamu melihat perintah database-nya.</li>
+  <li>Untuk memahami bentuk datanya, lihat <code>internal/model/</code>.</li>
+  <li>Untuk memahami aturan mainnya, lihat berkas <code>validasi_*.go</code> di folder service.</li>
+</ol>
+<div class="box tip"><b>Saran:</b> jangan mencoba membaca semua file sekaligus. Pilih satu fitur, ikuti alurnya dari halaman sampai database, lalu pindah ke fitur berikutnya. Seluruh kode sudah diberi komentar berbahasa Indonesia untuk membantumu.</div>
+
+<!-- LAMPIRAN -->
+<h1 class="chapter" id="lampiran">Lampiran A. Kode Asli, Lokasi Berkas, dan Pemilik Tugas</h1>
+<p>Bab ini menampilkan <b>potongan kode yang benar-benar ada di proyek</b>, lengkap dengan nama berkas dan nomor barisnya, siapa yang mengerjakannya, dan penjelasan sederhananya. Kamu bisa membuka langsung tempat kode itu berada sambil membaca.</p>
+<div class="box tip"><b>Cara membaca label:</b> tiap potongan punya judul <code>berkas.go:baris</code> dan sebuah label pemilik berwarna. Buka berkas di folder proyek, lalu lompat ke nomor baris tersebut.</div>
+
+<h2>Peta Pemilik Tugas</h2>
+<p>Pembagian tugas mengikuti <code>PLAN.md</code> (Ownership Matrix) di repositori.</p>
+<table>
+<tr><th>Orang</th><th>Berkas / bagian yang dikerjakan</th></tr>
+<tr><td><span class="badge vasco">Vasco</span></td><td><code>cmd/web/main.go</code>, handler render/halaman/auth, service auth, repository user/session, middleware auth, <code>templates/</code>, <code>public/</code></td></tr>
+<tr><td><span class="badge ricky">Ricky</span></td><td>Aturan bisnis: <code>internal/service/validasi_*.go</code> (+ tes), <code>internal/model/konstanta.go</code></td></tr>
+<tr><td><span class="badge saghita">Saghita</span></td><td>Alur KRS &amp; antrean: <code>internal/service/{krs,waitlist}.go</code>, repository KRS, <code>internal/model/krs.go</code>, <code>templates/mahasiswa/</code></td></tr>
+<tr><td><span class="badge fariz">Fariz</span></td><td>Data master: <code>internal/model/{akademik,mahasiswa}.go</code>, repository master (semester, kurikulum, MK, prasyarat, kelas), <code>templates/admin/</code></td></tr>
+<tr><td><span class="badge shofwan">Shofwan</span></td><td>Rekap &amp; persetujuan dosen: <code>internal/repository/rekap.go</code>, <code>internal/service/rekap.go</code>, <code>internal/service/dosen.go</code>, <code>internal/handler/{admin_rekap,dosen}.go</code>, cetak PDF, <code>Makefile</code>, CI</td></tr>
+</table>
+
+<h2>A.1 Batas SKS (jatah kuliah)</h2>
+<div class="snip-head"><span class="path">internal/service/validasi_sks.go:6-20</span><span class="badge ricky">Ricky</span></div>
+<pre class="snips"><code>func BatasSKS(ips float64) int {
+	switch {
+	case ips &gt;= 3.00:
+		return 24
+	case ips &gt;= 2.50:
+		return 21
+	case ips &gt;= 2.00:
+		return 18
+	default:
+		return 15
+	}
+}
+
+func SKSMelebihi(totalSKS, tambahan, batas int) bool {
+	return totalSKS+tambahan &gt; batas
+}</code></pre>
+<p><b>Artinya:</b> <code>BatasSKS</code> adalah “jatah SKS” berdasarkan IPS. <code>SKSMelebihi</code> memeriksa apakah total SKS ditambah kelas baru melebihi jatah. Kalau iya, penambahan kelas ditolak.</p>
+
+<h2>A.2 Prasyarat AND/OR</h2>
+<div class="snip-head"><span class="path">internal/service/validasi_prasyarat.go:19-51</span><span class="badge ricky">Ricky</span></div>
+<pre class="snips"><code>func CekPrasyarat(grup []model.PrasyaratGrup, nilai map[int64]float64) HasilPrasyarat {
+	var kurang []string
+
+	for _, g := range grup {
+		var gagalGrup []string
+		for _, it := range g.Items {
+			n, ada := nilai[it.MkID]
+			if !ada || n &lt; it.NilaiMin {
+				gagalGrup = append(gagalGrup, it.MkNama)
+			}
+		}
+
+		switch g.Kondisi {
+		case "OR":
+			// grup OR gagal hanya kalau SEMUA item gagal
+			if len(gagalGrup) == len(g.Items) {
+				kurang = append(kurang, gagalGrup...)
+			}
+		default: // AND
+			kurang = append(kurang, gagalGrup...)
+		}
+	}
+
+	return HasilPrasyarat{Lolos: len(kurang) == 0, Kurang: kurang}
+}</code></pre>
+<p><b>Artinya:</b> untuk setiap grup prasyarat, ia mencatat mata kuliah yang nilainya kurang. Grup <b>AND</b> gagal kalau ada satu saja yang kurang; grup <b>OR</b> baru gagal kalau semuanya kurang. Bila daftar “kurang” kosong, prasyarat dianggap lolos.</p>
+
+<h2>A.3 Deteksi bentrok jadwal</h2>
+<div class="snip-head"><span class="path">internal/service/validasi_bentrok.go:7-23</span><span class="badge ricky">Ricky</span></div>
+<pre class="snips"><code>func overlap(a, b model.KelasParalel) bool {
+	return a.JamMulai &lt; b.JamSelesai &amp;&amp; a.JamSelesai &gt; b.JamMulai
+}
+
+func BentrokJadwal(kandidat model.KelasParalel, diambil []model.KelasParalel) []model.KelasParalel {
+	var hasil []model.KelasParalel
+	for _, k := range diambil {
+		if k.ID == kandidat.ID {
+			continue
+		}
+		if k.Hari == kandidat.Hari &amp;&amp; overlap(kandidat, k) {
+			hasil = append(hasil, k)
+		}
+	}
+	return hasil
+}</code></pre>
+<p><b>Artinya:</b> dua jadwal dianggap bentrok bila di hari yang sama waktunya beririsan. <code>overlap</code> memeriksa irisan jam; <code>BentrokJadwal</code> membandingkan kelas baru dengan semua kelas yang sudah diambil.</p>
+
+<h2>A.4 Empat aturan sebelum kelas masuk KRS</h2>
+<div class="snip-head"><span class="path">internal/service/krs.go:67-139</span><span class="badge saghita">Saghita</span></div>
+<pre class="snips"><code>func (s *ValidasiService) CekTambahKelas(
+	ctx context.Context,
+	mhs model.Mahasiswa,
+	krs model.KRS,
+	kandidat model.KelasParalel,
+) error {
+	diambil, err := s.Kelas.KelasDiambil(ctx, krs.ID)
+	if err != nil {
+		return err
+	}
+
+	// 1. Cek duplikasi kelas atau mata kuliah yang sama
+	for _, k := range diambil {
+		if k.ID == kandidat.ID {
+			return &amp;ValidasiError{Pesan: fmt.Sprintf("Kelas %s (%s) sudah ada di KRS", kandidat.MkNama, kandidat.KodeKelas)}
+		}
+		if k.MkID == kandidat.MkID {
+			return &amp;ValidasiError{Pesan: fmt.Sprintf("Mata kuliah %s sudah diambil di kelas lain", kandidat.MkNama)}
+		}
+	}
+
+	// 2. Bentrok jadwal
+	if bentrok := BentrokJadwal(kandidat, diambil); len(bentrok) &gt; 0 {
+		return &amp;ValidasiError{Pesan: fmt.Sprintf("Bentrok jadwal dengan %s", bentrok[0].MkNama)}
+	}
+
+	// 3. Batas SKS
+	batas := BatasSKS(mhs.IPSTerakhir)
+	if SKSMelebihi(krs.TotalSKS, kandidat.SKS, batas) {
+		return &amp;ValidasiError{Pesan: fmt.Sprintf("Batas SKS %d terlampaui", batas)}
+	}
+
+	// 4. Prasyarat + ekuivalensi MK lama
+	riwayat, err := s.Riwayat.Semua(ctx, mhs.ID)
+	if err != nil {
+		return err
+	}
+	nilai := PetaNilai(riwayat)
+
+	petaEku, err := s.Ekuivalensi.PetaSemua(ctx)
+	if err != nil {
+		return err
+	}
+	for baru, lama := range petaEku {
+		for _, old := range lama {
+			if v, ok := nilai[old]; ok &amp;&amp; v &gt; nilai[baru] {
+				nilai[baru] = v
+			}
+		}
+	}
+
+	grup, err := s.Prasyarat.GrupUntukMK(ctx, kandidat.MkID)
+	if err != nil {
+		return err
+	}
+	if hasil := CekPrasyarat(grup, nilai); !hasil.Lolos {
+		return &amp;ValidasiError{Pesan: hasil.Pesan()}
+	}
+
+	return nil
+}</code></pre>
+<p><b>Artinya:</b> inilah “gerbang” yang dilewati setiap kelas baru: (1) tidak boleh dobel, (2) tidak boleh bentrok, (3) tidak boleh lewat batas SKS, dan (4) prasyarat harus lulus — nilai MK lama yang ekuivalen ikut dihitung.</p>
+
+<h2>A.5 Alur “Tambah Kelas”</h2>
+<div class="snip-head"><span class="path">internal/service/krs.go:174-226</span><span class="badge saghita">Saghita</span></div>
+<pre class="snips"><code>func (s *KRSService) TambahKelas(ctx context.Context, krsID, kelasID int64) (bool, error) {
+	krs, err := s.KRS.CariByID(ctx, krsID)
+	if err != nil {
+		return false, err
+	}
+	if !bolehUbahKRS(krs.StatusKRS) {
+		return false, &amp;ValidasiError{Pesan: "KRS sudah diajukan dan tidak dapat diubah"}
+	}
+
+	sem, err := s.Semester.Aktif(ctx)
+	if err != nil {
+		return false, err
+	}
+	if !periodePengisianAktif(sem.StatusPeriode) {
+		return false, &amp;ValidasiError{Pesan: "Periode pengisian KRS tidak aktif"}
+	}
+
+	mhs, err := s.Mahasiswa.CariByID(ctx, krs.MahasiswaID)
+	if err != nil {
+		return false, err
+	}
+	kelas, err := s.Kelas.CariByID(ctx, kelasID)
+	if err != nil {
+		return false, err
+	}
+	if kelas.SemesterID != krs.SemesterID {
+		return false, &amp;ValidasiError{Pesan: "Kelas tidak tersedia pada semester aktif"}
+	}
+
+	if err := s.Validasi.CekTambahKelas(ctx, mhs, krs, kelas); err != nil {
+		return false, err
+	}
+
+	terisi, err := s.Kelas.JumlahTerisi(ctx, kelasID)
+	if err != nil {
+		return false, err
+	}
+	if terisi &gt;= kelas.KuotaMaksimal {
+		if err := s.Tunggu.Antre(ctx, mhs.ID, kelasID); err != nil {
+			return false, err
+		}
+		return true, nil
+	}
+
+	if err := s.Detail.Tambah(ctx, krsID, kelasID); err != nil {
+		return false, err
+	}
+	if err := s.hitungUlangSKS(ctx, krsID); err != nil {
+		return false, err
+	}
+	return false, nil
+}</code></pre>
+<p><b>Artinya:</b> pertama dicek apakah KRS masih boleh diubah dan semester sedang aktif. Setelah aturan di A.4 lolos, aplikasi menghitung kursi terisi: kalau penuh, mahasiswa masuk <b>daftar tunggu</b> (nilai kedua <code>true</code>); kalau ada, kelas dicatat dan total SKS dihitung ulang.</p>
+
+<h2>A.6 Mengajukan KRS</h2>
+<div class="snip-head"><span class="path">internal/service/krs.go:253-290</span><span class="badge saghita">Saghita</span></div>
+<pre class="snips"><code>func (s *KRSService) Ajukan(ctx context.Context, krsID int64) error {
+	krs, err := s.KRS.CariByID(ctx, krsID)
+	if err != nil {
+		return err
+	}
+
+	ke, err := TransisiStatus(krs.StatusKRS, AksiAjukan)
+	if err != nil {
+		return err
+	}
+
+	sem, err := s.Semester.Aktif(ctx)
+	if err != nil {
+		return err
+	}
+	if !periodePengisianAktif(sem.StatusPeriode) {
+		return &amp;ValidasiError{Pesan: "Periode pengisian KRS tidak aktif"}
+	}
+
+	detail, err := s.Detail.Semua(ctx, krsID)
+	if err != nil {
+		return err
+	}
+	adaAktif := false
+	for _, d := range detail {
+		if d.StatusBaris == model.BarisAktif {
+			adaAktif = true
+			break
+		}
+	}
+	if !adaAktif {
+		return &amp;ValidasiError{Pesan: "Pilih minimal satu mata kuliah sebelum mengajukan KRS"}
+	}
+
+	return s.KRS.TandaiDiajukan(ctx, krsID, krs.StatusKRS, ke)
+}</code></pre>
+<p><b>Artinya:</b> pengajuan hanya boleh dari status yang sah (DRAFT/REVISI) dan saat periode aktif. KRS yang kosong ditolak. Bila lolos, status diubah menjadi DIAJUKAN lewat <code>TandaiDiajukan</code>.</p>
+
+<h2>A.7 Antrean kursi: kunci &amp; isi otomatis</h2>
+<div class="snip-head"><span class="path">internal/service/waitlist.go:29-41, 43-120</span><span class="badge saghita">Saghita</span></div>
+<pre class="snips"><code>// Promosikan mencoba mengisi kursi kosong satu per satu dari antrean.
+func (s *WaitlistService) Promosikan(ctx context.Context, kelasID int64) error {
+	for {
+		lanjut, err := s.cobaSatu(ctx, kelasID)
+		if err != nil {
+			return err
+		}
+		if !lanjut {
+			return nil
+		}
+	}
+}
+
+// --- cuplikan penting di cobaSatu ---
+// 1) Kunci baris kelas agar dua promosi tidak "menjual" kursi sama dua kali
+var kuota int
+if err := tx.QueryRowContext(ctx, `
+	SELECT kuota_maksimal FROM kelas_paralel
+	WHERE id = ? AND deleted_at IS NULL
+	FOR UPDATE`, kelasID).Scan(&amp;kuota); err != nil {
+	// ... tangani error / tidak ada baris ...
+}
+
+// 2) Isi kursi untuk kandidat terdepan
+if _, err := tx.ExecContext(ctx, `
+	INSERT INTO krs_detail (krs_id, kelas_paralel_id, status_baris)
+	VALUES (?, ?, 'AKTIF')
+	ON DUPLICATE KEY UPDATE status_baris = 'AKTIF'`,
+	krs.ID, kelasID); err != nil {
+	// ... tangani error ...
+}</code></pre>
+<p><b>Artinya:</b> <code>Promosikan</code> memanggil <code>cobaSatu</code> berulang sampai antrean habis atau kursi penuh. Sebelum memproses, baris kelas <b>dikunci</b> (<code>FOR UPDATE</code>) supaya dua proses tidak mengambil kursi yang sama. Kandidat yang tidak layak ditandai GAGAL lalu lanjut ke orang berikutnya.</p>
+
+<h2>A.8 Dosen menyetujui / minta revisi</h2>
+<div class="snip-head"><span class="path">internal/service/dosen.go:91-124</span><span class="badge shofwan">Shofwan</span></div>
+<pre class="snips"><code>func (s *DosenService) Putuskan(ctx context.Context, userID, mahasiswaID, krsID int64, versi, aksi, catatan string) error {
+	hasil, err := s.krsBimbingan(ctx, userID, mahasiswaID)
+	if err != nil {
+		return err
+	}
+	krs := hasil.KRS
+	if krs.ID == 0 {
+		return &amp;ValidasiError{Pesan: "Mahasiswa belum memiliki KRS semester aktif"}
+	}
+	ke, err := TransisiStatus(krs.StatusKRS, aksi)
+	if err != nil {
+		return err
+	}
+	if krs.ID != krsID || krs.VersiPengajuan != versi {
+		return &amp;ValidasiError{Pesan: "Pengajuan KRS sudah berubah. Tinjau kembali sebelum mengambil keputusan"}
+	}
+	dosenID := hasil.Mahasiswa.DosenWaliID
+	switch aksi {
+	case AksiSetujui:
+		err = s.KRS.Setujui(ctx, krs.ID, dosenID, krs.StatusKRS, ke, versi)
+	case AksiMintaRevisi:
+		catatan = strings.TrimSpace(catatan)
+		if catatan == "" {
+			return ErrCatatanRevisiWajib
+		}
+		err = s.KRS.MintaRevisi(ctx, krs.ID, dosenID, krs.StatusKRS, ke, versi, catatan)
+	default:
+		return &amp;ValidasiError{Pesan: "Aksi dosen wali tidak valid"}
+	}
+	if errors.Is(err, model.ErrNotFound) {
+		return &amp;ValidasiError{Pesan: "Pengajuan KRS atau dosen wali sudah berubah. Tinjau kembali sebelum mengambil keputusan"}
+	}
+	return err
+}</code></pre>
+<p><b>Artinya:</b> dosen hanya bisa memutuskan KRS mahasiswa bimbingannya (dicek lewat <code>krsBimbingan</code>). Sebelum menyimpan, aplikasi memastikan KRS yang dibuka masih versi yang sama (<code>VersiPengajuan</code>); kalau mahasiswa sudah mengubah/mengajukan ulang, keputusan ditolak agar dosen tidak menyetujui versi lama. “Minta Revisi” wajib memberi catatan.</p>
+
+<h2>A.9 Menyambungkan semua bagian</h2>
+<div class="snip-head"><span class="path">cmd/web/main.go:57-... (potongan)</span><span class="badge vasco">Vasco</span></div>
+<pre class="snips"><code>func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
+	view := handler.NewRenderer()
+	halaman := &amp;handler.HalamanHandler{View: view}
+
+	// Lapisan autentikasi
+	userRepo := &amp;repository.UserRepo{DB: db}
+	sessionRepo := &amp;repository.SessionRepo{DB: db}
+	authSvc := &amp;service.AuthService{Users: userRepo, Sessions: sessionRepo}
+	authH := &amp;handler.AuthHandler{Svc: authSvc, View: view, CookieSecure: cfg.CookieSecure}
+	authMw := &amp;middleware.Auth{Svc: authSvc}
+
+	// Service validasi: duplikasi, bentrok, SKS, prasyarat
+	validasiSvc := &amp;service.ValidasiService{
+		Mahasiswa: mhsRepo, Riwayat: riwayatRepo, Prasyarat: prasyaratRepo,
+		Ekuivalensi: ekuivalensiRepo, Kelas: kelasRepo,
+	}
+
+	// Service KRS: pengisian KRS mahasiswa
+	krsSvc := &amp;service.KRSService{
+		KRS: krsRepo, Detail: detailRepo, Kelas: kelasRepo,
+		Mahasiswa: mhsRepo, Semester: semesterRepo,
+		Tunggu: tungguRepo, Validasi: validasiSvc, Waitlist: waitlistSvc,
+	}
+
+	// Registrasi route
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /login", authH.FormLogin)
+	mux.HandleFunc("POST /login", authH.Login)
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("public"))))
+
+	privat := http.NewServeMux()
+	privat.HandleFunc("GET /{$}", halaman.Home)
+	// ... route lain didaftarkan di sini ...
+	// (potongan)
+}</code></pre>
+<p><b>Artinya:</b> <code>newMux</code> adalah “papan sambungan” aplikasi. Di sinilah repository, service, handler, dan middleware dirangkai, lalu semua alamat halaman didaftarkan. Kalau kamu ingin tahu sebuah halaman ditangani siapa, mulai dari sini.</p>
+
+<h2>A.10 Bentuk data yang dipakai bersama</h2>
+<div class="snip-head"><span class="path">internal/model/krs.go:27-35</span><span class="badge saghita">Saghita</span></div>
+<pre class="snips"><code>type KRS struct {
+	ID             int64
+	MahasiswaID    int64
+	SemesterID     int64
+	StatusKRS      string
+	TotalSKS       int
+	CatatanDosen   string
+	VersiPengajuan string // dipakai mendeteksi form lama saat dosen menyetujui
+}</code></pre>
+<div class="snip-head"><span class="path">internal/model/akademik.go:23-37</span><span class="badge fariz">Fariz</span></div>
+<pre class="snips"><code>type KelasParalel struct {
+	ID            int64
+	MkID          int64
+	MkNama        string
+	SKS           int
+	SemesterID    int64
+	KodeKelas     string
+	DosenID       int64
+	Hari          string
+	JamMulai      string // "HH:MM"
+	JamSelesai    string // "HH:MM"
+	Ruangan       string
+	KuotaMaksimal int
+	JumlahTerisi  int
+}</code></pre>
+<p><b>Artinya:</b> dua struct ini adalah “kotak data” paling sering dipakai. <code>KRS</code> menyimpan status dan versi pengajuan; <code>KelasParalel</code> menyimpan jadwal, ruangan, dan kapasitas kursi.</p>
+
+<p class="small" style="margin-top:10mm;border-top:1px solid #d9d0be;padding-top:3mm;">
+Panduan ini ditulis dengan bahasa sederhana agar mudah diikuti pemula, namun tetap mengikuti isi kode yang sebenarnya.
+</p>
+
+</body>
+</html>

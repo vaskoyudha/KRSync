@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>KRSync — Bedah Kode Baris per Baris</title>
+<style>
+@page {
+  size: A4; margin: 18mm 16mm 18mm 16mm;
+  @bottom-right { content: counter(page) " / " counter(pages); font-size: 8.5pt; color: #777; }
+  @bottom-left { content: "KRSync — Bedah Kode"; font-size: 8.5pt; color: #999; }
+}
+@page cover { margin: 0; @bottom-right { content: none; } @bottom-left { content: none; } }
+html { font-size: 10.4pt; }
+body { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; color: #23201b; line-height: 1.6; margin: 0; }
+.cover { page: cover; height: 297mm; background: #14181f; color: #eef1f6; display: flex; flex-direction: column; justify-content: space-between; padding: 30mm; box-sizing: border-box; }
+.cover .mark { font-family: "DejaVu Sans Mono", monospace; font-size: 66pt; line-height: 1; color: #7fb0ff; }
+.cover h1 { font-size: 30pt; margin: 10mm 0 4mm; color: #fff; font-weight: 700; line-height: 1.15; }
+.cover .sub { font-size: 13pt; color: #c3cbe0; margin: 0; }
+.cover .meta { font-size: 10pt; color: #97a1bd; }
+.cover .meta b { color: #eef1f6; }
+.cover .rule { width: 60mm; height: 3px; background: #7fb0ff; margin: 6mm 0; }
+h1.chapter { break-before: page; font-size: 19pt; color: #14181f; margin: 0 0 4mm; border-bottom: 2px solid #7fb0ff; padding-bottom: 3mm; }
+h2 { font-size: 14pt; color: #1a4f8a; margin: 7mm 0 1.5mm; }
+p { margin: 0 0 3mm; text-align: justify; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; background: #eef1f6; padding: 0.5px 3px; border-radius: 3px; color: #1a4f8a; }
+pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.5pt; line-height: 1.5; background: #f7f9fc; border: 1px solid #dde5f0; border-left: 4px solid #7fb0ff; padding: 3mm; border-radius: 4px; white-space: pre-wrap; word-wrap: break-word; margin: 2mm 0 3mm; color: #1f2530; }
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; }
+table.bd { font-size: 8.8pt; }
+th, td { border: 1px solid #d8dfe9; padding: 1.4mm 2mm; text-align: left; vertical-align: top; }
+th { background: #e9effa; color: #1a3a63; font-weight: 700; }
+table.bd td:first-child { width: 13mm; color: #1a4f8a; font-weight: 700; font-family: "DejaVu Sans Mono", monospace; white-space: nowrap; }
+table.bd td:nth-child(2) { font-family: "DejaVu Sans Mono", monospace; font-size: 8.1pt; color: #6a4a12; }
+tr:nth-child(even) td { background: #fbfcfe; }
+.box { padding: 3mm 4mm; border-radius: 5px; margin: 3mm 0; font-size: 9.6pt; }
+.tip { background: #eef6ef; border-left: 4px solid #4c9a5a; }
+.info { background: #eef3fb; border-left: 4px solid #4d7fd6; }
+.badge { display: inline-block; font-size: 7.6pt; font-weight: 700; padding: 0.6mm 2.4mm; border-radius: 9px; color: #fff; }
+.vasco { background: #4d7fd6; } .ricky { background: #c1663f; }
+.saghita { background: #2f8f6b; } .fariz { background: #8a5a17; }
+.shofwan { background: #8e4b8e; }
+.snip-head { margin: 4mm 0 0.6mm; font-size: 9pt; }
+.snip-head .path { font-family: "DejaVu Sans Mono", monospace; background: #eef1f6; padding: 0.4mm 2mm; border-radius: 3px; color: #1a4f8a; margin-right: 2mm; }
+.small { font-size: 8.8pt; color: #6b6459; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <div class="mark">{ }</div>
+    <div class="rule"></div>
+    <h1>KRSync<br>Bedah Kode<br>Baris per Baris</h1>
+    <p class="sub">Setiap fungsi dibongkar: kode asli, nomor baris, pemilik, dan arti tiap baris</p>
+  </div>
+  <div class="meta">
+    <p><b>Repositori:</b> github.com/vaskoyudha/krsync</p>
+    <p><b>Isi:</b> 29 fungsi inti dari login sampai persetujuan KRS</p>
+    <p><b>Pendamping:</b> “Panduan Kode untuk Pemula”</p>
+  </div>
+</section>
+
+<section>
+<h1 class="chapter" id="cara">Cara Membaca Bab Ini</h1>
+<p>Bab ini berbeda dari panduan pemula. Di sini kita <b>membedah kode</b>: setiap fungsi ditampilkan apa adanya (potongan asli dari proyek), lalu <b>tiap baris logis dijelaskan satu per satu</b> dalam tabel.</p>
+<div class="box info"><b>Format tiap bagian:</b> judul fungsi → label lokasi <code>berkas.go:baris</code> dan pemilik → blok kode asli → tabel “Baris | Kode | Arti”. Nomor baris mengikuti berkas sumbernya, jadi kamu bisa membuka berkas dan mencocokkannya.</div>
+<div class="box tip">Seluruh fungsi lain di proyek juga sudah diberi komentar berbahasa Indonesia. Bab ini memilih <b>jalur inti</b> (login → isi KRS → antrean → persetujuan) supaya kamu melihat bagaimana potongan-potongan itu saling menyambung.</div>
+<p class="small">Catatan: sebagian komentar/indentasi dirapikan agar mudah dibaca; alur dan nama variabel tetap sama dengan sumber.</p>
+</section>
+
+<!-- B.1 -->
+<h1 class="chapter" id="b1">B.1 Titik Masuk: <code>main()</code></h1>
+<div class="snip-head"><span class="path">cmd/web/main.go:24-54</span><span class="badge vasco">Vasco</span></div>
+<pre><code>func main() {
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	db, err := bukaDB(cfg.DBDSN)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+
+	srv := &amp;http.Server{
+		Addr:              cfg.Addr,
+		Handler:           middleware.Logging(newMux(db, cfg)),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	log.Printf("server jalan di %s", cfg.Addr)
+	log.Fatal(srv.ListenAndServe())
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>25</td><td>cfg, err := config.Load()</td><td>Membaca pengaturan (alamat server, alamat database) dari file <code>.env</code>/environment.</td></tr>
+<tr><td>26-28</td><td>if err != nil { log.Fatal(err) }</td><td>Kalau konfigurasi gagal dimuat, aplikasi berhenti dan menampilkan error.</td></tr>
+<tr><td>30</td><td>db, err := bukaDB(cfg.DBDSN)</td><td>Membuka koneksi ke database MySQL memakai alamat dari konfigurasi.</td></tr>
+<tr><td>31-33</td><td>if err != nil { log.Fatal(err) }</td><td>Kalau database tidak bisa dihubungi, berhenti.</td></tr>
+<tr><td>34</td><td>defer db.Close()</td><td>Menutup koneksi database otomatis saat aplikasi berhenti.</td></tr>
+<tr><td>36-43</td><td>srv := &amp;http.Server{ ... }</td><td>Menyiapkan server web: alamat, penangan permintaan, dan batas waktu agar tidak menggantung.</td></tr>
+<tr><td>39</td><td>Handler: middleware.Logging(newMux(db, cfg))</td><td>Semua permintaan lewat “pencatat” (Logging), lalu masuk ke papan sambungan <code>newMux</code>.</td></tr>
+<tr><td>40-43</td><td>ReadHeaderTimeout ... IdleTimeout</td><td>Batas waktu baca/tulis/idle — pengaman agar koneksi lambat tidak menahan server.</td></tr>
+<tr><td>46</td><td>log.Printf("server jalan di %s", ...)</td><td>Mencatat alamat server ke log.</td></tr>
+<tr><td>48</td><td>log.Fatal(srv.ListenAndServe())</td><td>Menjalankan server. Baris ini “memblokir” (terus berjalan) sampai server dihentikan.</td></tr>
+</table>
+
+<!-- B.2 -->
+<h1 class="chapter" id="b2">B.2 Papan Sambungan: <code>newMux()</code></h1>
+<div class="snip-head"><span class="path">cmd/web/main.go:57-212</span><span class="badge vasco">Vasco</span></div>
+<p><code>newMux</code> adalah tempat semua bagian dirangkai: repository dibuat, service diisi, handler dipasang, lalu route didaftarkan. Berikut bagian penyambungannya (dipotong pada bagian route yang dijelaskan lewat tabel).</p>
+<pre><code>func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
+	view := handler.NewRenderer()
+	halaman := &amp;handler.HalamanHandler{View: view}
+
+	userRepo := &amp;repository.UserRepo{DB: db}
+	sessionRepo := &amp;repository.SessionRepo{DB: db}
+	authSvc := &amp;service.AuthService{Users: userRepo, Sessions: sessionRepo}
+	authH := &amp;handler.AuthHandler{Svc: authSvc, View: view, CookieSecure: cfg.CookieSecure}
+	authMw := &amp;middleware.Auth{Svc: authSvc}
+
+	krsRepo := &amp;repository.KRSRepo{DB: db}
+	detailRepo := &amp;repository.KRSDetailRepo{DB: db}
+	kelasRepo := &amp;repository.KelasParalelRepo{DB: db}
+	semesterRepo := &amp;repository.SemesterRepo{DB: db}
+	mhsRepo := &amp;repository.MahasiswaRepo{DB: db}
+	tungguRepo := &amp;repository.DaftarTungguRepo{DB: db}
+	riwayatRepo := &amp;repository.RiwayatNilaiRepo{DB: db}
+	prasyaratRepo := &amp;repository.PrasyaratRepo{DB: db}
+	ekuivalensiRepo := &amp;repository.EkuivalensiRepo{DB: db}
+
+	validasiSvc := &amp;service.ValidasiService{
+		Mahasiswa: mhsRepo, Riwayat: riwayatRepo, Prasyarat: prasyaratRepo,
+		Ekuivalensi: ekuivalensiRepo, Kelas: kelasRepo,
+	}
+	waitlistSvc := &amp;service.WaitlistService{
+		DB: db, Tunggu: tungguRepo, KRS: krsRepo, Detail: detailRepo,
+		Kelas: kelasRepo, Mahasiswa: mhsRepo, Validasi: validasiSvc,
+	}
+	krsSvc := &amp;service.KRSService{
+		KRS: krsRepo, Detail: detailRepo, Kelas: kelasRepo, Mahasiswa: mhsRepo,
+		Semester: semesterRepo, Tunggu: tungguRepo, Validasi: validasiSvc, Waitlist: waitlistSvc,
+	}
+	// ... handler krs/dosen/rekap dibuat, lalu route didaftarkan ...
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /login", authH.FormLogin)
+	mux.HandleFunc("POST /login", authH.Login)
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("public"))))
+
+	privat := http.NewServeMux()
+	privat.HandleFunc("GET /{$}", halaman.Home)
+	// ... route admin/student/dosen didaftarkan ke `privat` ...
+	mux.Handle("/", authMw.RequireLogin(privat))
+	return mux
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>58</td><td>view := handler.NewRenderer()</td><td>Menyiapkan mesin template HTML untuk semua halaman.</td></tr>
+<tr><td>61-65</td><td>userRepo / sessionRepo / authSvc / authH / authMw</td><td>Merangkai lapisan login: repository user &amp; session → service → handler → middleware.</td></tr>
+<tr><td>67-75</td><td>krsRepo ... ekuivalensiRepo</td><td>Membuat semua “petugas gudang” untuk data KRS dan data master.</td></tr>
+<tr><td>77-80</td><td>validasiSvc := &amp;service.ValidasiService{...}</td><td>Service aturan: diberi akses ke data mahasiswa, riwayat nilai, prasyarat, ekuivalensi, kelas.</td></tr>
+<tr><td>82-85</td><td>waitlistSvc := &amp;service.WaitlistService{...}</td><td>Service antrean: butuh DB (untuk transaksi) dan service validasi.</td></tr>
+<tr><td>86-90</td><td>krsSvc := &amp;service.KRSService{...}</td><td>Service KRS: menyatukan repo KRS, validasi, dan waitlist dalam satu tempat.</td></tr>
+<tr><td>92-94</td><td>mux.HandleFunc("GET /login", ...)</td><td>Route publik: halaman login dan pengiriman form login.</td></tr>
+<tr><td>95</td><td>mux.Handle("GET /static/", ...FileServer...)</td><td>Menyajikan berkas statis (CSS/JS) dari folder <code>public</code>.</td></tr>
+<tr><td>97-99</td><td>privat := http.NewServeMux()</td><td>Wadah terpisah untuk route yang <b>wajib login</b>.</td></tr>
+<tr><td>102</td><td>mux.Handle("/", authMw.RequireLogin(privat))</td><td>Semua route privat dibungkus <code>RequireLogin</code>: belum login → diarahkan ke <code>/login</code>.</td></tr>
+</table>
+<p><b>Pendaftaran route (ringkas).</b> Route privat dibedakan per peran memakai <code>RequireRole</code>:</p>
+<table>
+<tr><th>Peran</th><th>Contoh route</th><th>Handler</th></tr>
+<tr><td>Semua (login)</td><td><code>GET /</code>, <code>POST /logout</code></td><td><code>halaman.Home</code>, <code>authH.Logout</code></td></tr>
+<tr><td>ADMIN_PRODI</td><td><code>/admin/rekap</code>, <code>/admin/semester</code>, <code>/admin/kurikulum</code>, <code>/admin/mk</code>, <code>/admin/kelas</code>, <code>/admin/prasyarat</code>, <code>/admin/nilai</code></td><td><code>rekapH.*</code>, <code>adminH.*</code></td></tr>
+<tr><td>MAHASISWA</td><td><code>/krs</code>, <code>/krs/isi</code>, <code>POST /krs/kelas</code>, <code>POST /krs/ajukan</code>, <code>/krs/tunggu</code>, <code>/krs/lembar</code></td><td><code>krsH.*</code></td></tr>
+<tr><td>DOSEN_WALI</td><td><code>/bimbingan</code>, <code>/bimbingan/{id}</code>, <code>POST /bimbingan/{id}/setujui</code>, <code>.../revisi</code></td><td><code>dosenH.*</code></td></tr>
+</table>
+
+<!-- B.3 -->
+<h1 class="chapter" id="b3">B.3 Penjaga Login: <code>RequireLogin</code></h1>
+<div class="snip-head"><span class="path">internal/middleware/auth.go:25-52</span><span class="badge vasco">Vasco</span></div>
+<pre><code>func (a *Auth) RequireLogin(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		c, err := r.Cookie("session")
+		if err != nil {
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
+		u, err := a.Svc.UserDariToken(r.Context(), c.Value)
+		if errors.Is(err, model.ErrNotFound) {
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
+		if err != nil {
+			log.Printf("cek session: %v", err)
+			http.Error(w, "Terjadi kesalahan pada server", http.StatusInternalServerError)
+			return
+		}
+		ctx := context.WithValue(r.Context(), ctxKey{}, u)
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>25</td><td>func (a *Auth) RequireLogin(next http.Handler) http.Handler</td><td>Middleware menerima handler berikutnya, lalu mengembalikan handler baru (pembungkus).</td></tr>
+<tr><td>26</td><td>return http.HandlerFunc(func(w, r) {...})</td><td>Membungkus logika ke dalam fungsi yang dijalankan untuk tiap permintaan.</td></tr>
+<tr><td>27</td><td>c, err := r.Cookie("session")</td><td>Mengambil cookie bernama <code>session</code> (tanda pengenal login).</td></tr>
+<tr><td>28-31</td><td>if err != nil { Redirect("/login") }</td><td>Tidak ada cookie → belum login → arahkan ke halaman login.</td></tr>
+<tr><td>32</td><td>u, err := a.Svc.UserDariToken(ctx, c.Value)</td><td>Memeriksa token ke database: token ini milik user siapa?</td></tr>
+<tr><td>33-36</td><td>if errors.Is(err, model.ErrNotFound) { Redirect }</td><td>Token tidak dikenal/kedaluwarsa → anggap belum login.</td></tr>
+<tr><td>37-41</td><td>if err != nil { log + http.Error 500 }</td><td>Error server sungguhan → jangan sembunyikan; tampilkan “kesalahan server”.</td></tr>
+<tr><td>42</td><td>ctx := context.WithValue(r.Context(), ctxKey{}, u)</td><td>Menyimpan data user ke context request agar bisa dibaca handler.</td></tr>
+<tr><td>43</td><td>next.ServeHTTP(w, r.WithContext(ctx))</td><td>Meneruskan permintaan (membawa ctx) ke handler tujuan.</td></tr>
+</table>
+
+<!-- B.4 -->
+<h1 class="chapter" id="b4">B.4 Penjaga Peran: <code>RequireRole</code> dan <code>UserDari</code></h1>
+<div class="snip-head"><span class="path">internal/middleware/auth.go:54-71</span><span class="badge vasco">Vasco</span></div>
+<pre><code>func (a *Auth) RequireRole(role string, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		u, ok := UserDari(r.Context())
+		if !ok || u.Role != role {
+			http.Error(w, "Anda tidak berhak mengakses halaman ini", http.StatusForbidden)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func UserDari(ctx context.Context) (model.User, bool) {
+	u, ok := ctx.Value(ctxKey{}).(model.User)
+	return u, ok
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>54</td><td>func (a *Auth) RequireRole(role string, next http.Handler)</td><td>Middleware yang hanya mengizinkan satu peran tertentu (mis. <code>ADMIN_PRODI</code>).</td></tr>
+<tr><td>56</td><td>u, ok := UserDari(r.Context())</td><td>Mengambil user yang tadi disimpan <code>RequireLogin</code> dari context.</td></tr>
+<tr><td>57-60</td><td>if !ok || u.Role != role { http.Error 403 }</td><td>Tidak ada user atau peran tidak cocok → tolak dengan kode 403 (Forbidden).</td></tr>
+<tr><td>61</td><td>next.ServeHTTP(w, r)</td><td>Peran cocok → lanjutkan ke handler.</td></tr>
+<tr><td>68</td><td>func UserDari(ctx) (model.User, bool)</td><td>Helper untuk membaca user dari context.</td></tr>
+<tr><td>69</td><td>u, ok := ctx.Value(ctxKey{}).(model.User)</td><td>Mengambil nilai dengan kunci privat <code>ctxKey{}</code>, lalu memastikan tipenya <code>model.User</code>.</td></tr>
+<tr><td>70</td><td>return u, ok</td><td>Mengembalikan user dan status “ada/tidak”.</td></tr>
+</table>
+
+<!-- B.5 -->
+<h1 class="chapter" id="b5">B.5 Login: <code>Login</code></h1>
+<div class="snip-head"><span class="path">internal/service/auth.go:30-55</span><span class="badge vasco">Vasco</span></div>
+<pre><code>func (s *AuthService) Login(ctx context.Context, email, password string) (string, error) {
+	email = strings.ToLower(strings.TrimSpace(email))
+	if email == "" || password == "" {
+		return "", &amp;ValidasiError{Pesan: "Email dan password wajib diisi"}
+	}
+
+	id, hash, active, err := s.Users.HashByEmail(ctx, email)
+	if errors.Is(err, model.ErrNotFound) {
+		return "", model.ErrLoginGagal
+	}
+	if err != nil {
+		return "", err
+	}
+	if !active {
+		return "", model.ErrAkunNonaktif
+	}
+	if bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) != nil {
+		return "", model.ErrLoginGagal
+	}
+	return s.Sessions.Buat(ctx, id)
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>31</td><td>email = strings.ToLower(strings.TrimSpace(email))</td><td>Merapikan email: buang spasi depan/belakang dan jadikan huruf kecil, agar “Budi@...” sama dengan “budi@...”.</td></tr>
+<tr><td>32-34</td><td>if email == "" || password == "" { ... }</td><td>Field kosong langsung ditolak dengan pesan jelas.</td></tr>
+<tr><td>36</td><td>id, hash, active, err := s.Users.HashByEmail(ctx, email)</td><td>Mengambil id, hash password, dan status aktif berdasarkan email.</td></tr>
+<tr><td>37-39</td><td>if errors.Is(err, ErrNotFound) { return ErrLoginGagal }</td><td>Email tidak ada → pesan sengaja umum (“email atau password salah”) agar tidak membocorkan email mana yang terdaftar.</td></tr>
+<tr><td>40-42</td><td>if err != nil { return err }</td><td>Error database lain diteruskan apa adanya.</td></tr>
+<tr><td>43-45</td><td>if !active { return ErrAkunNonaktif }</td><td>Akun dinonaktifkan tidak boleh login.</td></tr>
+<tr><td>46-48</td><td>bcrypt.CompareHashAndPassword(...) != nil</td><td>Membandingkan password dengan hash tersimpan; kalau beda → login gagal. Password asli tidak pernah disimpan.</td></tr>
+<tr><td>49</td><td>return s.Sessions.Buat(ctx, id)</td><td>Login benar → membuat token session baru dan mengembalikannya.</td></tr>
+</table>
+
+<!-- B.6 -->
+<h1 class="chapter" id="b6">B.6 Mesin Status KRS: <code>transisi</code> + <code>TransisiStatus</code></h1>
+<div class="snip-head"><span class="path">internal/service/krs.go:14-53</span><span class="badge saghita">Saghita</span></div>
+<pre><code>const (
+	AksiAjukan        = "AJUKAN"
+	AksiSetujui       = "SETUJUI"
+	AksiMintaRevisi   = "MINTA_REVISI"
+	AksiBukaPerubahan = "BUKA_PERUBAHAN"
+	AksiKunciFinal    = "KUNCI_FINAL"
+)
+
+var transisi = map[string]map[string]string{
+	model.StatusDraft: {
+		AksiAjukan: model.StatusDiajukan,
+	},
+	model.StatusDiajukan: {
+		AksiSetujui:     model.StatusDisetujui,
+		AksiMintaRevisi: model.StatusRevisi,
+	},
+	model.StatusRevisi: {
+		AksiAjukan: model.StatusDiajukan,
+	},
+	model.StatusDisetujui: {
+		AksiBukaPerubahan: model.StatusPerubahan,
+	},
+	model.StatusPerubahan: {
+		AksiKunciFinal: model.StatusFinal,
+	},
+}
+
+func TransisiStatus(dari, aksi string) (string, error) {
+	ke, ok := transisi[dari][aksi]
+	if !ok {
+		return "", &amp;ValidasiError{Pesan: fmt.Sprintf("Aksi %s tidak diizinkan dari status %s", aksi, dari)}
+	}
+	return ke, nil
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>15-21</td><td>const ( AksiAjukan ... )</td><td>Daftar nama aksi yang bisa memicu perubahan status.</td></tr>
+<tr><td>25</td><td>var transisi = map[string]map[string]string{ ... }</td><td>“Peta jalan” status: dari status X, aksi Y menuju status Z. Ini satu-satunya acuan urutan status.</td></tr>
+<tr><td>26-28</td><td>StatusDraft: { AksiAjukan: StatusDiajukan }</td><td>Dari DRAFT hanya boleh “Ajukan”.</td></tr>
+<tr><td>29-32</td><td>StatusDiajukan: { AksiSetujui, AksiMintaRevisi }</td><td>Dari DIAJUKAN dosen boleh “Setujui” atau “Minta Revisi”.</td></tr>
+<tr><td>33-35</td><td>StatusRevisi: { AksiAjukan: StatusDiajukan }</td><td>Setelah revisi, mahasiswa bisa “Ajukan” lagi.</td></tr>
+<tr><td>36-41</td><td>StatusDisetujui / StatusPerubahan</td><td>Jalur lanjutan: buka perubahan, lalu kunci final (disediakan untuk tahap berikutnya).</td></tr>
+<tr><td>47</td><td>ke, ok := transisi[dari][aksi]</td><td>Mencari status tujuan untuk (status sekarang, aksi).</td></tr>
+<tr><td>48-50</td><td>if !ok { return ValidasiError }</td><td>Kalau kombinasi tidak ada di peta → aksi ditolak dengan pesan jelas.</td></tr>
+<tr><td>52</td><td>return ke, nil</td><td>Kombinasi sah → kembalikan status tujuan.</td></tr>
+</table>
+
+<!-- B.7 -->
+<h1 class="chapter" id="b7">B.7 Batas SKS: <code>BatasSKS</code> + <code>SKSMelebihi</code></h1>
+<div class="snip-head"><span class="path">internal/service/validasi_sks.go:6-22</span><span class="badge ricky">Ricky</span></div>
+<pre><code>func BatasSKS(ips float64) int {
+	switch {
+	case ips &gt;= 3.00:
+		return 24
+	case ips &gt;= 2.50:
+		return 21
+	case ips &gt;= 2.00:
+		return 18
+	default:
+		return 15
+	}
+}
+
+func SKSMelebihi(totalSKS, tambahan, batas int) bool {
+	return totalSKS+tambahan &gt; batas
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>6</td><td>func BatasSKS(ips float64) int</td><td>Fungsi menerima IPS, mengembalikan jatah SKS.</td></tr>
+<tr><td>7-15</td><td>switch { case ips &gt;= 3.00: ... }</td><td>Memeriksa IPS dari yang tertinggi: ≥3.00→24, ≥2.50→21, ≥2.00→18, sisanya 15.</td></tr>
+<tr><td>20</td><td>func SKSMelebihi(totalSKS, tambahan, batas int) bool</td><td>Fungsi pembantu untuk mengecek apakah penambahan melampaui jatah.</td></tr>
+<tr><td>21</td><td>return totalSKS+tambahan &gt; batas</td><td>Mengembalikan <code>true</code> bila total + tambahan melebihi batas.</td></tr>
+</table>
+
+<!-- B.8 -->
+<h1 class="chapter" id="b8">B.8 Prasyarat: <code>CekPrasyarat</code></h1>
+<div class="snip-head"><span class="path">internal/service/validasi_prasyarat.go:19-51</span><span class="badge ricky">Ricky</span></div>
+<pre><code>func CekPrasyarat(grup []model.PrasyaratGrup, nilai map[int64]float64) HasilPrasyarat {
+	var kurang []string
+
+	for _, g := range grup {
+		var gagalGrup []string
+		for _, it := range g.Items {
+			n, ada := nilai[it.MkID]
+			if !ada || n &lt; it.NilaiMin {
+				gagalGrup = append(gagalGrup, it.MkNama)
+			}
+		}
+
+		switch g.Kondisi {
+		case "OR":
+			if len(gagalGrup) == len(g.Items) {
+				kurang = append(kurang, gagalGrup...)
+			}
+		default: // AND
+			kurang = append(kurang, gagalGrup...)
+		}
+	}
+
+	return HasilPrasyarat{Lolos: len(kurang) == 0, Kurang: kurang}
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>19</td><td>func CekPrasyarat(grup, nilai) HasilPrasyarat</td><td>Menerima daftar grup prasyarat dan peta nilai; mengembalikan hasil lolos/tidak.</td></tr>
+<tr><td>20</td><td>var kurang []string</td><td>Penampung nama mata kuliah yang belum memenuhi syarat.</td></tr>
+<tr><td>22</td><td>for _, g := range grup</td><td>Memeriksa setiap grup prasyarat.</td></tr>
+<tr><td>23</td><td>var gagalGrup []string</td><td>Penampung sementara kegagalan di grup ini.</td></tr>
+<tr><td>24-29</td><td>for _, it := range g.Items { n, ada := nilai[it.MkID]; if !ada || n &lt; it.NilaiMin {...} }</td><td>Untuk tiap mata kuliah syarat: ambil nilainya; kalau tidak ada atau di bawah nilai minimum, catat sebagai gagal.</td></tr>
+<tr><td>31-39</td><td>switch g.Kondisi { case "OR": ...; default: // AND }</td><td>Grup OR gagal hanya jika <b>semua</b> item gagal; grup AND gagal jika <b>ada</b> item gagal.</td></tr>
+<tr><td>41</td><td>return HasilPrasyarat{Lolos: len(kurang) == 0, Kurang: kurang}</td><td>Lolos bila daftar kekurangan kosong; sertakan daftar yang kurang untuk pesan.</td></tr>
+</table>
+
+<!-- B.9 -->
+<h1 class="chapter" id="b9">B.9 Bentrok Jadwal &amp; Ruangan</h1>
+<div class="snip-head"><span class="path">internal/service/validasi_bentrok.go:7-39</span><span class="badge ricky">Ricky</span></div>
+<pre><code>func overlap(a, b model.KelasParalel) bool {
+	return a.JamMulai &lt; b.JamSelesai &amp;&amp; a.JamSelesai &gt; b.JamMulai
+}
+
+func BentrokJadwal(kandidat model.KelasParalel, diambil []model.KelasParalel) []model.KelasParalel {
+	var hasil []model.KelasParalel
+	for _, k := range diambil {
+		if k.ID == kandidat.ID {
+			continue
+		}
+		if k.Hari == kandidat.Hari &amp;&amp; overlap(kandidat, k) {
+			hasil = append(hasil, k)
+		}
+	}
+	return hasil
+}
+
+func BentrokRuangan(kandidat model.KelasParalel, sekelas []model.KelasParalel) []model.KelasParalel {
+	var hasil []model.KelasParalel
+	for _, k := range sekelas {
+		if k.ID == kandidat.ID {
+			continue
+		}
+		if k.Ruangan == kandidat.Ruangan &amp;&amp; k.Hari == kandidat.Hari &amp;&amp; overlap(kandidat, k) {
+			hasil = append(hasil, k)
+		}
+	}
+	return hasil
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>7</td><td>func overlap(a, b) bool</td><td>Memeriksa apakah dua rentang waktu beririsan.</td></tr>
+<tr><td>8</td><td>return a.JamMulai &lt; b.JamSelesai &amp;&amp; a.JamSelesai &gt; b.JamMulai</td><td>Rumus irisan: mulai A sebelum selesai B, dan selesai A setelah mulai B. Jam “HH:MM” bisa dibandingkan sebagai teks karena formatnya seragam.</td></tr>
+<tr><td>12-22</td><td>BentrokJadwal(...)</td><td>Mencari kelas yang bentrok di hari yang sama; kelas yang sama dilewati (<code>continue</code>).</td></tr>
+<tr><td>16-17</td><td>if k.ID == kandidat.ID { continue }</td><td>Jangan membandingkan kelas dengan dirinya sendiri.</td></tr>
+<tr><td>18-20</td><td>if k.Hari == kandidat.Hari &amp;&amp; overlap(...) { hasil = append(...) }</td><td>Hari sama dan waktu beririsan → masukkan ke daftar bentrok.</td></tr>
+<tr><td>26-38</td><td>BentrokRuangan(...)</td><td>Sama seperti jadwal, tetapi juga mengharuskan <b>ruangan</b> sama (dipakai saat admin menyusun jadwal).</td></tr>
+</table>
+
+<!-- B.10 -->
+<h1 class="chapter" id="b10">B.10 Nilai Terbaik &amp; Peta Nilai</h1>
+<div class="snip-head"><span class="path">internal/service/validasi_nilai.go:8-42</span><span class="badge ricky">Ricky</span></div>
+<pre><code>func NilaiTerbaik(riwayat []model.RiwayatNilai, mkID int64, ekuivalen []int64) (float64, bool) {
+	relevan := map[int64]bool{mkID: true}
+	for _, e := range ekuivalen {
+		relevan[e] = true
+	}
+
+	best, ada := 0.0, false
+	for _, r := range riwayat {
+		if !r.IsFinal || !relevan[r.MkID] {
+			continue
+		}
+		if !ada || r.NilaiIndeks &gt; best {
+			best, ada = r.NilaiIndeks, true
+		}
+	}
+	return best, ada
+}
+
+func PetaNilai(riwayat []model.RiwayatNilai) map[int64]float64 {
+	peta := make(map[int64]float64)
+	for _, r := range riwayat {
+		if !r.IsFinal {
+			continue
+		}
+		if v, ok := peta[r.MkID]; !ok || r.NilaiIndeks &gt; v {
+			peta[r.MkID] = r.NilaiIndeks
+		}
+	}
+	return peta
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>8</td><td>func NilaiTerbaik(riwayat, mkID, ekuivalen)</td><td>Mencari nilai final tertinggi untuk satu MK, termasuk MK lama yang ekuivalen.</td></tr>
+<tr><td>9-12</td><td>relevan := map{mkID:true}; for e { relevan[e]=true }</td><td>Membuat himpunan MK yang dianggap relevan: MK itu sendiri + MK ekuivalennya.</td></tr>
+<tr><td>14-20</td><td>for r { if !r.IsFinal || !relevan[...] { continue }; if !ada || r.NilaiIndeks &gt; best {...} }</td><td>Melewati nilai non-final dan MK tak relevan; menyimpan nilai tertinggi yang ditemukan.</td></tr>
+<tr><td>21</td><td>return best, ada</td><td>Mengembalikan nilai terbaik dan apakah ada nilainya.</td></tr>
+<tr><td>27-40</td><td>PetaNilai(...)</td><td>Membuat peta <code>mk_id → nilai final tertinggi</code> untuk dipakai <code>CekPrasyarat</code>.</td></tr>
+<tr><td>33</td><td>if v, ok := peta[r.MkID]; !ok || r.NilaiIndeks &gt; v</td><td>Hanya menyimpan nilai tertinggi per MK (kalau ada nilai lebih tinggi, timpa).</td></tr>
+</table>
+
+<!-- B.11 -->
+<h1 class="chapter" id="b11">B.11 Empat Aturan: <code>CekTambahKelas</code></h1>
+<div class="snip-head"><span class="path">internal/service/krs.go:67-139</span><span class="badge saghita">Saghita</span></div>
+<pre><code>func (s *ValidasiService) CekTambahKelas(
+	ctx context.Context,
+	mhs model.Mahasiswa,
+	krs model.KRS,
+	kandidat model.KelasParalel,
+) error {
+	diambil, err := s.Kelas.KelasDiambil(ctx, krs.ID)
+	if err != nil {
+		return err
+	}
+
+	// 1. Cek duplikasi kelas atau mata kuliah yang sama
+	for _, k := range diambil {
+		if k.ID == kandidat.ID {
+			return &amp;ValidasiError{Pesan: fmt.Sprintf("Kelas %s (%s) sudah ada di KRS", kandidat.MkNama, kandidat.KodeKelas)}
+		}
+		if k.MkID == kandidat.MkID {
+			return &amp;ValidasiError{Pesan: fmt.Sprintf("Mata kuliah %s sudah diambil di kelas lain", kandidat.MkNama)}
+		}
+	}
+
+	// 2. Bentrok jadwal
+	if bentrok := BentrokJadwal(kandidat, diambil); len(bentrok) &gt; 0 {
+		return &amp;ValidasiError{Pesan: fmt.Sprintf("Bentrok jadwal dengan %s", bentrok[0].MkNama)}
+	}
+
+	// 3. Batas SKS
+	batas := BatasSKS(mhs.IPSTerakhir)
+	if SKSMelebihi(krs.TotalSKS, kandidat.SKS, batas) {
+		return &amp;ValidasiError{Pesan: fmt.Sprintf("Batas SKS %d terlampaui", batas)}
+	}
+
+	// 4. Prasyarat + ekuivalensi MK lama
+	riwayat, err := s.Riwayat.Semua(ctx, mhs.ID)
+	if err != nil {
+		return err
+	}
+	nilai := PetaNilai(riwayat)
+
+	petaEku, err := s.Ekuivalensi.PetaSemua(ctx)
+	if err != nil {
+		return err
+	}
+	for baru, lama := range petaEku {
+		for _, old := range lama {
+			if v, ok := nilai[old]; ok &amp;&amp; v &gt; nilai[baru] {
+				nilai[baru] = v
+			}
+		}
+	}
+
+	grup, err := s.Prasyarat.GrupUntukMK(ctx, kandidat.MkID)
+	if err != nil {
+		return err
+	}
+	if hasil := CekPrasyarat(grup, nilai); !hasil.Lolos {
+		return &amp;ValidasiError{Pesan: hasil.Pesan()}
+	}
+
+	return nil
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>72</td><td>diambil, err := s.Kelas.KelasDiambil(ctx, krs.ID)</td><td>Mengambil semua kelas yang sudah aktif di KRS ini.</td></tr>
+<tr><td>78-84</td><td>for _, k := range diambil { if k.ID == ... / if k.MkID == ... }</td><td>Aturan 1: tolak bila kelas yang sama sudah ada, atau MK yang sama sudah diambil di kelas lain.</td></tr>
+<tr><td>87-89</td><td>if bentrok := BentrokJadwal(...); len(bentrok) &gt; 0 {...}</td><td>Aturan 2: bila ada jadwal bentrok, tolak dan sebutkan MK yang bentrok.</td></tr>
+<tr><td>92-95</td><td>batas := BatasSKS(mhs.IPSTerakhir); if SKSMelebihi(...)</td><td>Aturan 3: hitung jatah SKS dari IPS, tolak bila total + SKS kelas melebihi jatah.</td></tr>
+<tr><td>98-102</td><td>riwayat := s.Riwayat.Semua(...); nilai := PetaNilai(riwayat)</td><td>Aturan 4a: ambil semua nilai lampau, jadikan peta MK→nilai tertinggi.</td></tr>
+<tr><td>104-113</td><td>for baru, lama := range petaEku { ... nilai[baru] = v }</td><td>Aturan 4b (ekuivalensi): bila MK lama punya nilai lebih tinggi dan setara, pakai nilai itu untuk MK baru.</td></tr>
+<tr><td>115-118</td><td>grup := s.Prasyarat.GrupUntukMK(...)</td><td>Aturan 4c: ambil aturan prasyarat untuk MK yang mau diambil.</td></tr>
+<tr><td>119-121</td><td>if hasil := CekPrasyarat(grup, nilai); !hasil.Lolos {...}</td><td>Aturan 4d: evaluasi prasyarat; kalau belum lolos, tolak dengan pesan kekurangan.</td></tr>
+<tr><td>123</td><td>return nil</td><td>Semua aturan lolos → kelas boleh ditambahkan.</td></tr>
+</table>
+
+<!-- B.12 -->
+<h1 class="chapter" id="b12">B.12 Alur Tambah Kelas: <code>TambahKelas</code></h1>
+<div class="snip-head"><span class="path">internal/service/krs.go:174-226</span><span class="badge saghita">Saghita</span></div>
+<pre><code>func (s *KRSService) TambahKelas(ctx context.Context, krsID, kelasID int64) (bool, error) {
+	krs, err := s.KRS.CariByID(ctx, krsID)
+	if err != nil {
+		return false, err
+	}
+	if !bolehUbahKRS(krs.StatusKRS) {
+		return false, &amp;ValidasiError{Pesan: "KRS sudah diajukan dan tidak dapat diubah"}
+	}
+
+	sem, err := s.Semester.Aktif(ctx)
+	if err != nil {
+		return false, err
+	}
+	if !periodePengisianAktif(sem.StatusPeriode) {
+		return false, &amp;ValidasiError{Pesan: "Periode pengisian KRS tidak aktif"}
+	}
+
+	mhs, err := s.Mahasiswa.CariByID(ctx, krs.MahasiswaID)
+	if err != nil {
+		return false, err
+	}
+	kelas, err := s.Kelas.CariByID(ctx, kelasID)
+	if err != nil {
+		return false, err
+	}
+	if kelas.SemesterID != krs.SemesterID {
+		return false, &amp;ValidasiError{Pesan: "Kelas tidak tersedia pada semester aktif"}
+	}
+
+	if err := s.Validasi.CekTambahKelas(ctx, mhs, krs, kelas); err != nil {
+		return false, err
+	}
+
+	terisi, err := s.Kelas.JumlahTerisi(ctx, kelasID)
+	if err != nil {
+		return false, err
+	}
+	if terisi &gt;= kelas.KuotaMaksimal {
+		if err := s.Tunggu.Antre(ctx, mhs.ID, kelasID); err != nil {
+			return false, err
+		}
+		return true, nil
+	}
+
+	if err := s.Detail.Tambah(ctx, krsID, kelasID); err != nil {
+		return false, err
+	}
+	if err := s.hitungUlangSKS(ctx, krsID); err != nil {
+		return false, err
+	}
+	return false, nil
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>175</td><td>krs, err := s.KRS.CariByID(ctx, krsID)</td><td>Mengambil data KRS yang akan diisi.</td></tr>
+<tr><td>179-181</td><td>if !bolehUbahKRS(krs.StatusKRS) {...}</td><td>Hanya KRS berstatus DRAFT/REVISI yang boleh diubah.</td></tr>
+<tr><td>183-188</td><td>sem := s.Semester.Aktif(...); if !periodePengisianAktif(...)</td><td>Pastikan semester sedang dalam masa pengisian.</td></tr>
+<tr><td>190-194</td><td>mhs := s.Mahasiswa.CariByID(...)</td><td>Ambil data mahasiswa (untuk IPS dll).</td></tr>
+<tr><td>195-203</td><td>kelas := s.Kelas.CariByID(...); if kelas.SemesterID != krs.SemesterID {...}</td><td>Ambil kelas; pastikan kelas itu memang milik semester KRS.</td></tr>
+<tr><td>205-207</td><td>if err := s.Validasi.CekTambahKelas(...)</td><td>Jalankan empat aturan di B.11.</td></tr>
+<tr><td>209-215</td><td>terisi := s.Kelas.JumlahTerisi(...); if terisi &gt;= kelas.KuotaMaksimal {...}</td><td>Hitung kursi terisi. Kalau penuh → masukkan ke daftar tunggu, kembalikan <code>true</code> (menandakan “masuk antre”).</td></tr>
+<tr><td>217-223</td><td>s.Detail.Tambah(...); s.hitungUlangSKS(...)</td><td>Kalau ada kursi → catat kelas di KRS, lalu hitung ulang total SKS.</td></tr>
+<tr><td>224</td><td>return false, nil</td><td>Berhasil ditambahkan langsung (bukan antre).</td></tr>
+</table>
+
+<!-- B.13 -->
+<h1 class="chapter" id="b13">B.13 Hapus Kelas: <code>HapusKelas</code></h1>
+<div class="snip-head"><span class="path">internal/service/krs.go:228-251</span><span class="badge saghita">Saghita</span></div>
+<pre><code>func (s *KRSService) HapusKelas(ctx context.Context, krsID, kelasID int64) error {
+	krs, err := s.KRS.CariByID(ctx, krsID)
+	if err != nil {
+		return err
+	}
+	if !bolehUbahKRS(krs.StatusKRS) {
+		return &amp;ValidasiError{Pesan: "KRS sudah diajukan dan tidak dapat diubah"}
+	}
+
+	if err := s.Detail.Hapus(ctx, krsID, kelasID); err != nil {
+		return err
+	}
+	if err := s.hitungUlangSKS(ctx, krsID); err != nil {
+		return err
+	}
+
+	if s.Waitlist != nil {
+		if err := s.Waitlist.Promosikan(ctx, kelasID); err != nil {
+			return err
+		}
+	}
+	return nil
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>229</td><td>krs, err := s.KRS.CariByID(ctx, krsID)</td><td>Ambil KRS yang akan diubah.</td></tr>
+<tr><td>233-235</td><td>if !bolehUbahKRS(...) {...}</td><td>Hanya boleh menghapus bila KRS masih bisa diubah.</td></tr>
+<tr><td>237-239</td><td>s.Detail.Hapus(ctx, krsID, kelasID)</td><td>Menandai baris kelas dibatalkan.</td></tr>
+<tr><td>240-242</td><td>s.hitungUlangSKS(ctx, krsID)</td><td>Total SKS diperbarui setelah kelas dikurangi.</td></tr>
+<tr><td>244-248</td><td>if s.Waitlist != nil { s.Waitlist.Promosikan(...) }</td><td>Kursi yang baru kosong segera ditawarkan ke antrean.</td></tr>
+</table>
+
+<!-- B.14 -->
+<h1 class="chapter" id="b14">B.14 Mengajukan: <code>Ajukan</code></h1>
+<div class="snip-head"><span class="path">internal/service/krs.go:253-289</span><span class="badge saghita">Saghita</span></div>
+<pre><code>func (s *KRSService) Ajukan(ctx context.Context, krsID int64) error {
+	krs, err := s.KRS.CariByID(ctx, krsID)
+	if err != nil {
+		return err
+	}
+
+	ke, err := TransisiStatus(krs.StatusKRS, AksiAjukan)
+	if err != nil {
+		return err
+	}
+
+	sem, err := s.Semester.Aktif(ctx)
+	if err != nil {
+		return err
+	}
+	if !periodePengisianAktif(sem.StatusPeriode) {
+		return &amp;ValidasiError{Pesan: "Periode pengisian KRS tidak aktif"}
+	}
+
+	detail, err := s.Detail.Semua(ctx, krsID)
+	if err != nil {
+		return err
+	}
+	adaAktif := false
+	for _, d := range detail {
+		if d.StatusBaris == model.BarisAktif {
+			adaAktif = true
+			break
+		}
+	}
+	if !adaAktif {
+		return &amp;ValidasiError{Pesan: "Pilih minimal satu mata kuliah sebelum mengajukan KRS"}
+	}
+
+	return s.KRS.TandaiDiajukan(ctx, krsID, krs.StatusKRS, ke)
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>254</td><td>krs, err := s.KRS.CariByID(ctx, krsID)</td><td>Ambil KRS yang mau diajukan.</td></tr>
+<tr><td>259-262</td><td>ke, err := TransisiStatus(krs.StatusKRS, AksiAjukan)</td><td>Tanya ke mesin status: apakah “Ajukan” sah dari status sekarang? Hasilnya status tujuan.</td></tr>
+<tr><td>264-269</td><td>sem := s.Semester.Aktif(...); if !periodePengisianAktif(...)</td><td>Pengajuan hanya boleh saat masa pengisian.</td></tr>
+<tr><td>271-283</td><td>detail := s.Detail.Semua(...); for d { if d.StatusBaris == BarisAktif ... }</td><td>Pastikan minimal ada satu mata kuliah aktif; KRS kosong ditolak.</td></tr>
+<tr><td>285</td><td>return s.KRS.TandaiDiajukan(ctx, krsID, krs.StatusKRS, ke)</td><td>Simpan perubahan status beserta waktu pengajuan (lihat B.18).</td></tr>
+</table>
+
+<!-- B.15 -->
+<h1 class="chapter" id="b15">B.15 Helper Kecil: <code>hitungUlangSKS</code>, <code>bolehUbahKRS</code>, <code>periodePengisianAktif</code></h1>
+<div class="snip-head"><span class="path">internal/service/krs.go:291-313</span><span class="badge saghita">Saghita</span></div>
+<pre><code>func (s *KRSService) hitungUlangSKS(ctx context.Context, krsID int64) error {
+	detail, err := s.Detail.Semua(ctx, krsID)
+	if err != nil {
+		return err
+	}
+	total := 0
+	for _, d := range detail {
+		if d.StatusBaris == model.BarisAktif {
+			total += d.SKS
+		}
+	}
+	return s.KRS.UbahTotalSKS(ctx, krsID, total)
+}
+
+func bolehUbahKRS(status string) bool {
+	return status == model.StatusDraft || status == model.StatusRevisi
+}
+
+func periodePengisianAktif(status string) bool {
+	return status == "PENGISIAN_KRS" || status == "MASA_PERUBAHAN_KRS"
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>291-303</td><td>hitungUlangSKS(...)</td><td>Menjumlah SKS dari semua baris aktif lalu menyimpannya ke KRS.</td></tr>
+<tr><td>293-296</td><td>detail := s.Detail.Semua(...)</td><td>Ambil semua baris detail KRS.</td></tr>
+<tr><td>298-302</td><td>for d { if d.StatusBaris == BarisAktif { total += d.SKS } }</td><td>Hanya baris aktif yang dihitung.</td></tr>
+<tr><td>306-308</td><td>bolehUbahKRS(status)</td><td>Status yang masih boleh diubah isinya: DRAFT atau REVISI.</td></tr>
+<tr><td>311-313</td><td>periodePengisianAktif(status)</td><td>Semester dianggap “masa pengisian” pada dua status tertentu.</td></tr>
+</table>
+
+<!-- B.16 -->
+<h1 class="chapter" id="b16">B.16 Antrean: <code>Promosikan</code> + <code>cobaSatu</code></h1>
+<div class="snip-head"><span class="path">internal/service/waitlist.go:29-135</span><span class="badge saghita">Saghita</span></div>
+<pre><code>func (s *WaitlistService) Promosikan(ctx context.Context, kelasID int64) error {
+	for {
+		lanjut, err := s.cobaSatu(ctx, kelasID)
+		if err != nil {
+			return err
+		}
+		if !lanjut {
+			return nil
+		}
+	}
+}
+
+func (s *WaitlistService) cobaSatu(ctx context.Context, kelasID int64) (bool, error) {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return false, fmt.Errorf("begin tx: %w", err)
+	}
+	defer tx.Rollback()
+
+	var kuota int
+	if err := tx.QueryRowContext(ctx, `
+		SELECT kuota_maksimal FROM kelas_paralel
+		WHERE id = ? AND deleted_at IS NULL
+		FOR UPDATE`, kelasID).Scan(&amp;kuota); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
+		return false, fmt.Errorf("kunci kelas: %w", err)
+	}
+
+	antreID, mhsID, err := s.Tunggu.KandidatBerikutnyaTx(ctx, tx, kelasID)
+	if errors.Is(err, model.ErrNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+
+	terisi, err := jumlahTerisiTx(ctx, tx, kelasID)
+	if err != nil {
+		return false, err
+	}
+	kelas, err := s.Kelas.CariByID(ctx, kelasID)
+	if err != nil {
+		return false, err
+	}
+	if terisi &gt;= kuota {
+		return false, nil
+	}
+
+	krs, err := s.KRS.CariAktif(ctx, mhsID, kelas.SemesterID)
+	if errors.Is(err, model.ErrNotFound) || (err == nil &amp;&amp; !bolehUbahKRS(krs.StatusKRS)) {
+		if err := s.Tunggu.UbahStatusTx(ctx, tx, antreID, model.AntreGagal); err != nil {
+			return false, err
+		}
+		if err := tx.Commit(); err != nil {
+			return false, err
+		}
+		return true, nil
+	}
+	if err != nil {
+		return false, err
+	}
+
+	mhs, err := s.Mahasiswa.CariByID(ctx, mhsID)
+	if err != nil {
+		return false, err
+	}
+	if err := s.Validasi.CekTambahKelas(ctx, mhs, krs, kelas); err != nil {
+		if err := s.Tunggu.UbahStatusTx(ctx, tx, antreID, model.AntreGagal); err != nil {
+			return false, err
+		}
+		if err := tx.Commit(); err != nil {
+			return false, err
+		}
+		return true, nil
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO krs_detail (krs_id, kelas_paralel_id, status_baris)
+		VALUES (?, ?, 'AKTIF')
+		ON DUPLICATE KEY UPDATE status_baris = 'AKTIF'`,
+		krs.ID, kelasID); err != nil {
+		return false, fmt.Errorf("isi kursi: %w", err)
+	}
+
+	totalSKS, err := totalSKSTx(ctx, tx, krs.ID)
+	if err != nil {
+		return false, err
+	}
+	if err := s.KRS.UbahTotalSKSTx(ctx, tx, krs.ID, totalSKS); err != nil {
+		return false, err
+	}
+
+	if err := s.Tunggu.UbahStatusTx(ctx, tx, antreID, model.AntreDipromosikan); err != nil {
+		return false, err
+	}
+	if err := tx.Commit(); err != nil {
+		return false, err
+	}
+	return true, nil
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>29-39</td><td>Promosikan: for { cobaSatu; if !lanjut return }</td><td>Memanggil <code>cobaSatu</code> berulang sampai antrean habis atau kursi penuh.</td></tr>
+<tr><td>44-48</td><td>tx, err := s.DB.BeginTx(...); defer tx.Rollback()</td><td>Membuka transaksi. <code>defer Rollback</code> memastikan tidak ada perubahan setengah jadi bila gagal.</td></tr>
+<tr><td>51-59</td><td>SELECT ... FOR UPDATE</td><td><b>Mengunci baris kelas</b> supaya dua proses tidak mengambil kursi yang sama (mencegah overbook).</td></tr>
+<tr><td>61-67</td><td>s.Tunggu.KandidatBerikutnyaTx(...)</td><td>Mengambil kandidat antrean paling depan; bila kosong, berhenti.</td></tr>
+<tr><td>69-78</td><td>terisi := jumlahTerisiTx(...); if terisi &gt;= kuota { return false }</td><td>Kalau kursi sudah penuh, tidak perlu memproses lagi.</td></tr>
+<tr><td>80-89</td><td>KRS tidak ada / tidak bisa diubah → tandai GAGAL</td><td>Kandidat yang KRS-nya tak layak ditandai GAGAL, lalu lanjut kandidat berikut.</td></tr>
+<tr><td>95-103</td><td>if err := s.Validasi.CekTambahKelas(...); err != nil { GAGAL }</td><td>Periksa ulang syarat (bentrok, SKS, prasyarat); bila gagal → GAGAL lalu lanjut.</td></tr>
+<tr><td>105-112</td><td>INSERT INTO krs_detail ... ON DUPLICATE KEY UPDATE</td><td>Mengisi kursi untuk kandidat (baris AKTIF).</td></tr>
+<tr><td>114-119</td><td>totalSKSTx + UbahTotalSKSTx</td><td>Hitung ulang total SKS di dalam transaksi yang sama.</td></tr>
+<tr><td>121-127</td><td>UbahStatusTx(..., AntreDipromosikan); tx.Commit()</td><td>Tandai kandidat berhasil dipromosikan, lalu simpan permanen.</td></tr>
+</table>
+
+<!-- B.17 -->
+<h1 class="chapter" id="b17">B.17 Keputusan Dosen: <code>Putuskan</code></h1>
+<div class="snip-head"><span class="path">internal/service/dosen.go:91-124</span><span class="badge shofwan">Shofwan</span></div>
+<pre><code>func (s *DosenService) Putuskan(ctx context.Context, userID, mahasiswaID, krsID int64, versi, aksi, catatan string) error {
+	hasil, err := s.krsBimbingan(ctx, userID, mahasiswaID)
+	if err != nil {
+		return err
+	}
+	krs := hasil.KRS
+	if krs.ID == 0 {
+		return &amp;ValidasiError{Pesan: "Mahasiswa belum memiliki KRS semester aktif"}
+	}
+	ke, err := TransisiStatus(krs.StatusKRS, aksi)
+	if err != nil {
+		return err
+	}
+	if krs.ID != krsID || krs.VersiPengajuan != versi {
+		return &amp;ValidasiError{Pesan: "Pengajuan KRS sudah berubah. Tinjau kembali sebelum mengambil keputusan"}
+	}
+	dosenID := hasil.Mahasiswa.DosenWaliID
+	switch aksi {
+	case AksiSetujui:
+		err = s.KRS.Setujui(ctx, krs.ID, dosenID, krs.StatusKRS, ke, versi)
+	case AksiMintaRevisi:
+		catatan = strings.TrimSpace(catatan)
+		if catatan == "" {
+			return ErrCatatanRevisiWajib
+		}
+		err = s.KRS.MintaRevisi(ctx, krs.ID, dosenID, krs.StatusKRS, ke, versi, catatan)
+	default:
+		return &amp;ValidasiError{Pesan: "Aksi dosen wali tidak valid"}
+	}
+	if errors.Is(err, model.ErrNotFound) {
+		return &amp;ValidasiError{Pesan: "Pengajuan KRS atau dosen wali sudah berubah. Tinjau kembali sebelum mengambil keputusan"}
+	}
+	return err
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>92</td><td>hasil, err := s.krsBimbingan(ctx, userID, mahasiswaID)</td><td>Memastikan mahasiswa ini memang bimbingan dosen tersebut, lalu ambil KRS-nya.</td></tr>
+<tr><td>96-99</td><td>if krs.ID == 0 {...}</td><td>Mahasiswa tanpa KRS aktif tidak bisa diputuskan.</td></tr>
+<tr><td>100-103</td><td>ke, err := TransisiStatus(krs.StatusKRS, aksi)</td><td>Validasi bahwa aksi (Setujui/Minta Revisi) sah dari status sekarang.</td></tr>
+<tr><td>104-106</td><td>if krs.ID != krsID || krs.VersiPengajuan != versi {...}</td><td><b>Proteksi versi:</b> bila mahasiswa sudah mengubah/mengajukan ulang, keputusan dari halaman lama ditolak.</td></tr>
+<tr><td>108-116</td><td>switch aksi { case AksiSetujui ... case AksiMintaRevisi ... }</td><td>Menjalankan aksi: setujui, atau revisi (wajib catatan).</td></tr>
+<tr><td>117-119</td><td>default: return ValidasiError</td><td>Aksi tak dikenal ditolak.</td></tr>
+<tr><td>120-123</td><td>if errors.Is(err, ErrNotFound) {...}</td><td>Bila update tidak mengenai baris (versi berubah), beri pesan agar dosen meninjau ulang.</td></tr>
+</table>
+
+<!-- B.18 -->
+<h1 class="chapter" id="b18">B.18 Update Terkunci (Guarded Update) di Repository</h1>
+<div class="snip-head"><span class="path">internal/repository/krs.go:121-161</span><span class="badge saghita">Saghita</span></div>
+<pre><code>func (r *KRSRepo) TandaiDiajukan(ctx context.Context, id int64, dari, ke string) error {
+	res, err := r.DB.ExecContext(ctx, `UPDATE krs
+		SET status_krs = ?, updated_at = NOW(),
+		    submitted_at = CASE WHEN submitted_at &gt;= NOW() THEN submitted_at + INTERVAL 1 SECOND ELSE NOW() END
+		WHERE id = ? AND status_krs = ?`, ke, id, dari)
+	if err != nil {
+		return fmt.Errorf("ajukan krs %d: %w", id, err)
+	}
+	return pastikanBarisTransaksi(res)
+}
+
+func (r *KRSRepo) Setujui(ctx context.Context, id, dosenID int64, dari, ke, versi string) error {
+	res, err := r.DB.ExecContext(ctx, `
+		UPDATE krs k JOIN mahasiswa m ON m.id = k.mahasiswa_id
+		SET k.status_krs = ?, k.approved_at = NOW(), k.updated_at = NOW()
+		WHERE k.id = ? AND k.status_krs = ? AND m.dosen_wali_id = ?
+		  AND COALESCE(CAST(k.submitted_at AS CHAR), '0') = ?`, ke, id, dari, dosenID, versi)
+	if err != nil {
+		return fmt.Errorf("setujui krs %d: %w", id, err)
+	}
+	return pastikanBarisTransaksi(res)
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>121-130</td><td>TandaiDiajukan(...)</td><td>Mengubah status saat mahasiswa mengajukan, sekaligus memperbarui <code>submitted_at</code>.</td></tr>
+<tr><td>123-124</td><td>submitted_at = CASE WHEN submitted_at &gt;= NOW() THEN +1 SECOND ELSE NOW()</td><td>Memberi “versi” unik: dua pengajuan di detik yang sama pun mendapat nilai berbeda, agar form lama tidak dianggap sah.</td></tr>
+<tr><td>125</td><td>WHERE id = ? AND status_krs = ?</td><td><b>Guarded:</b> update hanya jalan bila status saat ini masih sama dengan yang diharapkan.</td></tr>
+<tr><td>130</td><td>pastikanBarisTransaksi(res)</td><td>Bila 0 baris terpengaruh (status sudah berubah), ubah jadi <code>ErrNotFound</code>.</td></tr>
+<tr><td>136-148</td><td>Setujui(...)</td><td>Menyetujui dengan syarat: KRS masih status yang benar, mahasiswa milik dosen itu, dan versi cocok.</td></tr>
+<tr><td>138-140</td><td>UPDATE krs k JOIN mahasiswa m ... WHERE ... m.dosen_wali_id = ? AND CAST(submitted_at) = ?</td><td>Satu perintah yang sekaligus memeriksa kepemilikan dan versi — tidak bisa disetujui bila ada yang berubah.</td></tr>
+</table>
+
+<!-- B.19 -->
+<h1 class="chapter" id="b19">B.19 Menghitung Kursi &amp; Kelas Terambil</h1>
+<div class="snip-head"><span class="path">internal/repository/kelas_paralel.go:72-106</span><span class="badge fariz">Fariz</span></div>
+<pre><code>func (r *KelasParalelRepo) JumlahTerisi(ctx context.Context, kelasID int64) (int, error) {
+	var n int
+	err := r.DB.QueryRowContext(ctx, `
+		SELECT COUNT(*) FROM krs_detail
+		WHERE kelas_paralel_id = ? AND status_baris = 'AKTIF'`, kelasID).Scan(&amp;n)
+	if err != nil {
+		return 0, fmt.Errorf("jumlah terisi kelas %d: %w", kelasID, err)
+	}
+	return n, nil
+}
+
+func (r *KelasParalelRepo) KelasDiambil(ctx context.Context, krsID int64) ([]model.KelasParalel, error) {
+	rows, err := r.DB.QueryContext(ctx, `
+		SELECT `+kolomKelas+`
+		FROM krs_detail d
+		JOIN kelas_paralel k ON k.id = d.kelas_paralel_id
+		JOIN mata_kuliah mk ON mk.id = k.mk_id
+		WHERE d.krs_id = ? AND d.status_baris = 'AKTIF'`, krsID)
+	if err != nil {
+		return nil, fmt.Errorf("kelas diambil: %w", err)
+	}
+	defer rows.Close()
+
+	var hasil []model.KelasParalel
+	for rows.Next() {
+		k, err := scanKelas(rows)
+		if err != nil {
+			return nil, fmt.Errorf("scan kelas diambil: %w", err)
+		}
+		hasil = append(hasil, k)
+	}
+	return hasil, rows.Err()
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>72-82</td><td>JumlahTerisi: SELECT COUNT(*) ... status_baris = 'AKTIF'</td><td>Menghitung berapa kursi terisi = jumlah baris aktif untuk kelas itu.</td></tr>
+<tr><td>74-76</td><td>QueryRowContext(...).Scan(&amp;n)</td><td>Mengeksekusi hitungan dan menaruh hasilnya ke variabel <code>n</code>.</td></tr>
+<tr><td>84-106</td><td>KelasDiambil: JOIN krs_detail ... WHERE d.krs_id = ? AND AKTIF</td><td>Mengambil daftar kelas aktif di satu KRS, digabung dengan data MK (nama, SKS).</td></tr>
+<tr><td>93</td><td>defer rows.Close()</td><td>Menutup hasil query setelah selesai (penting agar koneksi tidak bocor).</td></tr>
+<tr><td>96-102</td><td>for rows.Next() { scanKelas(rows); append }</td><td>Membaca tiap baris hasil menjadi struct dan menumpuknya ke slice.</td></tr>
+<tr><td>103</td><td>return hasil, rows.Err()</td><td>Mengembalikan hasil beserta kemungkinan error saat iterasi.</td></tr>
+</table>
+
+<!-- B.20 -->
+<h1 class="chapter" id="b20">B.20 Lapisan Handler: <code>TambahKelas</code> + <code>Ajukan</code></h1>
+<div class="snip-head"><span class="path">internal/handler/krs.go:116-147, 176-196</span><span class="badge saghita">Saghita</span></div>
+<pre><code>func (h *KRSHandler) TambahKelas(w http.ResponseWriter, r *http.Request) {
+	u, _ := middleware.UserDari(r.Context())
+	krs, _, err := h.Svc.Ambil(r.Context(), u.ID)
+	if err != nil {
+		gagal(w, err)
+		return
+	}
+
+	kelasID := int64Default(r.PostFormValue("kelas_paralel_id"), 0)
+	if kelasID &lt;= 0 {
+		h.renderFormIsi(w, r, http.StatusBadRequest, "Kelas tidak valid")
+		return
+	}
+
+	masukAntre, err := h.Svc.TambahKelas(r.Context(), krs.ID, kelasID)
+	var ve *service.ValidasiError
+	if errors.As(err, &amp;ve) {
+		h.renderFormIsi(w, r, http.StatusBadRequest, ve.Pesan)
+		return
+	}
+	if err != nil {
+		gagal(w, err)
+		return
+	}
+
+	if masukAntre {
+		http.Redirect(w, r, "/krs/tunggu?pesan=antre", http.StatusSeeOther)
+		return
+	}
+	http.Redirect(w, r, "/krs/isi?pesan=ditambah", http.StatusSeeOther)
+}
+
+func (h *KRSHandler) Ajukan(w http.ResponseWriter, r *http.Request) {
+	u, _ := middleware.UserDari(r.Context())
+	krs, _, err := h.Svc.Ambil(r.Context(), u.ID)
+	if err != nil {
+		gagal(w, err)
+		return
+	}
+	err = h.Svc.Ajukan(r.Context(), krs.ID)
+	var ve *service.ValidasiError
+	if errors.As(err, &amp;ve) {
+		h.renderDashboard(w, r, http.StatusBadRequest, ve.Pesan)
+		return
+	}
+	if err != nil {
+		gagal(w, err)
+		return
+	}
+	http.Redirect(w, r, "/krs?pesan=diajukan", http.StatusSeeOther)
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>117</td><td>u, _ := middleware.UserDari(r.Context())</td><td>Mengambil user yang login dari context.</td></tr>
+<tr><td>118</td><td>krs, _, err := h.Svc.Ambil(r.Context(), u.ID)</td><td>Mengambil (atau membuat) KRS aktif milik user.</td></tr>
+<tr><td>124</td><td>kelasID := int64Default(r.PostFormValue("kelas_paralel_id"), 0)</td><td>Membaca nomor kelas dari form yang dikirim browser.</td></tr>
+<tr><td>125-128</td><td>if kelasID &lt;= 0 { renderFormIsi(400, "Kelas tidak valid") }</td><td>Validasi input sederhana sebelum memanggil service.</td></tr>
+<tr><td>130</td><td>masukAntre, err := h.Svc.TambahKelas(...)</td><td>Menjalankan alur B.12; hasil kedua menandakan “masuk antre”.</td></tr>
+<tr><td>131-136</td><td>if errors.As(err, &amp;ve) { renderFormIsi(400, ve.Pesan) }</td><td>Bila error adalah aturan bisnis (<code>ValidasiError</code>), tampilkan pesannya ke pengguna.</td></tr>
+<tr><td>137-140</td><td>if err != nil { gagal(w, err) }</td><td>Error tak terduga ditangani sebagai kesalahan server.</td></tr>
+<tr><td>142-147</td><td>if masukAntre { Redirect /krs/tunggu } else { Redirect /krs/isi }</td><td>Pengalihan (PRG): antre → halaman tunggu; berhasil → halaman isi.</td></tr>
+<tr><td>176-196</td><td>Ajukan handler</td><td>Pola sama: ambil user → ambil KRS → panggil service → tangani ValidasiError → redirect.</td></tr>
+</table>
+
+<!-- B.21 -->
+<h1 class="chapter" id="b21">B.21 Fariz — Memilih Semester Aktif: <code>SemesterRepo.Aktif</code></h1>
+<div class="snip-head"><span class="path">internal/repository/semester.go:64-78</span><span class="badge fariz">Fariz</span></div>
+<pre><code>func (r *SemesterRepo) Aktif(ctx context.Context) (model.Semester, error) {
+	s, err := scanSemester(r.DB.QueryRowContext(ctx, `
+		SELECT `+kolomSemester+` FROM semester
+		WHERE status_periode &lt;&gt; 'SELESAI'
+		ORDER BY tahun_ajaran DESC, periode DESC LIMIT 1`))
+	if errors.Is(err, sql.ErrNoRows) {
+		return s, model.ErrNotFound
+	}
+	if err != nil {
+		return s, fmt.Errorf("semester aktif: %w", err)
+	}
+	return s, nil
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>64</td><td>func (r *SemesterRepo) Aktif(ctx)</td><td>Mengembalikan satu semester yang dianggap “sedang berjalan”.</td></tr>
+<tr><td>65-68</td><td>SELECT ... WHERE status_periode &lt;&gt; 'SELESAI' ORDER BY ... LIMIT 1</td><td>Mengambil semester yang belum SELESAI, diurutkan dari tahun ajaran/periode terbaru, lalu ambil satu saja.</td></tr>
+<tr><td>69-71</td><td>if errors.Is(err, sql.ErrNoRows) { return model.ErrNotFound }</td><td>Tidak ada baris → ubah error SQL menjadi error domain “tidak ditemukan”.</td></tr>
+<tr><td>72-74</td><td>if err != nil { fmt.Errorf("semester aktif: %w", err) }</td><td>Error lain dibungkus dengan konteks agar mudah dilacak.</td></tr>
+<tr><td>75</td><td>return s, nil</td><td>Berhasil → kembalikan semester.</td></tr>
+</table>
+
+<!-- B.22 -->
+<h1 class="chapter" id="b22">B.22 Fariz — CRUD Master Data &amp; Soft Delete</h1>
+<div class="snip-head"><span class="path">internal/repository/semester.go:79-89, kurikulum.go:85-92</span><span class="badge fariz">Fariz</span></div>
+<pre><code>func (r *SemesterRepo) Tambah(ctx context.Context, s model.Semester) (int64, error) {
+	res, err := r.DB.ExecContext(ctx, `
+		INSERT INTO semester (tahun_ajaran, periode, status_periode, tanggal_mulai, tanggal_selesai)
+		VALUES (?, ?, ?, ?, ?)`,
+		s.TahunAjaran, s.Periode, s.StatusPeriode, s.TanggalMulai, s.TanggalSelesai)
+	if err != nil {
+		return 0, fmt.Errorf("tambah semester: %w", err)
+	}
+	return res.LastInsertId()
+}
+
+func (r *KurikulumRepo) Hapus(ctx context.Context, id int64) error {
+	res, err := r.DB.ExecContext(ctx,
+		"UPDATE kurikulum SET deleted_at = NOW() WHERE id = ? AND deleted_at IS NULL", id)
+	if err != nil {
+		return fmt.Errorf("hapus kurikulum %d: %w", id, err)
+	}
+	return pastikanAdaBaris(res)
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>79-89</td><td>Tambah(...)</td><td>Menyimpan semester baru ke database.</td></tr>
+<tr><td>80-83</td><td>INSERT INTO semester (...) VALUES (?, ?, ?, ?, ?)</td><td>Query INSERT dengan lima placeholder — nilai diisi dari parameter, aman dari SQL injection.</td></tr>
+<tr><td>84-86</td><td>if err != nil { ... }</td><td>Bila gagal menyimpan, kembalikan error berkonteks.</td></tr>
+<tr><td>87</td><td>return res.LastInsertId()</td><td>Mengembalikan id baris yang baru dibuat (dipakai pemanggil).</td></tr>
+<tr><td>85-92</td><td>Hapus(...) — soft delete</td><td>Tidak menghapus fisik; hanya mengisi kolom <code>deleted_at</code>.</td></tr>
+<tr><td>87</td><td>UPDATE kurikulum SET deleted_at = NOW() WHERE id = ? AND deleted_at IS NULL</td><td>Menandai dihapus; syarat <code>deleted_at IS NULL</code> mencegah menghapus dua kali.</td></tr>
+<tr><td>91</td><td>return pastikanAdaBaris(res)</td><td>Bila tidak ada baris terpengaruh (sudah dihapus), jadi error.</td></tr>
+</table>
+
+<!-- B.23 -->
+<h1 class="chapter" id="b23">B.23 Shofwan — Bimbingan &amp; Tinjau KRS</h1>
+<div class="snip-head"><span class="path">internal/service/dosen.go:34-89</span><span class="badge shofwan">Shofwan</span></div>
+<pre><code>func (s *DosenService) Bimbingan(ctx context.Context, userID int64) ([]model.RingkasanBimbingan, error) {
+	dosen, err := s.Dosen.CariByUserID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	semester, err := s.Semester.Aktif(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.KRS.Bimbingan(ctx, dosen.ID, semester.ID)
+}
+
+func (s *DosenService) krsBimbingan(ctx context.Context, userID, mahasiswaID int64) (DetailBimbingan, error) {
+	var hasil DetailBimbingan
+	dosen, err := s.Dosen.CariByUserID(ctx, userID)
+	if err != nil {
+		return hasil, err
+	}
+	hasil.Mahasiswa, err = s.Mhs.CariByID(ctx, mahasiswaID)
+	if err != nil {
+		return hasil, err
+	}
+	if hasil.Mahasiswa.DosenWaliID != dosen.ID {
+		return DetailBimbingan{}, model.ErrNotFound
+	}
+	hasil.Semester, err = s.Semester.Aktif(ctx)
+	if err != nil {
+		return hasil, err
+	}
+	hasil.KRS, err = s.KRS.CariAktif(ctx, mahasiswaID, hasil.Semester.ID)
+	if errors.Is(err, model.ErrNotFound) {
+		return hasil, nil // dosen boleh melihat bimbingan tanpa KRS
+	}
+	return hasil, err
+}
+
+func (s *DosenService) Tinjau(ctx context.Context, userID, mahasiswaID int64) (DetailBimbingan, error) {
+	hasil, err := s.krsBimbingan(ctx, userID, mahasiswaID)
+	if err != nil || hasil.KRS.ID == 0 {
+		return hasil, err
+	}
+	detail, err := s.Detail.Semua(ctx, hasil.KRS.ID)
+	if err != nil {
+		return hasil, err
+	}
+	for _, d := range detail {
+		if d.StatusBaris == model.BarisAktif {
+			hasil.Detail = append(hasil.Detail, d)
+		}
+	}
+	return hasil, nil
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>34-43</td><td>Bimbingan(...)</td><td>Daftar mahasiswa bimbingan pada semester aktif.</td></tr>
+<tr><td>35-38</td><td>s.Dosen.CariByUserID(ctx, userID)</td><td>Menemukan profil dosen dari akun yang login.</td></tr>
+<tr><td>39-42</td><td>s.Semester.Aktif(ctx)</td><td>Semester berjalan (pakai fungsi Fariz di B.21).</td></tr>
+<tr><td>43</td><td>s.KRS.Bimbingan(ctx, dosen.ID, semester.ID)</td><td>Mengambil daftar ringkas KRS mahasiswa bimbingan dosen itu.</td></tr>
+<tr><td>48-71</td><td>krsBimbingan(...)</td><td>Memuat KRS satu mahasiswa setelah memastikan ia benar bimbingan dosen ini.</td></tr>
+<tr><td>57-59</td><td>if hasil.Mahasiswa.DosenWaliID != dosen.ID { return ErrNotFound }</td><td><b>Pemeriksaan kepemilikan:</b> dosen tidak bisa melihat mahasiswa yang bukan bimbingannya.</td></tr>
+<tr><td>64-67</td><td>CariAktif(...); if ErrNotFound { return hasil, nil }</td><td>Bila mahasiswa belum punya KRS, dosen tetap boleh melihat halaman (tanpa membuat DRAFT).</td></tr>
+<tr><td>73-89</td><td>Tinjau(...)</td><td>Mengambil KRS lalu hanya menyertakan baris berstatus AKTIF.</td></tr>
+<tr><td>79-81</td><td>if ... hasil.KRS.ID == 0 { return }</td><td>Tidak ada KRS → tak ada detail untuk ditinjau.</td></tr>
+<tr><td>83-88</td><td>for d { if d.StatusBaris == BarisAktif { append } }</td><td>Menyaring supaya baris yang dibatalkan tidak tampil.</td></tr>
+</table>
+
+<!-- B.24 -->
+<h1 class="chapter" id="b24">B.24 Shofwan — Rekap Kelas: <code>SemesterAktif</code> + <code>RekapKelas</code></h1>
+<div class="snip-head"><span class="path">internal/service/rekap.go:18-24, internal/repository/rekap.go:19-50</span><span class="badge shofwan">Shofwan</span></div>
+<pre><code>func (s *RekapService) SemesterAktif(ctx context.Context) (model.Semester, []model.RekapKelas, error) {
+	semester, err := s.Semester.Aktif(ctx)
+	if err != nil {
+		return semester, nil, err
+	}
+	kelas, err := s.Rekap.RekapKelas(ctx, semester.ID)
+	return semester, kelas, err
+}
+
+func (r *RekapRepo) RekapKelas(ctx context.Context, semesterID int64) ([]model.RekapKelas, error) {
+	rows, err := r.DB.QueryContext(ctx, `
+		SELECT k.id, mk.nama, k.kode_kelas, k.ruangan, k.kuota_maksimal,
+		       COUNT(DISTINCT CASE WHEN d.status_baris = 'AKTIF' THEN d.id END),
+		       COUNT(DISTINCT CASE WHEN t.status_antre = 'MENUNGGU' THEN t.id END)
+		FROM kelas_paralel k
+		JOIN mata_kuliah mk ON mk.id = k.mk_id AND mk.deleted_at IS NULL
+		LEFT JOIN krs_detail d ON d.kelas_paralel_id = k.id
+		LEFT JOIN daftar_tunggu t ON t.kelas_paralel_id = k.id
+		WHERE k.semester_id = ? AND k.deleted_at IS NULL
+		GROUP BY k.id, mk.nama, k.kode_kelas, k.ruangan, k.kuota_maksimal
+		ORDER BY mk.nama, k.kode_kelas, k.id`, semesterID)
+	if err != nil {
+		return nil, fmt.Errorf("rekap kelas: %w", err)
+	}
+	defer rows.Close()
+
+	var hasil []model.RekapKelas
+	for rows.Next() {
+		var k model.RekapKelas
+		if err := rows.Scan(&amp;k.KelasParalelID, &amp;k.MkNama, &amp;k.KodeKelas, &amp;k.Ruangan,
+			&amp;k.KuotaMaksimal, &amp;k.JumlahTerisi, &amp;k.JumlahMenunggu); err != nil {
+			return nil, fmt.Errorf("scan rekap kelas: %w", err)
+		}
+		hasil = append(hasil, k)
+	}
+	return hasil, rows.Err()
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>18-24</td><td>SemesterAktif(...)</td><td>Menggabungkan semester aktif dengan rekap kelasnya dalam satu panggilan.</td></tr>
+<tr><td>19-22</td><td>semester := s.Semester.Aktif(ctx)</td><td>Ambil semester berjalan dulu; bila tidak ada, hentikan.</td></tr>
+<tr><td>23-24</td><td>s.Rekap.RekapKelas(ctx, semester.ID)</td><td>Ambil rekap kelas untuk semester itu.</td></tr>
+<tr><td>19-21</td><td>SELECT ... COUNT(DISTINCT CASE WHEN ...)</td><td>Satu query menghitung kursi terisi (baris AKTIF) dan antrean (status MENUNGGU) per kelas.</td></tr>
+<tr><td>25-26</td><td>JOIN mata_kuliah ... LEFT JOIN krs_detail / daftar_tunggu</td><td>JOIN ketat untuk nama MK, LEFT JOIN agar kelas tanpa isi/antre tetap muncul.</td></tr>
+<tr><td>27-28</td><td>WHERE k.semester_id = ? AND k.deleted_at IS NULL ... GROUP BY</td><td>Filter semester, abaikan kelas terhapus, lalu kelompokkan per kelas.</td></tr>
+<tr><td>33</td><td>defer rows.Close()</td><td>Tutup hasil query agar koneksi tidak bocor.</td></tr>
+<tr><td>36-43</td><td>for rows.Next() { rows.Scan(...); append }</td><td>Ubah tiap baris hasil menjadi <code>RekapKelas</code>.</td></tr>
+</table>
+
+<!-- B.25 -->
+<h1 class="chapter" id="b25">B.25 Shofwan — Handler Dosen &amp; Lembar Cetak</h1>
+<div class="snip-head"><span class="path">internal/handler/dosen.go:73-102, internal/handler/krs.go:221-255</span><span class="badge shofwan">Shofwan</span></div>
+<pre><code>func (h *DosenHandler) putuskan(w http.ResponseWriter, r *http.Request, aksi string) {
+	id, ok := idDariPath(w, r)
+	if !ok {
+		return
+	}
+	u, _ := middleware.UserDari(r.Context())
+	if err := r.ParseForm(); err != nil {
+		h.renderDetail(w, r, id, http.StatusBadRequest, "Form keputusan tidak valid", "")
+		return
+	}
+	catatan := r.PostForm.Get("catatan")
+	krsID := int64Default(r.PostForm.Get("krs_id"), 0)
+	err := h.Svc.Putuskan(r.Context(), u.ID, id, krsID, r.PostForm.Get("versi_pengajuan"), aksi, catatan)
+	var ve *service.ValidasiError
+	switch {
+	case errors.Is(err, service.ErrCatatanRevisiWajib):
+		h.renderDetail(w, r, id, http.StatusBadRequest, err.Error(), catatan)
+	case errors.As(err, &amp;ve):
+		h.renderDetail(w, r, id, http.StatusUnprocessableEntity, ve.Pesan, catatan)
+	case err != nil:
+		gagal(w, err)
+	default:
+		http.Redirect(w, r, "/bimbingan", http.StatusSeeOther)
+	}
+}
+
+func (h *KRSHandler) Lembar(w http.ResponseWriter, r *http.Request) {
+	u, _ := middleware.UserDari(r.Context())
+	krs, mhs, err := h.Svc.Ambil(r.Context(), u.ID)
+	if err != nil {
+		gagal(w, err)
+		return
+	}
+	sem, err := h.Semester.CariByID(r.Context(), krs.SemesterID)
+	if err != nil {
+		gagal(w, err)
+		return
+	}
+	semuaDetail, err := h.Detail.Semua(r.Context(), krs.ID)
+	if err != nil {
+		gagal(w, err)
+		return
+	}
+	var aktif []model.KRSDetail
+	for _, d := range semuaDetail {
+		if d.StatusBaris == model.BarisAktif {
+			aktif = append(aktif, d)
+		}
+	}
+	h.View.Tampil(w, "mahasiswa/lembar.html", map[string]any{
+		"Title": "Lembar KRS", "User": u, "Mahasiswa": mhs,
+		"Semester": sem, "KRS": krs, "Detail": aktif,
+	})
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>74-77</td><td>id, ok := idDariPath(w, r)</td><td>Ambil id mahasiswa dari URL (mis. <code>/bimbingan/{id}</code>).</td></tr>
+<tr><td>79-83</td><td>r.ParseForm() gagal → renderDetail 400</td><td>Form rusak dijawab dengan halaman detail + pesan, bukan halaman error.</td></tr>
+<tr><td>86-87</td><td>catatan, krsID := ...</td><td>Membaca isi form: catatan dan id KRS.</td></tr>
+<tr><td>88</td><td>h.Svc.Putuskan(..., versi_pengajuan, aksi, catatan)</td><td>Memanggil service B.17; <code>versi_pengajuan</code> dikirim untuk menolak form usang.</td></tr>
+<tr><td>89-99</td><td>switch { ErrCatatanRevisiWajib / ValidasiError / err / default }</td><td>Setiap jenis error ditangani berbeda: revisi tanpa catatan, validasi bisnis (422), error server, atau sukses (redirect).</td></tr>
+<tr><td>100-101</td><td>http.Redirect("/bimbingan")</td><td>Sukses → kembali ke daftar bimbingan (pola PRG).</td></tr>
+<tr><td>221-235</td><td>Lembar: Ambil KRS + CariByID semester</td><td>Menyiapkan data untuk halaman cetak: KRS, mahasiswa, semester.</td></tr>
+<tr><td>237-247</td><td>Detail.Semua(...); filter BarisAktif</td><td>Hanya mata kuliah aktif yang dicetak.</td></tr>
+<tr><td>249-255</td><td>View.Tampil("mahasiswa/lembar.html", ...)</td><td>Merender template lembar KRS (A4) dengan data tadi.</td></tr>
+</table>
+
+<!-- B.26 -->
+<h1 class="chapter" id="b26">B.26 Vasco — Renderer Template: <code>NewRenderer</code> + <code>TampilStatus</code></h1>
+<div class="snip-head"><span class="path">internal/handler/render.go:26-85</span><span class="badge vasco">Vasco</span></div>
+<pre><code>func NewRenderer() *Renderer {
+	halaman := []string{
+		"home.html",
+		"auth/login.html",
+		// ... daftar semua halaman ...
+	}
+
+	rd := &amp;Renderer{tpl: make(map[string]*template.Template)}
+	for _, file := range halaman {
+		rd.tpl[file] = template.Must(template.New("layout").Funcs(funcs).ParseFiles(
+			"templates/layout.html",
+			"templates/header.html",
+			"templates/sidebar.html",
+			"templates/footer.html",
+			"templates/"+file,
+		))
+	}
+	return rd
+}
+
+func (rd *Renderer) TampilStatus(w http.ResponseWriter, status int, file string, data any) {
+	t, ok := rd.tpl[file]
+	if !ok {
+		log.Printf("render %s: template belum terdaftar", file)
+		http.Error(w, "Terjadi kesalahan pada server", http.StatusInternalServerError)
+		return
+	}
+	var buf bytes.Buffer
+	if err := t.ExecuteTemplate(&amp;buf, "layout", data); err != nil {
+		log.Printf("render %s: %v", file, err)
+		http.Error(w, "Terjadi kesalahan pada server", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	buf.WriteTo(w)
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>26-45</td><td>NewRenderer(...)</td><td>Memuat semua template halaman saat aplikasi start.</td></tr>
+<tr><td>27-42</td><td>halaman := []string{...}</td><td>Daftar berkas halaman; menambah halaman baru = menambah satu baris di sini.</td></tr>
+<tr><td>44-52</td><td>for file { template.Must(ParseFiles(layout, header, sidebar, footer, file)) }</td><td>Setiap halaman dirakit di atas layout bersama agar header/sidebar/footer konsisten.</td></tr>
+<tr><td>68-74</td><td>t, ok := rd.tpl[file]; if !ok {...}</td><td>Pastikan template terdaftar; jika tidak, jangan crash tapi tampilkan error server.</td></tr>
+<tr><td>76-81</td><td>ExecuteTemplate(&amp;buf, "layout", data)</td><td>Merender ke <b>buffer</b> dulu, jadi respons tidak setengah jadi bila template gagal.</td></tr>
+<tr><td>82-84</td><td>Set Content-Type; WriteHeader(status); buf.WriteTo(w)</td><td>Kirim header, status, lalu isi yang sudah lengkap.</td></tr>
+</table>
+
+<!-- B.27 -->
+<h1 class="chapter" id="b27">B.27 Vasco — Handler Login &amp; Logout</h1>
+<div class="snip-head"><span class="path">internal/handler/auth.go:34-92</span><span class="badge vasco">Vasco</span></div>
+<pre><code>func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
+	email := r.PostFormValue("email")
+	token, err := h.Svc.Login(r.Context(), email, r.PostFormValue("password"))
+
+	if errors.Is(err, model.ErrLoginGagal) || errors.Is(err, model.ErrAkunNonaktif) {
+		msg := "Email atau password salah"
+		if errors.Is(err, model.ErrAkunNonaktif) {
+			msg = "Akun tidak aktif, hubungi Admin Prodi"
+		}
+		h.View.TampilStatus(w, http.StatusUnauthorized, "auth/login.html",
+			AuthForm{Title: "Masuk", Email: email, Error: msg})
+		return
+	}
+	var ve *service.ValidasiError
+	if errors.As(err, &amp;ve) {
+		h.View.TampilStatus(w, http.StatusBadRequest, "auth/login.html",
+			AuthForm{Title: "Masuk", Email: email, Error: ve.Pesan})
+		return
+	}
+	if err != nil {
+		log.Printf("login: %v", err)
+		http.Error(w, "Terjadi kesalahan pada server", http.StatusInternalServerError)
+		return
+	}
+
+	http.SetCookie(w, &amp;http.Cookie{
+		Name:     "session",
+		Value:    token,
+		Path:     "/",
+		MaxAge:   7 * 24 * 60 * 60,
+		HttpOnly: true,
+		Secure:   h.CookieSecure,
+		SameSite: http.SameSiteLaxMode,
+	})
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
+	if c, err := r.Cookie("session"); err == nil {
+		_ = h.Svc.Logout(r.Context(), c.Value)
+	}
+	http.SetCookie(w, &amp;http.Cookie{
+		Name: "session", Value: "", Path: "/", MaxAge: -1,
+		HttpOnly: true, Secure: h.CookieSecure, SameSite: http.SameSiteLaxMode,
+	})
+	http.Redirect(w, r, "/login", http.StatusSeeOther)
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>35-36</td><td>email := ...; token, err := h.Svc.Login(...)</td><td>Baca form lalu memanggil service login (B.5).</td></tr>
+<tr><td>38-47</td><td>if ErrLoginGagal || ErrAkunNonaktif {...}</td><td>Kredensial salah/akun nonaktif → tampilkan ulang form dengan pesan dan status 401.</td></tr>
+<tr><td>48-53</td><td>var ve *...; if errors.As(err, &amp;ve) {...}</td><td>Error validasi (mis. email kosong) → 400 dengan pesan spesifik.</td></tr>
+<tr><td>54-58</td><td>if err != nil { http.Error(500) }</td><td>Error tak terduga → 500.</td></tr>
+<tr><td>60-69</td><td>http.SetCookie(... HttpOnly, Secure, SameSite)</td><td>Login sukses → simpan token di cookie 7 hari; <code>HttpOnly</code> mencegah dibaca JS (aman dari XSS).</td></tr>
+<tr><td>70</td><td>http.Redirect("/", 303)</td><td>Kembali ke beranda (pola PRG).</td></tr>
+<tr><td>76-92</td><td>Logout(...)</td><td>Hapus session di server lalu kosongkan cookie (MaxAge -1).</td></tr>
+<tr><td>78-80</td><td>if c, err := r.Cookie("session"); err == nil</td><td>Hapus session hanya bila cookie-nya ada.</td></tr>
+</table>
+
+<!-- B.28 -->
+<h1 class="chapter" id="b28">B.28 Vasco — Repository User &amp; Session</h1>
+<div class="snip-head"><span class="path">internal/repository/user.go:21-70, session.go:20-53</span><span class="badge vasco">Vasco</span></div>
+<pre><code>func (r *UserRepo) Tambah(ctx context.Context, nama, email, hash, role string) error {
+	_, err := r.DB.ExecContext(ctx,
+		"INSERT INTO users (nama, email, password_hash, role) VALUES (?, ?, ?, ?)",
+		nama, email, hash, role)
+
+	var me *mysql.MySQLError
+	if errors.As(err, &amp;me) &amp;&amp; me.Number == 1062 {
+		return model.ErrEmailTerpakai
+	}
+	if err != nil {
+		return fmt.Errorf("tambah user: %w", err)
+	}
+	return nil
+}
+
+func (r *SessionRepo) Buat(ctx context.Context, userID int64) (string, error) {
+	token := rand.Text()
+	_, err := r.DB.ExecContext(ctx, `
+		INSERT INTO sessions (token, user_id, expires_at)
+		VALUES (?, ?, NOW() + INTERVAL 7 DAY)`, token, userID)
+	if err != nil {
+		return "", fmt.Errorf("buat session: %w", err)
+	}
+	return token, nil
+}
+
+func (r *SessionRepo) UserDariToken(ctx context.Context, token string) (model.User, error) {
+	var u model.User
+	err := r.DB.QueryRowContext(ctx, `
+		SELECT u.id, u.nama, u.email, u.role
+		FROM sessions s JOIN users u ON u.id = s.user_id
+		WHERE s.token = ? AND s.expires_at &gt; NOW() AND u.is_active = 1`, token,
+	).Scan(&amp;u.ID, &amp;u.Nama, &amp;u.Email, &amp;u.Role)
+	if errors.Is(err, sql.ErrNoRows) {
+		return u, model.ErrNotFound
+	}
+	if err != nil {
+		return u, fmt.Errorf("user dari token: %w", err)
+	}
+	return u, nil
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>21-35</td><td>UserRepo.Tambah(...)</td><td>Membuat akun baru; password sudah berupa hash.</td></tr>
+<tr><td>26-29</td><td>errors.As(err, &amp;me) &amp;&amp; me.Number == 1062</td><td>Kode 1062 = email duplikat di MySQL → dipetakan ke <code>ErrEmailTerpakai</code>.</td></tr>
+<tr><td>37-55</td><td>UserRepo.HashByEmail(...)</td><td>Mengambil id, hash, dan status aktif berdasarkan email (untuk login).</td></tr>
+<tr><td>20-30</td><td>SessionRepo.Buat(...)</td><td>Membuat token acak dan menyimpannya dengan masa berlaku 7 hari.</td></tr>
+<tr><td>21</td><td>token := rand.Text()</td><td>Token acak aman dari <code>crypto/rand</code> (bukan angka yang mudah ditebak).</td></tr>
+<tr><td>32-48</td><td>UserDariToken(...)</td><td>Mencari user pemilik token yang belum kedaluwarsa.</td></tr>
+<tr><td>37</td><td>... s.expires_at &gt; NOW() AND u.is_active = 1</td><td>Token hanya sah bila belum kedaluwarsa dan akun masih aktif.</td></tr>
+<tr><td>50-53</td><td>SessionRepo.Hapus(...)</td><td>Menghapus session saat logout.</td></tr>
+</table>
+
+<!-- B.29 -->
+<h1 class="chapter" id="b29">B.29 Vasco — Beranda &amp; Aset Statis</h1>
+<div class="snip-head"><span class="path">internal/handler/halaman.go:18-25, public/</span><span class="badge vasco">Vasco</span></div>
+<pre><code>func (h *HalamanHandler) Home(w http.ResponseWriter, r *http.Request) {
+	var user *model.User
+	if u, ok := middleware.UserDari(r.Context()); ok {
+		user = &amp;u
+	}
+	h.View.Tampil(w, "home.html", map[string]any{"Title": "Beranda", "User": user})
+}</code></pre>
+<table class="bd">
+<tr><th>Baris</th><th>Kode</th><th>Arti</th></tr>
+<tr><td>19</td><td>var user *model.User</td><td>Siapkan penampung user (boleh kosong bila belum login).</td></tr>
+<tr><td>20-22</td><td>if u, ok := middleware.UserDari(ctx); ok { user = &amp;u }</td><td>Ambil user dari context; kalau tidak ada, biarkan nil.</td></tr>
+<tr><td>23</td><td>h.View.Tampil("home.html", ...)</td><td>Render beranda; header memakai <code>User</code> untuk menampilkan nama/menu.</td></tr>
+<tr><td>—</td><td>public/app.js, public/style.css</td><td>Aset statis (UI, interaksi, tampilan) juga milik Vasco; disajikan lewat /static/ di B.2.</td></tr>
+</table>
+
+<h1 class="chapter" id="tutup">Penutup</h1>
+<p>Dengan mengikuti B.1–B.29, kamu sudah melihat satu putaran penuh sekaligus kontribusi tiap anggota: Vasco (shell, login, renderer, aset), Ricky (empat aturan), Saghita (siklus KRS &amp; antrean), Fariz (data master &amp; semester), dan Shofwan (bimbingan, rekap, cetak).</p>
+<div class="box tip"><b>Langkah belajar berikutnya:</b> buka satu berkas di editor, cari nama fungsi dari bab ini, lalu baca komentarnya. Setelah paham satu jalur, ulangi untuk fitur lain (mis. rekap, cetak, CRUD admin) dengan pola yang sama: handler → service → repository → database.</div>
+
+</body>
+</html>

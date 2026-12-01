@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>KRSync — Penjelasan Kode Menyeluruh</title>
+<style>
+@page {
+  size: A4;
+  margin: 20mm 18mm 20mm 18mm;
+  @bottom-right { content: counter(page) " / " counter(pages); font-size: 8.5pt; color: #777; }
+  @bottom-left { content: "KRSync — Penjelasan Kode"; font-size: 8.5pt; color: #999; }
+}
+@page cover { margin: 0; @bottom-right { content: none; } @bottom-left { content: none; } }
+html { font-size: 10.3pt; }
+body {
+  font-family: "DejaVu Sans", "Liberation Sans", sans-serif;
+  color: #23201b; line-height: 1.55; margin: 0;
+}
+.cover { page: cover; height: 297mm; background: #1b1916; color: #f3eee4;
+  display: flex; flex-direction: column; justify-content: space-between; padding: 30mm; box-sizing: border-box; }
+.cover .mark { font-family: Georgia, serif; font-size: 84pt; line-height: 1; color: #e8c07a; }
+.cover h1 { font-size: 34pt; margin: 10mm 0 4mm; color: #fff; font-weight: 700; }
+.cover .sub { font-size: 14pt; color: #d8cdb8; margin: 0; }
+.cover .meta { font-size: 10pt; color: #b9ad96; }
+.cover .meta b { color: #f3eee4; }
+.cover .rule { width: 60mm; height: 3px; background: #e8c07a; margin: 6mm 0; }
+
+h1.chapter { break-before: page; font-size: 21pt; color: #1b1916; margin: 0 0 4mm;
+  border-bottom: 2px solid #e8c07a; padding-bottom: 3mm; }
+h2 { font-size: 14pt; color: #8a5a17; margin: 8mm 0 2.5mm; }
+h3 { font-size: 11.5pt; color: #1b1916; margin: 5mm 0 1.5mm; }
+p { margin: 0 0 2.5mm; text-align: justify; }
+ul, ol { margin: 0 0 2.5mm 5mm; padding: 0; }
+li { margin-bottom: 1mm; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt;
+  background: #f1ece1; padding: 0.5px 3px; border-radius: 3px; color: #5a3d12; }
+pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; line-height: 1.45;
+  background: #f7f3ea; border: 1px solid #e4dccb; border-left: 4px solid #e8c07a;
+  padding: 3mm 3.5mm; border-radius: 4px; white-space: pre-wrap; word-wrap: break-word;
+  margin: 2mm 0 3mm; color: #2c2822; }
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+table { width: 100%; border-collapse: collapse; font-size: 8.8pt; margin: 2mm 0 4mm; }
+th, td { border: 1px solid #d9d0be; padding: 1.6mm 2mm; text-align: left; vertical-align: top; }
+th { background: #f0e8d6; color: #4a3a1c; font-weight: 700; }
+tr:nth-child(even) td { background: #fbf8f1; }
+.note, .tip, .warn { padding: 2.5mm 3.5mm; border-radius: 4px; margin: 3mm 0; font-size: 9.3pt; }
+.note { background: #eef3fb; border-left: 4px solid #4d7fd6; }
+.tip { background: #edf6ee; border-left: 4px solid #4c9a5a; }
+.warn { background: #fbefea; border-left: 4px solid #cf6a45; }
+.small { font-size: 8.8pt; color: #6b6459; }
+.toc-title { font-size: 18pt; margin: 0 0 5mm; }
+ul.toc { list-style: none; margin: 0; padding: 0; }
+ul.toc li { margin: 0; padding: 1.2mm 0; border-bottom: 1px dotted #d9d0be; font-size: 10.3pt; }
+ul.toc a { color: #23201b; text-decoration: none; }
+ul.toc a::after { content: target-counter(attr(href), page); float: right; color: #8a5a17; font-weight: 700; }
+ul.toc .lvl2 { padding-left: 6mm; font-size: 9.6pt; color: #555; }
+ul.toc .lvl2 a { color: #555; }
+.layer { border: 1px solid #d9d0be; border-radius: 5px; padding: 2mm 3mm; margin: 1.5mm 0; background: #fff; }
+.layer b { color: #8a5a17; }
+.grid2 { display: flex; gap: 4mm; }
+.grid2 > div { flex: 1; }
+.kpi { background: #f7f3ea; border: 1px solid #e4dccb; border-radius: 6px; padding: 3mm; margin: 1mm 0; }
+.kpi .n { font-size: 16pt; font-weight: 700; color: #8a5a17; }
+.tag { display: inline-block; font-size: 7.6pt; background: #1b1916; color: #f3eee4; border-radius: 999px; padding: 0.5mm 2.4mm; margin-right: 1mm; }
+.tag.ok { background: #4c9a5a; }
+.tag.warn { background: #cf6a45; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div>
+    <div class="mark">K</div>
+    <div class="rule"></div>
+    <h1>KRSync<br>Penjelasan Kode<br>Menyeluruh</h1>
+    <p class="sub">Sistem Kartu Rencana Studi — monolit server-rendered Go + MySQL</p>
+  </div>
+  <div class="meta">
+    <p><b>Repositori:</b> github.com/vaskoyudha/krsync</p>
+    <p><b>Tumpukan:</b> Go 1.26 · net/http · html/template · database/sql · MySQL 8.0.16+</p>
+    <p><b>Dokumen:</b> panduan arsitektur, alur data, aturan bisnis, dan referensi lapisan kode</p>
+    <p>Dibuat otomatis dari kode sumber proyek.</p>
+  </div>
+</section>
+
+<!-- ============ TOC ============ -->
+<section>
+  <h1 class="toc-title" style="border-bottom:2px solid #e8c07a;padding-bottom:3mm;">Daftar Isi</h1>
+  <ul class="toc">
+    <li><a href="#ringkasan">1. Ringkasan Eksekutif</a></li>
+    <li><a href="#arsitektur">2. Arsitektur &amp; Pola</a></li>
+    <li class="lvl2"><a href="#siklus">2.1 Siklus hidup satu request</a></li>
+    <li><a href="#struktur">3. Peta Direktori &amp; Berkas</a></li>
+    <li><a href="#domain">4. Model Domain &amp; Skema Database</a></li>
+    <li class="lvl2"><a href="#tabel">4.1 Daftar tabel &amp; relasi</a></li>
+    <li class="lvl2"><a href="#integritas">4.2 Integritas &amp; constraint</a></li>
+    <li><a href="#state">5. Mesin Status (State Machine)</a></li>
+    <li><a href="#aturan">6. Aturan Bisnis Inti</a></li>
+    <li class="lvl2"><a href="#sks">6.1 Batas SKS</a></li>
+    <li class="lvl2"><a href="#prasyarat">6.2 Prasyarat AND/OR &amp; ekuivalensi</a></li>
+    <li class="lvl2"><a href="#bentrok">6.3 Bentrok jadwal &amp; ruangan</a></li>
+    <li class="lvl2"><a href="#waitlist">6.4 Daftar tunggu &amp; promosi FIFO</a></li>
+    <li><a href="#main">7. Titik Masuk &amp; Perakitan (main.go)</a></li>
+    <li><a href="#config">8. Konfigurasi</a></li>
+    <li><a href="#middleware">9. Middleware</a></li>
+    <li><a href="#handler">10. Lapisan Handler</a></li>
+    <li><a href="#service">11. Lapisan Service</a></li>
+    <li><a href="#repository">12. Lapisan Repository</a></li>
+    <li><a href="#model">13. Model &amp; Konstanta</a></li>
+    <li><a href="#template">14. Template &amp; Frontend</a></li>
+    <li><a href="#alur">15. Telusur Alur Nyata (Request Traces)</a></li>
+    <li><a href="#keamanan">16. Keamanan</a></li>
+    <li><a href="#testing">17. Strategi Pengujian</a></li>
+    <li><a href="#menjalankan">18. Menjalankan Proyek</a></li>
+    <li><a href="#konvensi">19. Konvensi Kode</a></li>
+    <li><a href="#lampiran">20. Lampiran: Rute &amp; Inventaris</a></li>
+  </ul>
+</section>
+
+<!-- ============ 1. RINGKASAN ============ -->
+<h1 class="chapter" id="ringkasan">1. Ringkasan Eksekutif</h1>
+<p><b>KRSync</b> adalah aplikasi web akademik untuk mengelola <b>Kartu Rencana Studi (KRS)</b> pada tingkat program studi. Mahasiswa menyusun rencana studi (memilih kelas), sistem memvalidasi batas SKS, prasyarat, dan bentrok jadwal, lalu mahasiswa mengajukan KRS ke <b>Dosen Wali</b> untuk disetujui atau diminta revisi. <b>Admin Prodi</b> mengelola data master (kurikulum, mata kuliah, prasyarat, kelas paralel, semester, nilai) dan memantau rekap keterisian kelas beserta daftar tunggu.</p>
+
+<div class="grid2">
+  <div class="kpi"><div class="n">3</div><div>peran: ADMIN_PRODI · MAHASISWA · DOSEN_WALI</div></div>
+  <div class="kpi"><div class="n">15</div><div>tabel MySQL (9 master + 2 auth + 4 transaksi)</div></div>
+  <div class="kpi"><div class="n">17</div><div>FR (kebutuhan fungsional) dipetakan ke use case</div></div>
+  <div class="kpi"><div class="n">6</div><div>status KRS dalam mesin status</div></div>
+</div>
+
+<h2>Filosofi desain</h2>
+<ul>
+  <li><b>Monolit server-rendered.</b> Tidak ada SPA, ORM, atau framework web. Semua memakai pustaka standar Go: <code>net/http</code>, <code>html/template</code>, <code>database/sql</code>.</li>
+  <li><b>Layering ketat.</b> <code>handler</code> hanya berbicara HTTP; <code>service</code> memegang seluruh aturan bisnis; <code>repository</code> satu-satunya tempat SQL berada; <code>model</code> berisi struct/konstanta.</li>
+  <li><b>Dependency injection manual.</b> Seluruh objek dirangkai di satu fungsi <code>newMux</code> di <code>cmd/web/main.go</code>.</li>
+  <li><b>Transaksi dijaga di database.</b> Validasi kritis (waitlist, persetujuan) memakai transaksi SQL, <code>FOR UPDATE</code>, dan <i>guarded update</i> berdasarkan status/versi.</li>
+  <li><b>PRG (Post/Redirect/Get).</b> Setiap POST sukses berakhir dengan <code>http.Redirect(...303)</code> untuk mencegah pengiriman form ganda.</li>
+</ul>
+
+<div class="tip"><b>Untuk pembaca baru:</b> mulai dari Bab 2 (arsitektur), lalu Bab 5 (mesin status) dan Bab 6 (aturan bisnis) — dua bab itu menjelaskan “mengapa” sistem berperilaku demikian. Bab 7–14 adalah tur lapisan demi lapisan, dan Bab 15 menelusuri request nyata dari klik sampai query.</div>
+
+<!-- ============ 2. ARSITEKTUR ============ -->
+<h1 class="chapter" id="arsitektur">2. Arsitektur &amp; Pola</h1>
+<p>Permintaan HTTP mengalir melewati lapisan-lapisan berikut. Setiap lapisan hanya boleh bergantung pada lapisan di bawahnya, dan panah ketergantungan tidak pernah berbalik.</p>
+
+<div class="layer"><b>Browser</b> — formulir HTML biasa, cookie <code>session</code>.</div>
+<div class="layer"><b>http.Server + middleware</b> — <code>Logging</code> lalu <code>RequireLogin</code> → <code>RequireRole</code> → <code>CrossOriginProtection</code>.</div>
+<div class="layer"><b>http.ServeMux</b> — peta route ke handler (<code>newMux</code> di <code>cmd/web/main.go</code>).</div>
+<div class="layer"><b>Handler</b> (<code>internal/handler</code>) — parse form/path, panggil service, render template, set cookie, redirect.</div>
+<div class="layer"><b>Service</b> (<code>internal/service</code>) — aturan bisnis: transisi status, batas SKS, prasyarat, bentrok, waitlist, rekap.</div>
+<div class="layer"><b>Repository</b> (<code>internal/repository</code>) — satu-satunya tempat SQL; memetakan baris → struct model.</div>
+<div class="layer"><b>Model</b> (<code>internal/model</code>) — struct, konstanta status, error domain.</div>
+<div class="layer"><b>MySQL 8</b> — constraint (FK, CHECK, UNIQUE), transaksi InnoDB, row lock.</div>
+
+<h2>Prinsip ketergantungan</h2>
+<table>
+<tr><th>Lapisan</th><th>Boleh mengimpor</th><th>Larangan</th></tr>
+<tr><td><code>handler</code></td><td>service, model, repository (untuk read ringan), middleware</td><td>Tidak boleh memuat SQL langsung</td></tr>
+<tr><td><code>service</code></td><td>repository, model</td><td>Tidak boleh memuat <code>net/http</code></td></tr>
+<tr><td><code>repository</code></td><td>model, <code>database/sql</code></td><td>Tidak boleh memuat <code>net/http</code> atau service</td></tr>
+<tr><td><code>model</code></td><td>(hampir) tidak ada impor</td><td>Tidak boleh memuat lapisan di atasnya</td></tr>
+</table>
+
+<h2 id="siklus">2.1 Siklus hidup satu request</h2>
+<ol>
+  <li>Server menerima request; <code>middleware.Logging</code> mencatat metode, path, dan durasi.</li>
+  <li><code>RequireLogin</code> membaca cookie <code>session</code>, memvalidasi token ke tabel <code>sessions</code>, dan menaruh <code>model.User</code> ke <code>context</code>. Gagal → redirect <code>/login</code>.</li>
+  <li><code>RequireRole</code> memeriksa <code>u.Role</code>; tidak cocok → <code>403</code>.</li>
+  <li><code>http.ServeMux</code> memilih handler berdasarkan pola method+path (Go 1.22+ mendukung pola <code>"POST /krs/kelas/{id}/hapus"</code>).</li>
+  <li>Handler memanggil service; service menjalankan aturan dan memakai repository untuk SQL.</li>
+  <li>Hasil dikembalikan ke handler; handler merender template (buffered) atau redirect 303.</li>
+</ol>
+
+<!-- ============ 3. STRUKTUR ============ -->
+<h1 class="chapter" id="struktur">3. Peta Direktori &amp; Berkas</h1>
+<pre>krsync/
+├─ cmd/web/            # titik masuk + route + tes E2E HTTP
+│  ├─ main.go          # wiring dependensi & route
+│  └─ routes_test.go   # tes alur web (butuh MySQL)
+├─ internal/
+│  ├─ config/          # pembacaan .env & environment
+│  ├─ model/           # struct & konstanta domain
+│  ├─ repository/      # SQL per entitas (17 berkas)
+│  ├─ service/         # aturan bisnis (auth, krs, validasi, waitlist, dosen, rekap)
+│  ├─ handler/         # handler HTTP + renderer template
+│  └─ middleware/      # logging & autentikasi/otorisasi
+├─ db/
+│  ├─ schema.sql       # DDL 15 tabel (MySQL 8)
+│  ├─ seed.sql         # data demo (akun, MK, kelas, antrean)
+│  └─ schema_test.go   # tes DDL/seed terhadap MySQL
+├─ templates/          # 15 halaman + layout/header/sidebar/footer
+├─ public/             # style.css & app.js (aset statis)
+├─ docs/               # desain (ERD, state, use-case, sitemap) + DEMO
+├─ scripts/            # compile-design.sh
+├─ Makefile            # dev, build, test, test-db, schema, seed, lint
+├─ go.mod / go.sum
+└─ PLAN.md             # rencana implementasi & konstrain global</pre>
+
+<p>Total terdapat <b>56 berkas Go</b> (termasuk tes) dan <b>19 berkas template</b>. Seluruh kode produksi dan tes telah diberi komentar penjelasan berbahasa Indonesia per paket/fungsi/blok.</p>
+
+<!-- ============ 4. DOMAIN ============ -->
+<h1 class="chapter" id="domain">4. Model Domain &amp; Skema Database</h1>
+<p>Skema didefinisikan di <code>db/schema.sql</code> untuk MySQL 8.0.16+ (agar <code>CHECK</code> benar-benar ditegakkan). Konvensi: primary key <code>id</code>, foreign key <code>&lt;tabel&gt;_id</code>, data master memakai <i>soft delete</i> lewat <code>deleted_at</code>, data transaksi tidak pernah dihapus—hanya berubah status.</p>
+
+<h2 id="tabel">4.1 Daftar tabel &amp; relasi</h2>
+<table>
+<tr><th>Kelompok</th><th>Tabel</th><th>Peran</th></tr>
+<tr><td>Auth</td><td><code>users</code>, <code>sessions</code></td><td>Akun login (satu tabel + kolom <code>role</code>) dan token session 7 hari.</td></tr>
+<tr><td>Periode</td><td><code>semester</code></td><td>Tahun ajaran, periode (GANJIL/GENAP), status periode, tanggal.</td></tr>
+<tr><td>Kurikulum</td><td><code>kurikulum</code>, <code>mata_kuliah</code></td><td>Daftar MK per kurikulum; SKS 1–6.</td></tr>
+<tr><td>Aturan MK</td><td><code>prasyarat_grup</code>, <code>prasyarat_item</code>, <code>ekuivalensi_mk</code></td><td>Prasyarat dua tingkat (grup AND/OR → butir MK) dan pemetaan MK baru↔lama.</td></tr>
+<tr><td>Profil</td><td><code>dosen_wali</code>, <code>mahasiswa</code>, <code>riwayat_nilai</code></td><td>Profil yang mereferensikan <code>users</code>; IPS terakhir; nilai lampau.</td></tr>
+<tr><td>Jadwal</td><td><code>kelas_paralel</code></td><td>Kelas yang ditawarkan per semester: hari, jam, ruangan, kuota.</td></tr>
+<tr><td>Transaksi</td><td><code>krs</code>, <code>krs_detail</code>, <code>daftar_tunggu</code></td><td>Dokumen KRS, baris MK yang diambil, antrean kursi penuh.</td></tr>
+</table>
+
+<p>Relasi inti: <code>users</code> 1—1 <code>mahasiswa</code>/<code>dosen_wali</code>; <code>kurikulum</code> 1—N <code>mata_kuliah</code>; <code>mata_kuliah</code> 1—N <code>kelas_paralel</code> &amp; <code>riwayat_nilai</code>; <code>mahasiswa</code> 1—N <code>krs</code>; <code>krs</code> 1—N <code>krs_detail</code>; <code>kelas_paralel</code> 1—N <code>krs_detail</code> &amp; <code>daftar_tunggu</code>.</p>
+
+<h2 id="integritas">4.2 Integritas &amp; constraint</h2>
+<ul>
+  <li><b>UNIQUE</b>: <code>users.email</code>, <code>sessions.token</code>, <code>(kurikulum_id,kode)</code> pada MK, <code>uq_krs(mahasiswa_id,semester_id)</code> (satu KRS per semester), <code>uq_detail(krs_id,kelas_paralel_id)</code>, <code>uq_ekuivalensi</code>, <code>uq_nilai</code>.</li>
+  <li><b>CHECK</b>: role user, periode &amp; status semester, hari kelas, <code>jam_mulai &lt; jam_selesai</code>, <code>sks BETWEEN 1 AND 6</code>, status KRS, status baris, status antre, <code>kuota_maksimal &gt; 0</code>.</li>
+  <li><b>FOREIGN KEY</b>: menjaga referensial; <code>sessions.user_id</code>, profil, dan <code>prasyarat_item.grup_id</code> memakai <code>ON DELETE CASCADE</code>.</li>
+  <li><b>Soft delete</b>: setiap SELECT master menyertakan <code>deleted_at IS NULL</code>.</li>
+  <li><b>Bukan FLOAT</b>: <code>nilai_indeks</code> dan <code>ips_terakhir</code> memakai <code>DECIMAL(3,2)</code>.</li>
+</ul>
+
+<!-- ============ 5. STATE ============ -->
+<h1 class="chapter" id="state">5. Mesin Status (State Machine)</h1>
+<p>Status KRS didefinisikan sekali di <code>internal/model/krs.go</code> dan transisinya di <code>internal/service/krs.go</code> sebagai peta <code>transisi</code>—sumber tunggal kebenaran.</p>
+
+<pre>DRAFT ──AJUKAN──▶ DIAJUKAN ──SETUJUI──▶ DISETUJUI_TERKUNCI ──BUKA_PERUBAHAN──▶ MASA_PERUBAHAN ──KUNCI_FINAL──▶ TERKUNCI_FINAL
+                     │ ▲
+          MINTA_REVISI│ │AJUKAN
+                     ▼ │
+                   REVISI</pre>
+
+<pre>var transisi = map[string]map[string]string{
+    model.StatusDraft:     {AksiAjukan: model.StatusDiajukan},
+    model.StatusDiajukan:  {AksiSetujui: model.StatusDisetujui,
+                            AksiMintaRevisi: model.StatusRevisi},
+    model.StatusRevisi:    {AksiAjukan: model.StatusDiajukan},
+    model.StatusDisetujui: {AksiBukaPerubahan: model.StatusPerubahan},
+    model.StatusPerubahan: {AksiKunciFinal: model.StatusFinal},
+}</pre>
+
+<table>
+<tr><th>Status</th><th>Makna</th><th>Boleh ubah isi?</th></tr>
+<tr><td><code>DRAFT</code></td><td>Sedang disusun mahasiswa</td><td>Ya</td></tr>
+<tr><td><code>DIAJUKAN</code></td><td>Menunggu review dosen wali</td><td>Tidak</td></tr>
+<tr><td><code>REVISI</code></td><td>Dikembalikan untuk diperbaiki</td><td>Ya</td></tr>
+<tr><td><code>DISETUJUI_TERKUNCI</code></td><td>Disetujui &amp; terkunci</td><td>Tidak</td></tr>
+<tr><td><code>MASA_PERUBAHAN</code></td><td>Periode perubahan dibuka</td><td>Tidak (tahap 1)</td></tr>
+<tr><td><code>TERKUNCI_FINAL</code></td><td>Final, tidak dapat diubah</td><td>Tidak</td></tr>
+</table>
+
+<p><b>Fungsi <code>TransisiStatus(dari, aksi)</code></b> mengembalikan status tujuan atau <code>ValidasiError</code> “Aksi X tidak diizinkan dari status Y”. <b>Guarded update</b>: setiap perubahan memakai klausa <code>WHERE id = ? AND status_krs = ?</code> sehingga request bersamaan tidak menimpa transisi yang lebih dulu berhasil.</p>
+
+<h3>Status baris KRS &amp; antrean</h3>
+<ul>
+  <li><code>krs_detail.status_baris</code>: <code>AKTIF</code> (dihitung ke SKS/kuota) atau <code>DIBATALKAN</code> (riwayat dipertahankan; tidak dihitung).</li>
+  <li><code>daftar_tunggu.status_antre</code>: <code>MENUNGGU</code> → <code>DIPROMOSIKAN</code> (dapat kursi) / <code>GAGAL</code> (tidak layak saat giliran). Urutan antre = <code>id</code> menaik (FIFO deterministik).</li>
+</ul>
+
+<!-- ============ 6. ATURAN ============ -->
+<h1 class="chapter" id="aturan">6. Aturan Bisnis Inti</h1>
+<p>Semua aturan ini hidup di <code>internal/service</code> dan dijalankan sebelum satu kelas ditambahkan ke KRS (<code>ValidasiService.CekTambahKelas</code>), baik saat mahasiswa menambah kelas maupun saat promosi waitlist.</p>
+
+<h2 id="sks">6.1 Batas SKS dari IPS</h2>
+<pre>func BatasSKS(ips float64) int {
+    switch {
+    case ips &gt;= 3.00: return 24
+    case ips &gt;= 2.50: return 21
+    case ips &gt;= 2.00: return 18
+    default:          return 15
+    }
+}</pre>
+<p>Penambahan ditolak bila <code>totalSKS + tambahan &gt; batas</code>. Pesan galat: “Batas SKS 24 terlampaui”. Total SKS selalu dihitung ulang dari baris <code>AKTIF</code> (<code>hitungUlangSKS</code>).</p>
+
+<h2 id="prasyarat">6.2 Prasyarat AND/OR &amp; ekuivalensi</h2>
+<p>Prasyarat berstruktur dua tingkat: beberapa <b>grup</b> (masing-masing <code>AND</code> atau <code>OR</code>), tiap grup berisi <b>item</b> mata kuliah dengan nilai minimum. Evaluasi:</p>
+<pre>1. nilai = PetaNilai(riwayat)  // mk_id -&gt; nilai final tertinggi
+2. gabungkan nilai MK lama yang ekuivalen (ambil yang lebih tinggi)
+3. untuk tiap grup:
+     AND -&gt; semua item harus lolos
+     OR  -&gt; cukup satu item lolos</pre>
+<p>Contoh seed: <i>Basis Data Lanjut</i> = <code>AND(Basis Data)</code> + <code>OR(Pemrograman Web, Pemrograman Mobile)</code>, semua <code>nilai_min = 2.00</code>. Budi lolos lewat ekuivalensi Web K2018; Citra lolos lewat Mobile; Dian gagal karena cabang OR belum terpenuhi.</p>
+
+<h2 id="bentrok">6.3 Bentrok jadwal &amp; ruangan</h2>
+<pre>func overlap(a, b KelasParalel) bool {
+    return a.JamMulai &lt; b.JamSelesai &amp;&amp; a.JamSelesai &gt; b.JamMulai
+}
+// BentrokJadwal: hari sama + overlap
+// BentrokRuangan: ruangan sama + hari sama + overlap</pre>
+<p>Jam disimpan sebagai <code>TIME</code> dan diformat <code>HH:MM</code>; perbandingan string leksikografis valid untuk format tersebut.</p>
+
+<h2 id="waitlist">6.4 Daftar tunggu &amp; promosi FIFO</h2>
+<p>Saat kelas penuh, mahasiswa masuk antrean. Setiap ada kursi dilepas, <code>WaitlistService.Promosikan</code> memproses kandidat satu-per-satu dalam transaksi sendiri:</p>
+<ol>
+  <li><b>Kunci baris kelas</b> <code>SELECT kuota_maksimal ... FOR UPDATE</code> agar dua promosi tidak melihat kursi kosong yang sama (mencegah <i>overbook</i>).</li>
+  <li>Ambil kandidat tertua <code>ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED</code>.</li>
+  <li>Jika KRS tidak lagi bisa diubah atau validasi gagal → tandai <code>GAGAL</code>, lanjut kandidat berikutnya.</li>
+  <li>Jika layak → <code>INSERT ... ON DUPLICATE KEY UPDATE status_baris='AKTIF'</code>, perbarui total SKS, tandai <code>DIPROMOSIKAN</code>, commit.</li>
+  <li>Berhenti saat kuota penuh atau antrean habis.</li>
+</ol>
+<div class="warn"><b>Anti-overbook:</b> kunci pada baris <code>kelas_paralel</code> menyerialkan promosi untuk kelas yang sama; <code>SKIP LOCKED</code> menghindari saling tunggu antar transaksi.</div>
+
+<!-- ============ 7. MAIN ============ -->
+<h1 class="chapter" id="main">7. Titik Masuk &amp; Perakitan (cmd/web/main.go)</h1>
+<p><code>main()</code> memuat konfigurasi, membuka pool database, menyusun <code>http.Server</code> (dengan timeout), lalu <code>ListenAndServe</code>. Semua dependensi dirangkai di <code>newMux</code>.</p>
+<pre>srv := &amp;http.Server{
+    Addr:              cfg.Addr,
+    Handler:           middleware.Logging(newMux(db, cfg)),
+    ReadHeaderTimeout: 5 * time.Second,
+    ReadTimeout:       10 * time.Second,
+    WriteTimeout:      30 * time.Second,
+    IdleTimeout:       60 * time.Second,
+}</pre>
+<h3>Urutan perakitan di newMux</h3>
+<ol>
+  <li><b>Renderer</b> <code>handler.NewRenderer()</code> memuat 15 template.</li>
+  <li><b>Auth</b>: <code>UserRepo</code> + <code>SessionRepo</code> → <code>AuthService</code> → <code>AuthHandler</code> + <code>middleware.Auth</code>.</li>
+  <li><b>Admin master</b>: banyak repo master → <code>AdminMasterHandler</code>.</li>
+  <li><b>KRS</b>: <code>KRSRepo</code>, <code>KRSDetailRepo</code>, <code>KelasParalelRepo</code>, <code>SemesterRepo</code>, <code>MahasiswaRepo</code>, <code>DaftarTungguRepo</code>, <code>RiwayatNilaiRepo</code>, <code>PrasyaratRepo</code>, <code>EkuivalensiRepo</code> → <code>ValidasiService</code> → <code>WaitlistService</code> → <code>KRSService</code> → <code>KRSHandler</code>.</li>
+  <li><b>Dosen</b>: <code>DosenService</code> (+ repo) → <code>DosenHandler</code>.</li>
+  <li><b>Rekap</b>: <code>RekapService</code> (+ <code>RekapRepo</code>) → <code>AdminRekapHandler</code>.</li>
+</ol>
+<h3>Dua mux</h3>
+<p><code>mux</code> publik memuat <code>/login</code> dan <code>/static/</code>. <code>privat</code> memuat semua halaman lain dan dipasang di mux utama melalui <code>authMw.RequireLogin(privat)</code>. Pembatasan role memakai pembungkus <code>adminOnly</code>, <code>studentOnly</code>, <code>dosenOnly</code> (memanggil <code>RequireRole</code>). Endpoint keputusan dosen dibungkus <code>http.NewCrossOriginProtection().Handler(...)</code> untuk anti-CSRF.</p>
+<pre>func bukaDB(dsn string) (*sql.DB, error) {
+    db, _ := sql.Open("mysql", dsn)
+    // PingContext 5 dtk
+    db.SetMaxOpenConns(25); db.SetMaxIdleConns(25)
+    db.SetConnMaxLifetime(5 * time.Minute)
+    return db, nil
+}</pre>
+
+<!-- ============ 8. CONFIG ============ -->
+<h1 class="chapter" id="config">8. Konfigurasi</h1>
+<p><code>internal/config/config.go</code> memuat <code>.env</code> (opsional) lalu membaca environment.</p>
+<table>
+<tr><th>Variabel</th><th>Wajib</th><th>Default</th><th>Arti</th></tr>
+<tr><td><code>ADDR</code></td><td>Tidak</td><td><code>:8080</code></td><td>Alamat bind server HTTP</td></tr>
+<tr><td><code>DB_DSN</code></td><td><b>Ya</b></td><td>—</td><td>DSN MySQL, mis. <code>app:pass@tcp(127.0.0.1:3306)/krsync?parseTime=true&amp;charset=utf8mb4</code></td></tr>
+<tr><td><code>COOKIE_SECURE</code></td><td>Tidak</td><td>false</td><td><code>true</code> → cookie session hanya dikirim via HTTPS</td></tr>
+<tr><td><code>TEST_DB_DSN</code></td><td>Untuk tes</td><td>—</td><td>DSN untuk <code>make test-db</code> (integrasi MySQL)</td></tr>
+</table>
+<p>Bila <code>DB_DSN</code> kosong, <code>Load</code> mengembalikan error dan aplikasi berhenti. DSN harus memuat <code>parseTime=true</code> (agar <code>TIME/DATE</code> dipindai sebagai tipe waktu) dan <code>charset=utf8mb4</code>.</p>
+
+<!-- ============ 9. MIDDLEWARE ============ -->
+<h1 class="chapter" id="middleware">9. Middleware</h1>
+<h2>Logging</h2>
+<p>Mencatat <code>metode path durasi</code> untuk setiap request; membungkus handler berikutnya.</p>
+<h2>Auth</h2>
+<ul>
+  <li><b><code>RequireLogin</code></b>: ambil cookie <code>session</code>; validasi lewat <code>AuthService.UserDariToken</code>; bila tidak ada/kedaluwarsa → redirect <code>/login</code>; bila error server → 500; bila valid → simpan <code>model.User</code> ke <code>context</code>.</li>
+  <li><b><code>RequireRole(role, next)</code></b>: harus dipasang <i>setelah</i> <code>RequireLogin</code>; ambil user dari context; role tidak cocok → <code>403</code>.</li>
+  <li><b><code>UserDari(ctx)</code></b>: mengambil kembali user dari context.</li>
+</ul>
+<div class="note"><b>Kunci context privat:</b> <code>type ctxKey struct{}</code> mencegah tabrakan kunci context dari paket lain.</div>
+
+<!-- ============ 10. HANDLER ============ -->
+<h1 class="chapter" id="handler">10. Lapisan Handler</h1>
+<p>Handler bertugas: membaca input (form/path/cookie), memanggil service, menangani error domain, merender template atau redirect. Semua render memakai <code>Renderer</code> bersama.</p>
+<h2>AuthHandler</h2>
+<p><code>FormLogin</code> menampilkan form; <code>Login</code> memanggil <code>AuthService.Login</code>. Kredensial salah → 401 dengan pesan; input invalid → 400; sukses → set cookie <code>session</code> (MaxAge 7 hari, HttpOnly, Secure sesuai config, SameSite=Lax) lalu redirect <code>/</code>. <code>Logout</code> menghapus session di DB dan mengosongkan cookie (MaxAge −1).</p>
+<h2>KRSHandler</h2>
+<table>
+<tr><th>Method</th><th>Fungsi</th></tr>
+<tr><td><code>Dashboard</code></td><td>Ringkasan IPS, batas SKS, status KRS, detail aktif.</td></tr>
+<tr><td><code>FormIsi</code></td><td>Daftar kelas semester aktif + jumlah terisi per kelas.</td></tr>
+<tr><td><code>TambahKelas</code></td><td>Panggil service; bila penuh → redirect <code>/krs/tunggu?pesan=antre</code>; bila ditolak validasi → render ulang 400.</td></tr>
+<tr><td><code>HapusKelas</code></td><td>Batalkan baris (status DIBATALKAN) lalu picu promosi waitlist.</td></tr>
+<tr><td><code>Ajukan</code></td><td>Validasi minimal satu baris AKTIF + transisi status.</td></tr>
+<tr><td><code>Tunggu</code> / <code>Lembar</code></td><td>Daftar tunggu mahasiswa; lembar KRS siap cetak (hanya AKTIF).</td></tr>
+</table>
+<h2>DosenHandler</h2>
+<p><code>Bimbingan</code> (daftar mahasiswa bimbingan + status), <code>Detail</code> (review satu KRS), <code>Setujui</code>/<code>MintaRevisi</code> (POST, diproteksi CSRF). Handler meneruskan <code>versi_pengajuan</code> (dari <code>submitted_at</code>) agar form usang ditolak.</p>
+<h2>AdminMasterHandler &amp; AdminRekapHandler</h2>
+<p>Admin mengelola semester, kurikulum, MK, prasyarat, kelas, dan nilai (CRUD, master soft-delete). <code>AdminRekapHandler.Daftar</code> menampilkan rekap keterisian + antrean per kelas pada semester aktif.</p>
+<h2>Renderer &amp; helper</h2>
+<p><code>NewRenderer</code> menggabungkan <code>layout.html</code> + <code>header</code> + <code>sidebar</code> + <code>footer</code> + halaman tujuan. <code>TampilStatus</code> merender ke <code>bytes.Buffer</code> dulu sehingga respons tidak setengah jadi bila template gagal, lalu menulis status HTTP. Fungsi template <code>add_one</code> dipakai untuk penomoran baris.</p>
+
+<!-- ============ 11. SERVICE ============ -->
+<h1 class="chapter" id="service">11. Lapisan Service</h1>
+<h2>AuthService</h2>
+<p>Normalisasi email, ambil hash via <code>UserRepo.HashByEmail</code>, bandingkan dengan <code>bcrypt.CompareHashAndPassword</code>, tolak akun nonaktif, lalu buat token lewat <code>SessionRepo.Buat</code> (token <code>crypto/rand.Text()</code>, berlaku 7 hari). <code>UserDariToken</code> dan <code>Logout</code> meneruskan ke repository session.</p>
+<h2>KRSService</h2>
+<ul>
+  <li><code>Ambil</code>: temukan/ciptakan KRS DRAFT untuk semester aktif.</li>
+  <li><code>TambahKelas</code>: cek status boleh-ubah + periode pengisian aktif → validasi → bila kuota penuh masukkan antrean, jika tidak tambah detail + hitung ulang SKS.</li>
+  <li><code>HapusKelas</code>: batalkan baris, hitung ulang SKS, lalu promosikan waitlist.</li>
+  <li><code>Ajukan</code>: transisi status + pastikan minimal satu baris AKTIF + tandai <code>submitted_at</code>.</li>
+  <li><code>hitungUlangSKS</code>: jumlah SKS baris AKTIF → simpan ke <code>krs.total_sks</code>.</li>
+</ul>
+<h2>ValidasiService</h2>
+<p><code>CekTambahKelas</code> menjalankan berurutan: duplikasi (kelas/MK sama), bentrok jadwal, batas SKS, lalu prasyarat + ekuivalensi. Hasil gagal berupa <code>*ValidasiError</code> yang aman ditampilkan ke pengguna.</p>
+<h2>WaitlistService</h2>
+<p><code>Promosikan</code> memanggil <code>cobaSatu</code> berulang sampai kuota penuh / antrean habis. <code>cobaSatu</code> adalah inti transaksi anti-overbook (lihat 6.4).</p>
+<h2>DosenService &amp; RekapService</h2>
+<p><code>DosenService</code> memastikan mahasiswa benar dibimbing dosen pemilik akun (<code>DosenWaliID</code> cocok), lalu <code>Putuskan</code> memvalidasi <code>krs.ID</code> + <code>VersiPengajuan</code> dan mewajibkan catatan saat minta revisi (<code>ErrCatatanRevisiWajib</code>). <code>RekapService</code> mengambil semester aktif + rekap kelas.</p>
+
+<!-- ============ 12. REPOSITORY ============ -->
+<h1 class="chapter" id="repository">12. Lapisan Repository</h1>
+<p>Satu-satunya lapisan yang memuat SQL. Pola umum: konstanta kolom (<code>kolomKRS</code>, <code>kolomKelas</code>, …), fungsi <code>scan*</code> untuk memetakan baris, konversi <code>sql.ErrNoRows</code> → <code>model.ErrNotFound</code>, dan helper <code>pastikanAdaBaris</code> yang mengubah “0 baris terpengaruh” menjadi <code>ErrNotFound</code>.</p>
+<table>
+<tr><th>Repo</th><th>Tanggung jawab / metode kunci</th></tr>
+<tr><td><code>UserRepo</code></td><td><code>HashByEmail</code>, <code>CariByID</code>, <code>Tambah</code> (email duplikat → <code>ErrEmailTerpakai</code> via kode MySQL 1062).</td></tr>
+<tr><td><code>SessionRepo</code></td><td><code>Buat</code>, <code>UserDariToken</code> (join users, cek <code>expires_at &gt; NOW()</code> &amp; aktif), <code>Hapus</code>.</td></tr>
+<tr><td><code>SemesterRepo</code></td><td><code>Aktif</code> (status ≠ SELESAI, terbaru), CRUD, <code>UbahStatus</code>.</td></tr>
+<tr><td><code>KurikulumRepo</code> / <code>MataKuliahRepo</code></td><td>CRUD + soft delete (<code>deleted_at IS NULL</code>).</td></tr>
+<tr><td><code>PrasyaratRepo</code></td><td><code>GrupUntukMK</code> (join grup+item+MK, dikelompokkan), <code>Semua</code>, tambah grup/item, hapus grup (cascade).</td></tr>
+<tr><td><code>EkuivalensiRepo</code></td><td><code>UntukMK</code>, <code>PetaSemua</code> (mk_baru→[]mk_lama), CRUD.</td></tr>
+<tr><td><code>MahasiswaRepo</code> / <code>DosenWaliRepo</code></td><td>Pencarian by user/id, bimbingan, ubah IPS / daftar dosen.</td></tr>
+<tr><td><code>RiwayatNilaiRepo</code></td><td><code>Semua</code>, <code>Simpan</code> (UPSERT by mahasiswa+mk+semester).</td></tr>
+<tr><td><code>KelasParalelRepo</code></td><td><code>Semua</code>/<code>CariByID</code>, <code>JumlahTerisi</code>, <code>KelasDiambil</code> (baris AKTIF), CRUD (soft delete).</td></tr>
+<tr><td><code>KRSRepo</code></td><td><code>CariAktif</code>/<code>CariByID</code>, <code>Bimbingan</code>, <code>Tambah</code>, <code>UbahStatus</code>, <code>TandaiDiajukan</code>, <code>Setujui</code>/<code>MintaRevisi</code> (guarded + versi), <code>UbahTotalSKS(Tx)</code>.</td></tr>
+<tr><td><code>KRSDetailRepo</code></td><td><code>Tambah</code> (UPSERT aktifkan kembali), <code>Hapus</code> (set DIBATALKAN), <code>Semua</code>.</td></tr>
+<tr><td><code>DaftarTungguRepo</code></td><td><code>Antre</code> (kunci kelas, hindari duplikat), <code>SemuaMilik</code>, <code>KandidatBerikutnyaTx</code> (<code>FOR UPDATE SKIP LOCKED</code>), <code>UbahStatusTx</code>.</td></tr>
+<tr><td><code>RekapRepo</code></td><td><code>RekapKelas</code>: hitung DISTINCT AKTIF &amp; MENUNGGU per kelas pada semester.</td></tr>
+</table>
+
+<h3>Mekanisme “versi pengajuan”</h3>
+<p><code>submitted_at</code> di-cast ke string dan dipakai sebagai versi. Saat mengajukan, <code>TandaiDiajukan</code> memakai <code>CASE WHEN submitted_at &gt;= NOW() THEN submitted_at + INTERVAL 1 SECOND ELSE NOW() END</code> agar dua pengajuan pada detik yang sama tetap punya versi berbeda. <code>Setujui</code>/<code>MintaRevisi</code> mencocokkan versi tersebut, sehingga form dosen yang usang tidak bisa menyetujui pengajuan yang lebih baru.</p>
+
+<!-- ============ 13. MODEL ============ -->
+<h1 class="chapter" id="model">13. Model &amp; Konstanta</h1>
+<p><code>internal/model</code> berisi struct murni (tanpa logika) dan konstanta domain. Tidak ada tipe yang menyimpan password hash di struct <code>User</code>, sehingga aman dikirim ke handler/template.</p>
+<table>
+<tr><th>Berkas</th><th>Isi</th></tr>
+<tr><td><code>user.go</code></td><td><code>User{ID,Nama,Email,Role}</code>; <code>ErrEmailTerpakai</code>, <code>ErrLoginGagal</code>, <code>ErrAkunNonaktif</code>.</td></tr>
+<tr><td><code>mahasiswa.go</code></td><td><code>Mahasiswa</code>, <code>DosenWali</code>, <code>RiwayatNilai</code>.</td></tr>
+<tr><td><code>akademik.go</code></td><td><code>Semester</code>, <code>Kurikulum</code>, <code>MataKuliah</code>, <code>KelasParalel</code>, <code>PrasyaratGrup/Item</code>, <code>Ekuivalensi</code>.</td></tr>
+<tr><td><code>krs.go</code></td><td>Konstanta status; <code>KRS</code>, <code>KRSDetail</code>, <code>DaftarTunggu</code>, <code>RingkasanBimbingan</code>, <code>RekapKelas</code>.</td></tr>
+<tr><td><code>konstanta.go</code></td><td><code>NilaiLulus = 2.00</code>, <code>MaxSKS = 24</code>.</td></tr>
+<tr><td><code>errors.go</code></td><td><code>ErrNotFound</code>.</td></tr>
+</table>
+<div class="note"><code>ValidasiError</code> (di paket service) membawa pesan yang aman ditampilkan ke pengguna; <code>errors.As</code> dipakai handler untuk membedakannya dari error server (500).</div>
+
+<!-- ============ 14. TEMPLATE ============ -->
+<h1 class="chapter" id="template">14. Template &amp; Frontend</h1>
+<p>Template memakai <code>html/template</code> dengan <code>define</code>/<code>template</code>. <code>layout.html</code> mendefinisikan kerangka: <code>&lt;head&gt;</code> (CSS <code>/static/style.css</code>), header, shell, sidebar (jika login), <code>&lt;main id="konten"&gt;</code>, footer, dan skrip <code>/static/app.js</code>.</p>
+<h3>Daftar halaman (15)</h3>
+<p><code>home.html</code>, <code>auth/login.html</code>, <code>admin/{semester,kurikulum,mk,kelas,prasyarat,nilai,rekap}.html</code>, <code>mahasiswa/{dashboard,isi-krs,tunggu,lembar}.html</code>, <code>dosen/{bimbingan,detail}.html</code>.</p>
+<h3>Header, sidebar, beranda, login</h3>
+<ul>
+  <li><b>header</b>: brand + nama/role user.</li>
+  <li><b>sidebar</b>: menu berbeda menurut <code>Role</code> (ADMIN_PRODI / MAHASISWA / DOSEN_WALI) + tombol keluar (form POST <code>/logout</code>).</li>
+  <li><b>home</b>: hero + kartu tautan cepat sesuai role.</li>
+  <li><b>login</b>: form email/password + pesan error; akun dibuat admin (tanpa registrasi mandiri).</li>
+</ul>
+<p><b>Aset statis</b> di <code>public/</code>: <code>style.css</code> (desain hangat/krem, tipografi serif untuk brand) dan <code>app.js</code> (perilaku UI ringan). <b>Lembar KRS</b> (<code>mahasiswa/lembar.html</code>) memiliki stylesheet cetak agar rapi pada A4 dan menyembunyikan sidebar/tombol saat dicetak.</p>
+
+<!-- ============ 15. ALUR ============ -->
+<h1 class="chapter" id="alur">15. Telusur Alur Nyata (Request Traces)</h1>
+
+<h2>15.1 Mahasiswa menambah kelas</h2>
+<ol>
+  <li><code>POST /krs/kelas</code> (role MAHASISWA) → <code>KRSHandler.TambahKelas</code>.</li>
+  <li>Handler mengambil KRS aktif via <code>KRSService.Ambil</code>, membaca <code>kelas_paralel_id</code>, memanggil <code>Svc.TambahKelas</code>.</li>
+  <li>Service: cek status boleh-ubah + periode <code>PENGISIAN_KRS</code>; <code>CekTambahKelas</code> (duplikasi → bentrok → SKS → prasyarat/ekuivalensi).</li>
+  <li><code>JumlahTerisi</code>: jika penuh → <code>Tunggu.Antre</code> (transaksi + kunci kelas), return <code>true</code>; handler redirect <code>/krs/tunggu?pesan=antre</code>.</li>
+  <li>Jika ada kursi → <code>Detail.Tambah</code> (UPSERT AKTIF) → <code>hitungUlangSKS</code> → redirect <code>/krs/isi?pesan=ditambah</code>.</li>
+  <li>Galat validasi → render ulang form dengan <code>400</code> dan pesan.</li>
+</ol>
+
+<h2>15.2 Mahasiswa mengajukan KRS</h2>
+<ol>
+  <li><code>POST /krs/ajukan</code> → <code>KRSService.Ajukan</code>.</li>
+  <li><code>TransisiStatus(DRAFT|REVISI, AJUKAN)</code> → <code>DIAJUKAN</code>.</li>
+  <li>Cek periode aktif; pastikan minimal satu baris AKTIF.</li>
+  <li><code>KRSRepo.TandaiDiajukan</code> (guarded + set <code>submitted_at</code> unik).</li>
+</ol>
+
+<h2>15.3 Dosen menyetujui / minta revisi</h2>
+<ol>
+  <li><code>POST /bimbingan/{id}/setujui</code> (CSRF-protected) → <code>DosenHandler</code> → <code>DosenService.Putuskan</code>.</li>
+  <li>Service memastikan mahasiswa bimbingan dosen ini; validasi <code>krs.ID</code> + <code>VersiPengajuan</code> cocok dengan form.</li>
+  <li><code>SETUJUI</code>: <code>KRSRepo.Setujui</code> (join mahasiswa, cocokkan dosen &amp; versi, set <code>approved_at</code>) → <code>DISETUJUI_TERKUNCI</code>.</li>
+  <li><code>MINTA_REVISI</code>: wajib catatan; <code>MintaRevisi</code> menyimpan catatan → <code>REVISI</code>.</li>
+  <li>Versi usang → <code>422</code> “Pengajuan KRS sudah berubah…”; lintas origin → <code>403</code>.</li>
+</ol>
+
+<h2>15.4 Promosi waitlist saat kursi dilepas</h2>
+<ol>
+  <li><code>POST /krs/kelas/{id}/hapus</code> → <code>HapusKelas</code> → <code>Detail.Hapus</code> (DIBATALKAN) → <code>hitungUlangSKS</code>.</li>
+  <li><code>Waitlist.Promosikan(kelasID)</code> loop <code>cobaSatu</code>: kunci kelas → ambil kandidat FIFO (<code>SKIP LOCKED</code>) → validasi → isi kursi + total SKS + <code>DIPROMOSIKAN</code>.</li>
+  <li>Kandidat tidak layak → <code>GAGAL</code>, lanjut berikutnya; berhenti saat penuh/habis.</li>
+</ol>
+
+<!-- ============ 16. KEAMANAN ============ -->
+<h1 class="chapter" id="keamanan">16. Keamanan</h1>
+<table>
+<tr><th>Aspek</th><th>Implementasi</th></tr>
+<tr><td>Password</td><td><code>bcrypt</code> (hash di seed, verifikasi <code>CompareHashAndPassword</code>); tidak ada registrasi mandiri.</td></tr>
+<tr><td>Session</td><td>Token acak <code>crypto/rand.Text()</code>, tersimpan di DB dengan <code>expires_at</code> 7 hari.</td></tr>
+<tr><td>Cookie</td><td><code>HttpOnly</code>, <code>SameSite=Lax</code>, <code>Secure</code> bila <code>COOKIE_SECURE=true</code>; logout menghapus session &amp; cookie.</td></tr>
+<tr><td>Otorisasi</td><td>RBAC via <code>RequireRole</code> (ADMIN_PRODI / MAHASISWA / DOSEN_WALI); pembatasan kepemilikan ditegakkan di service (dosen hanya bimbingannya, mahasiswa hanya miliknya).</td></tr>
+<tr><td>CSRF</td><td><code>http.NewCrossOriginProtection()</code> pada endpoint keputusan dosen; request lintas origin ditolak 403.</td></tr>
+<tr><td>SQL injection</td><td>Seluruh query memakai placeholder <code>?</code>; tidak ada string SQL yang dibangun dari input pengguna.</td></tr>
+<tr><td>Race condition</td><td><code>FOR UPDATE</code>, <code>SKIP LOCKED</code>, dan guarded update berbasis status/versi.</td></tr>
+<tr><td>XSS</td><td><code>html/template</code> melakukan escaping otomatis.</td></tr>
+</table>
+
+<!-- ============ 17. TESTING ============ -->
+<h1 class="chapter" id="testing">17. Strategi Pengujian</h1>
+<p>Proyek memisahkan <b>unit test</b> (tanpa database) dan <b>tes integrasi MySQL</b> (dijalankan bila <code>TEST_DB_DSN</code> di-set).</p>
+<h3>Unit test</h3>
+<p>Menguji logika murni: <code>TransisiStatus</code>, <code>BatasSKS</code>/<code>SKSMelebihi</code>, <code>CekPrasyarat</code>, <code>BentrokJadwal</code>/<code>BentrokRuangan</code>, <code>NilaiTerbaik</code>/<code>PetaNilai</code>, serta middleware (<code>UserDari</code>, <code>RequireRole</code>).</p>
+<h3>Tes integrasi (MySQL)</h3>
+<table>
+<tr><th>Tes</th><th>Yang diverifikasi</th></tr>
+<tr><td><code>TestTransaksi</code> (db)</td><td>DDL + seed nyata: FK, status sah, duplikasi, total kursi.</td></tr>
+<tr><td><code>TestPromosikanTidakOverbookSaatKonkuren</code></td><td>Promosi waitlist konkuren tidak melampaui kuota.</td></tr>
+<tr><td><code>TestApprovalDosenWali</code></td><td>Siklus setujui/revisi, validasi catatan, deteksi form usang.</td></tr>
+<tr><td><code>TestKeputusanDosenMenolakPermintaanLintasOrigin</code></td><td>Anti-CSRF (403).</td></tr>
+<tr><td><code>TestRekapProdi</code></td><td>Angka rekap, pengecualian baris batal/kelas terhapus, akses role.</td></tr>
+<tr><td><code>TestLembarKRSSiapCetak</code></td><td>Konten penting pada lembar cetak.</td></tr>
+</table>
+<h3>Perintah verifikasi</h3>
+<pre>go build ./...
+go vet ./...
+gofmt -l .                 # harus kosong
+go test ./...              # unit, tanpa DB
+make test-db TEST_DB_DSN='root@tcp(127.0.0.1:3306)/?parseTime=true&amp;multiStatements=true'</pre>
+
+<!-- ============ 18. MENJALANKAN ============ -->
+<h1 class="chapter" id="menjalankan">18. Menjalankan Proyek</h1>
+<h3>Prasyarat</h3>
+<p>Go 1.26+ dan MySQL 8.0.16+ (agar <code>CHECK</code> ditegakkan).</p>
+<h3>Langkah</h3>
+<pre># 1. Siapkan database
+make schema DB_NAME=krsync
+make seed   DB_NAME=krsync
+
+# 2. Isi .env
+#    DB_DSN=app:pass@tcp(127.0.0.1:3306)/krsync?parseTime=true&amp;charset=utf8mb4
+#    ADDR=:8080
+#    COOKIE_SECURE=false
+
+# 3. Jalankan
+make dev     # hot reload via wgo  &rarr; http://localhost:8080
+# atau
+make build &amp;&amp; ./krsync</pre>
+<h3>Akun demo (dari seed)</h3>
+<table>
+<tr><th>Peran</th><th>Email</th><th>Password</th><th>IPS</th><th>Batas SKS</th></tr>
+<tr><td>Admin Prodi</td><td><code>admin@krsync.test</code></td><td><code>admin123</code></td><td>—</td><td>—</td></tr>
+<tr><td>Dosen Wali</td><td><code>dosen@krsync.test</code></td><td><code>dosen123</code></td><td>—</td><td>—</td></tr>
+<tr><td>Budi Santoso</td><td><code>budi@krsync.test</code></td><td><code>mhs123</code></td><td>3.25</td><td>24</td></tr>
+<tr><td>Citra Lestari</td><td><code>citra@krsync.test</code></td><td><code>mhs123</code></td><td>2.75</td><td>21</td></tr>
+<tr><td>Dian Pratama</td><td><code>dian@krsync.test</code></td><td><code>mhs123</code></td><td>2.10</td><td>18</td></tr>
+<tr><td>Eko Wijaya</td><td><code>eko@krsync.test</code></td><td><code>mhs123</code></td><td>1.80</td><td>15</td></tr>
+</table>
+<p>Skrip penerimaan lengkap (10 pemeriksaan klik-per-klik) tersedia di <code>docs/DEMO.md</code>: rekap admin, batas SKS, prasyarat OR lewat ekuivalensi, prasyarat gagal, bentrok jadwal, kelas penuh → antre, promosi waitlist menjaga kuota, siklus persetujuan, dan lembar KRS cetak.</p>
+
+<!-- ============ 19. KONVENSI ============ -->
+<h1 class="chapter" id="konvensi">19. Konvensi Kode</h1>
+<ul>
+  <li><b>Penamaan repo</b>: <code>Semua</code>, <code>CariByID</code>, <code>Tambah</code>, <code>Ubah</code>, <code>Hapus</code>. Handler: <code>FormTambah</code>, <code>FormEdit</code>, <code>Simpan</code>, <code>Hapus</code>. Sturktur form: <code>XxxForm</code>.</li>
+  <li><b>Error</b>: <code>model.ErrNotFound</code> untuk “tidak ada” (dikonversi dari <code>sql.ErrNoRows</code>/0 baris), <code>service.ValidasiError</code> untuk input yang aman ditampilkan.</li>
+  <li><b>PRG</b>: setiap POST sukses → redirect 303.</li>
+  <li><b>Template baru</b>: wajib menambahkan path ke slice <code>halaman</code> di <code>NewRenderer</code>; <code>template.Must</code> membuat aplikasi panic saat start bila berkas hilang (fail fast).</li>
+  <li><b>Master soft-delete</b>: semua SELECT master menyertakan <code>deleted_at IS NULL</code>.</li>
+  <li><b>Uang/nilai</b>: <code>DECIMAL(3,2)</code>, bukan FLOAT.</li>
+  <li><b>Commit</b>: conventional commits, minimal satu task per commit.</li>
+</ul>
+
+<!-- ============ 20. LAMPIRAN ============ -->
+<h1 class="chapter" id="lampiran">20. Lampiran</h1>
+<h2>20.1 Tabel rute lengkap</h2>
+<table>
+<tr><th>Method</th><th>Path</th><th>Handler</th><th>Role</th></tr>
+<tr><td>GET</td><td><code>/login</code></td><td>AuthHandler.FormLogin</td><td>publik</td></tr>
+<tr><td>POST</td><td><code>/login</code></td><td>AuthHandler.Login</td><td>publik</td></tr>
+<tr><td>GET</td><td><code>/static/</code></td><td>FileServer(public)</td><td>publik</td></tr>
+<tr><td>GET</td><td><code>/</code></td><td>HalamanHandler.Home</td><td>login</td></tr>
+<tr><td>POST</td><td><code>/logout</code></td><td>AuthHandler.Logout</td><td>login</td></tr>
+<tr><td>GET</td><td><code>/admin/rekap</code></td><td>AdminRekapHandler.Daftar</td><td>ADMIN_PRODI</td></tr>
+<tr><td>GET/POST</td><td><code>/admin/semester</code></td><td>AdminMasterHandler</td><td>ADMIN_PRODI</td></tr>
+<tr><td>GET/POST</td><td><code>/admin/kurikulum</code> (+<code>/{id}/edit</code>)</td><td>AdminMasterHandler</td><td>ADMIN_PRODI</td></tr>
+<tr><td>GET/POST</td><td><code>/admin/mk</code> (+<code>/{id}/edit</code>)</td><td>AdminMasterHandler</td><td>ADMIN_PRODI</td></tr>
+<tr><td>GET/POST</td><td><code>/admin/kelas</code></td><td>AdminMasterHandler</td><td>ADMIN_PRODI</td></tr>
+<tr><td>GET/POST</td><td><code>/admin/prasyarat</code></td><td>AdminMasterHandler</td><td>ADMIN_PRODI</td></tr>
+<tr><td>GET/POST</td><td><code>/admin/nilai</code></td><td>AdminMasterHandler</td><td>ADMIN_PRODI</td></tr>
+<tr><td>GET</td><td><code>/krs</code></td><td>KRSHandler.Dashboard</td><td>MAHASISWA</td></tr>
+<tr><td>GET</td><td><code>/krs/isi</code></td><td>KRSHandler.FormIsi</td><td>MAHASISWA</td></tr>
+<tr><td>POST</td><td><code>/krs/kelas</code></td><td>KRSHandler.TambahKelas</td><td>MAHASISWA</td></tr>
+<tr><td>POST</td><td><code>/krs/kelas/{id}/hapus</code></td><td>KRSHandler.HapusKelas</td><td>MAHASISWA</td></tr>
+<tr><td>POST</td><td><code>/krs/ajukan</code></td><td>KRSHandler.Ajukan</td><td>MAHASISWA</td></tr>
+<tr><td>GET</td><td><code>/krs/tunggu</code></td><td>KRSHandler.Tunggu</td><td>MAHASISWA</td></tr>
+<tr><td>GET</td><td><code>/krs/lembar</code></td><td>KRSHandler.Lembar</td><td>MAHASISWA</td></tr>
+<tr><td>GET</td><td><code>/bimbingan</code></td><td>DosenHandler.Bimbingan</td><td>DOSEN_WALI</td></tr>
+<tr><td>GET</td><td><code>/bimbingan/{id}</code></td><td>DosenHandler.Detail</td><td>DOSEN_WALI</td></tr>
+<tr><td>POST</td><td><code>/bimbingan/{id}/setujui</code></td><td>DosenHandler.Setujui (CSRF)</td><td>DOSEN_WALI</td></tr>
+<tr><td>POST</td><td><code>/bimbingan/{id}/revisi</code></td><td>DosenHandler.MintaRevisi (CSRF)</td><td>DOSEN_WALI</td></tr>
+</table>
+
+<h2>20.2 Inventaris berkas Go</h2>
+<table>
+<tr><th>Direktori</th><th>Berkas</th></tr>
+<tr><td><code>cmd/web</code></td><td>main.go, routes_test.go</td></tr>
+<tr><td><code>internal/config</code></td><td>config.go</td></tr>
+<tr><td><code>internal/middleware</code></td><td>auth.go, auth_test.go, logging.go</td></tr>
+<tr><td><code>internal/model</code></td><td>akademik.go, errors.go, konstanta.go, krs.go, mahasiswa.go, user.go</td></tr>
+<tr><td><code>internal/repository</code></td><td>helper.go, user.go, session.go, semester.go, kurikulum.go, mata_kuliah.go, ekuivalensi.go, prasyarat.go, dosen_wali.go, mahasiswa.go, riwayat_nilai.go, kelas_paralel.go, krs.go, krs_detail.go, daftar_tunggu.go, rekap.go (+tes)</td></tr>
+<tr><td><code>internal/service</code></td><td>auth.go, krs.go, validasi_sks.go, validasi_prasyarat.go, validasi_bentrok.go, validasi_nilai.go, waitlist.go, dosen.go, rekap.go (+tes)</td></tr>
+<tr><td><code>internal/handler</code></td><td>render.go, auth.go, home.go, krs.go, dosen.go, admin_master.go, admin_rekap.go (+tes)</td></tr>
+<tr><td><code>db</code></td><td>schema.sql, seed.sql, schema_test.go</td></tr>
+</table>
+
+<h2>20.3 Glosarium</h2>
+<table>
+<tr><th>Istilah</th><th>Arti</th></tr>
+<tr><td>KRS</td><td>Kartu Rencana Studi — daftar MK yang diambil pada satu semester.</td></tr>
+<tr><td>Kelas paralel</td><td>Satu penawaran kelas untuk sebuah MK pada semester tertentu (memiliki jadwal, ruangan, kuota).</td></tr>
+<tr><td>Prasyarat</td><td>Syarat MK yang harus sudah lulus (dengan nilai minimum) sebelum mengambil MK lain.</td></tr>
+<tr><td>Ekuivalensi</td><td>Pemetaan MK baru ↔ MK lama yang setara antar-kurikulum.</td></tr>
+<tr><td>Daftar tunggu</td><td>Antrean FIFO mahasiswa saat kelas sudah penuh.</td></tr>
+<tr><td>Versi pengajuan</td><td>Nilai <code>submitted_at</code> yang dipakai mendeteksi form keputusan yang usang.</td></tr>
+<tr><td>Guarded update</td><td>UPDATE dengan syarat status/versi lama agar tidak menimpa perubahan lebih baru.</td></tr>
+<tr><td>PRG</td><td>Post/Redirect/Get — pola mencegah submit ganda.</td></tr>
+</table>
+
+<p class="small" style="margin-top:10mm;border-top:1px solid #d9d0be;padding-top:3mm;">
+Dokumen ini dihasilkan dari pembacaan langsung kode sumber KRSync (paket Go, template, skema SQL, dan dokumen desain).
+Seluruh berkas kode produksi dan tes telah diberi komentar penjelasan berbahasa Indonesia per paket/fungsi/blok.
+</p>
+
+</body>
+</html>

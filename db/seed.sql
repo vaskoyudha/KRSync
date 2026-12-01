@@ -80,7 +80,11 @@ INSERT INTO kelas_paralel (id, mk_id, semester_id, kode_kelas, dosen_id, hari, j
 (1, 1, 1, 'A', 1, 'SENIN',  '08:00:00', '09:40:00', 'R101', 1),
 (2, 2, 1, 'A', 1, 'SELASA', '10:00:00', '11:40:00', 'R102', 40),
 (3, 3, 1, 'A', 1, 'RABU',   '08:00:00', '09:40:00', 'R103', 40),
-(4, 4, 1, 'A', 1, 'KAMIS',  '08:00:00', '09:40:00', 'R104', 40);
+(4, 4, 1, 'A', 1, 'KAMIS',  '08:00:00', '09:40:00', 'R104', 40),
+-- Kelas demo konflik: jadwal beririsan (SENIN 08:00-09:40 vs 09:00-10:40)
+-- sekaligus memakai ruangan A101 yang sama pada waktu beririsan.
+(5, 2, 1, 'B', 1, 'SENIN',  '08:00:00', '09:40:00', 'A101', 40),
+(6, 3, 1, 'B', 1, 'SENIN',  '09:00:00', '10:40:00', 'A101', 40);
 
 -- ------------------------------------------------------------
 -- Transaksi (Shofwan)

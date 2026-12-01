@@ -3472,7 +3472,7 @@ POST /bimbingan/{id}/setujui     → AJUKAN → DISETUJUI_TERKUNCI
 POST /bimbingan/{id}/revisi      → AJUKAN → REVISI (catatan wajib)
 ```
 
-- [ ] **Step 1: Write `internal/handler/dosen.go`**
+- [x] **Step 1: Write `internal/handler/dosen.go`**
 
 ```go
 package handler
@@ -3520,7 +3520,7 @@ func (h *DosenHandler) Bimbingan(w http.ResponseWriter, r *http.Request) {
 
 `Detail` loads the student's KRS for the active semester plus its rows and `catatan_dosen`.
 
-- [ ] **Step 2: Implement the two actions through the state machine**
+- [x] **Step 2: Implement the two actions through the state machine**
 
 ```go
 func (h *DosenHandler) Setujui(w http.ResponseWriter, r *http.Request) {
@@ -3539,14 +3539,14 @@ func (h *DosenHandler) MintaRevisi(w http.ResponseWriter, r *http.Request) {
 
 Both call `TransisiStatus(krs.StatusKRS, aksi)`; on success `KRS.UbahStatus(ctx, id, dari, ke)` and, for approval, set `approved_at = NOW()` (add `Setujui(ctx, id int64)` to `KRSRepo` doing both status and timestamp in one UPDATE). On `*ValidasiError` return 422 with the message.
 
-- [ ] **Step 3: Write the templates**
+- [x] **Step 3: Write the templates**
 
 - `bimbingan.html`: table `NIM | Nama | IPS | Status KRS | Aksi`.
 - `detail.html`: student header, table of KRS rows with `SKS` and total, `catatan_dosen` textarea, two submit buttons.
 
 Add both paths to the `halaman` slice in `render.go`.
 
-- [ ] **Step 4: Mount routes**
+- [x] **Step 4: Mount routes**
 
 ```go
 	privatDosen := http.NewServeMux()
@@ -3560,14 +3560,14 @@ Add both paths to the `halaman` slice in `render.go`.
 	mux.Handle("/bimbingan/", protectedDosen)
 ```
 
-- [ ] **Step 5: Manual test the full approval cycle**
+- [x] **Step 5: Manual test the full approval cycle**
 
 1. Student submits (`DIAJUKAN`).
 2. Dosen opens `/bimbingan/{id}`, clicks Revisi with a note → status `REVISI`.
 3. Student edits and re-submits → `DIAJUKAN`.
 4. Dosen clicks Setujui → `DISETUJUI_TERKUNCI`; the same button no longer appears.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add internal/handler/dosen.go templates/dosen cmd/web/main.go internal/repository/krs.go
@@ -3589,7 +3589,7 @@ git commit -m "feat(dosen): bimbingan list and KRS approve/revisi"
 - Produces: `RekapService` (thin, used for future aggregation)
 - Produces route `GET /admin/rekap`
 
-- [ ] **Step 1: Write the single SQL query**
+- [x] **Step 1: Write the single SQL query**
 
 ```go
 package repository
@@ -3638,11 +3638,11 @@ func (r *RekapRepo) RekapKelas(ctx context.Context, semesterID int64) ([]model.R
 
 `COUNT(DISTINCT ...)` on two joined children is mandatory: a plain `COUNT` multiplies rows when a class has both enrolments and waiters.
 
-- [ ] **Step 2: Handler + template**
+- [x] **Step 2: Handler + template**
 
 `GET /admin/rekap` → `Semester.Aktif` → `RekapKelas` → render table: `MK | Kelas | Ruangan | Terisi/Kuota | Menunggu`. Add `admin/rekap.html` to the `halaman` slice in `render.go`.
 
-- [ ] **Step 3: Verify against the seed data**
+- [x] **Step 3: Verify against the seed data**
 
 Run:
 
@@ -3655,7 +3655,7 @@ GROUP BY k.id;"
 
 Expected: every row equals the `terisi` column on `/admin/rekap`. A fully-booked seeded class must show `Terisi = Kuota` and `Menunggu > 0`.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add internal/repository/rekap.go internal/service/rekap.go internal/handler/admin_rekap.go templates/admin/rekap.html cmd/web/main.go
@@ -3675,7 +3675,7 @@ git commit -m "feat(rekap): prodi recap query and page"
 **Interfaces:**
 - Produces: printable page at `/krs/lembar` with a hidden-on-screen `@media print` header.
 
-- [ ] **Step 1: Add the print header and rules**
+- [x] **Step 1: Add the print header and rules**
 
 `lembar.html`:
 
@@ -3713,11 +3713,11 @@ git commit -m "feat(rekap): prodi recap query and page"
 }
 ```
 
-- [ ] **Step 2: Verify**
+- [x] **Step 2: Verify**
 
 Open `/krs/lembar`, press Ctrl+P in the browser, confirm the sidebar and buttons disappear and the table plus signature line fit on one A4 page.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add templates/mahasiswa/lembar.html public/style.css internal/handler/render.go
@@ -3735,7 +3735,7 @@ git commit -m "feat(krs): printable KRS sheet with print stylesheet"
 **Interfaces:**
 - Produces a seed that reproduces every assignment case in one `make seed`.
 
-- [ ] **Step 1: Extend `db/seed.sql` with the full scenario matrix**
+- [x] **Step 1: Extend `db/seed.sql` with the full scenario matrix**
 
 Required rows:
 
@@ -3750,7 +3750,7 @@ Required rows:
 | Room conflict | two different classes in `A101` at overlapping times |
 | Roles | 1 admin, 1 dosen, 4 students; every student has a `dosen_wali_id` |
 
-- [ ] **Step 2: Write `docs/DEMO.md` as the acceptance script**
+- [x] **Step 2: Write `docs/DEMO.md` as the acceptance script**
 
 Eight runnable checks, each with the exact click path and expected result:
 
@@ -3765,7 +3765,7 @@ Eight runnable checks, each with the exact click path and expected result:
 9. Student submits; Dosen requests revision; student resubmits; Dosen approves.
 10. `/krs/lembar` prints cleanly on one A4 page.
 
-- [ ] **Step 3: Run the full suite**
+- [x] **Step 3: Run the full suite**
 
 ```bash
 make schema && make seed
@@ -3776,7 +3776,7 @@ go test ./...
 
 Expected: all green; `go test` runs at least `TestBatasSKS`, `TestCekPrasyarat`, `TestBentrokJadwal`, `TestBentrokRuangan`, `TestNilaiTerbaik`, `TestPetaNilai`, `TestTransisiStatus`.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add db/seed.sql docs/DEMO.md

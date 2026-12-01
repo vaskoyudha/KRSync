@@ -16,7 +16,7 @@ test:
 
 test-db:
 	@test -n "$$TEST_DB_DSN" || { echo 'Set TEST_DB_DSN ke MySQL pengujian (lihat docs/SHOFWAN-MINGGU-1.md).'; exit 1; }
-	go test -count=1 -v ./db
+	go test -count=1 -v ./db ./cmd/web
 
 schema:
 	$(MYSQL) $(MYSQL_ARGS) $(DB_NAME) < db/schema.sql

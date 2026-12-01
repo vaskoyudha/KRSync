@@ -1,0 +1,22 @@
+{{define "content"}}
+<h1>Rekap Kelas</h1>
+<p>Semester {{.Semester.TahunAjaran}} {{.Semester.Periode}}</p>
+{{if .Kelas}}
+<table>
+  <thead><tr><th scope="col">Mata Kuliah</th><th scope="col">Kelas</th><th scope="col">Ruangan</th><th scope="col">Terisi / Kuota</th><th scope="col">Menunggu</th></tr></thead>
+  <tbody>
+    {{range .Kelas}}
+    <tr>
+      <td>{{.MkNama}}</td>
+      <td>{{.KodeKelas}}</td>
+      <td>{{.Ruangan}}</td>
+      <td>{{.JumlahTerisi}} / {{.KuotaMaksimal}}</td>
+      <td>{{.JumlahMenunggu}}</td>
+    </tr>
+    {{end}}
+  </tbody>
+</table>
+{{else}}
+<p>Belum ada kelas paralel pada semester aktif.</p>
+{{end}}
+{{end}}

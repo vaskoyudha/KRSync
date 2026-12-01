@@ -11,6 +11,9 @@
   <div class="stat"><span>Total SKS KRS</span><strong>{{.KRS.TotalSKS}}</strong></div>
   <div class="stat"><span>Status KRS</span><strong>{{.KRS.StatusKRS}}</strong></div>
 </div>
+{{if eq .KRS.StatusKRS "REVISI"}}
+{{with .KRS.CatatanDosen}}<p class="notice"><strong>Catatan dosen wali:</strong> {{.}}</p>{{end}}
+{{end}}
 
 <h2>Mata Kuliah Diambil</h2>
 {{if .Detail}}

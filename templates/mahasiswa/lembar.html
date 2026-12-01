@@ -1,17 +1,23 @@
 {{define "content"}}
 <div class="lembar">
-  <h1>Lembar KRS</h1>
-  <p>{{.Mahasiswa.Nama}} · {{.Mahasiswa.NIM}} · {{.Semester.TahunAjaran}} {{.Semester.Periode}}</p>
+  <header class="no-print">
+    <h1>Lembar KRS</h1>
+    <p>{{.Mahasiswa.Nama}} · {{.Mahasiswa.NIM}} · {{.Semester.TahunAjaran}} {{.Semester.Periode}}</p>
+  </header>
+  <header class="lembar-head">
+    <h1>Lembar Rencana Studi</h1>
+    <p>{{.Mahasiswa.Nama}} · {{.Mahasiswa.NIM}} · {{.Semester.TahunAjaran}} {{.Semester.Periode}}</p>
+  </header>
   <p>Status KRS: <strong>{{.KRS.StatusKRS}}</strong></p>
 
   {{if .Detail}}
   <table>
     <thead>
       <tr>
-        <th>No</th>
-        <th>Mata Kuliah</th>
-        <th>Kelas</th>
-        <th>SKS</th>
+        <th scope="col">No</th>
+        <th scope="col">Mata Kuliah</th>
+        <th scope="col">Kelas</th>
+        <th scope="col">SKS</th>
       </tr>
     </thead>
     <tbody>
@@ -26,7 +32,7 @@
     </tbody>
     <tfoot>
       <tr>
-        <td colspan="3">Total SKS</td>
+        <th scope="row" colspan="3">Total SKS</th>
         <td>{{.KRS.TotalSKS}}</td>
       </tr>
     </tfoot>

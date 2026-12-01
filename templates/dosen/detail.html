@@ -1,0 +1,42 @@
+{{define "content"}}
+<h1>Detail KRS Bimbingan</h1>
+<p>{{.Bimbingan.Mahasiswa.Nama}} · {{.Bimbingan.Mahasiswa.NIM}} · {{.Bimbingan.Semester.TahunAjaran}} {{.Bimbingan.Semester.Periode}}</p>
+{{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+
+{{if .Bimbingan.KRS.ID}}
+<p>Status KRS: <strong>{{.Bimbingan.KRS.StatusKRS}}</strong></p>
+{{with .Bimbingan.Detail}}
+<table>
+  <thead><tr><th scope="col">Mata Kuliah</th><th scope="col">Kelas</th><th scope="col">SKS</th></tr></thead>
+  <tbody>
+    {{range .}}<tr><td>{{.MkNama}}</td><td>{{.KodeKelas}}</td><td>{{.SKS}}</td></tr>{{end}}
+  </tbody>
+  <tfoot><tr><th scope="row" colspan="2">Total SKS</th><td>{{$.Bimbingan.KRS.TotalSKS}}</td></tr></tfoot>
+</table>
+{{else}}
+<p>Belum ada mata kuliah aktif.</p>
+{{end}}
+{{with .Bimbingan.KRS.CatatanDosen}}<p>Catatan revisi terakhir: {{.}}</p>{{end}}
+
+{{if .BolehPutuskan}}
+<form method="post" action="/bimbingan/{{.Bimbingan.Mahasiswa.ID}}/setujui">
+  <input type="hidden" name="krs_id" value="{{.Bimbingan.KRS.ID}}">
+  <input type="hidden" name="versi_pengajuan" value="{{.Bimbingan.KRS.VersiPengajuan}}">
+  <button type="submit" class="btn">Setujui KRS</button>
+</form>
+<form class="form" method="post" action="/bimbingan/{{.Bimbingan.Mahasiswa.ID}}/revisi">
+  <input type="hidden" name="krs_id" value="{{.Bimbingan.KRS.ID}}">
+  <input type="hidden" name="versi_pengajuan" value="{{.Bimbingan.KRS.VersiPengajuan}}">
+  <div class="form-group">
+    <label for="catatan">Catatan revisi (wajib)</label>
+    <textarea id="catatan" name="catatan" rows="3" required>{{.Catatan}}</textarea>
+  </div>
+  <button type="submit" class="btn btn-light">Minta Revisi</button>
+</form>
+{{end}}
+{{else}}
+<p>Mahasiswa belum memiliki KRS semester aktif.</p>
+{{end}}
+
+<p><a href="/bimbingan">Kembali ke daftar bimbingan</a></p>
+{{end}}

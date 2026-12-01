@@ -30,10 +30,13 @@ func NewRenderer() *Renderer {
 		"admin/kelas.html",
 		"admin/prasyarat.html",
 		"admin/nilai.html",
+		"admin/rekap.html",
 		"mahasiswa/dashboard.html",
 		"mahasiswa/isi-krs.html",
 		"mahasiswa/tunggu.html",
 		"mahasiswa/lembar.html",
+		"dosen/bimbingan.html",
+		"dosen/detail.html",
 	}
 
 	rd := &Renderer{tpl: make(map[string]*template.Template)}

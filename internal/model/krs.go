@@ -18,12 +18,13 @@ const (
 )
 
 type KRS struct {
-	ID           int64
-	MahasiswaID  int64
-	SemesterID   int64
-	StatusKRS    string
-	TotalSKS     int
-	CatatanDosen string
+	ID             int64
+	MahasiswaID    int64
+	SemesterID     int64
+	StatusKRS      string
+	TotalSKS       int
+	CatatanDosen   string
+	VersiPengajuan string // representasi submitted_at yang dipakai untuk mendeteksi form lama
 }
 
 type KRSDetail struct {
@@ -43,6 +44,14 @@ type DaftarTunggu struct {
 	StatusAntre    string
 	MkNama         string
 	KodeKelas      string
+}
+
+type RingkasanBimbingan struct {
+	ID          int64
+	NIM         string
+	Nama        string
+	IPSTerakhir float64
+	StatusKRS   string
 }
 
 type RekapKelas struct {

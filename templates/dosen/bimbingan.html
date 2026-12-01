@@ -1,0 +1,21 @@
+{{define "content"}}
+<h1>Mahasiswa Bimbingan</h1>
+{{if .Daftar}}
+<table>
+  <thead><tr><th scope="col">NIM</th><th scope="col">Nama</th><th scope="col">IPS</th><th scope="col">Status KRS</th><th scope="col">Aksi</th></tr></thead>
+  <tbody>
+    {{range .Daftar}}
+    <tr>
+      <td>{{.NIM}}</td>
+      <td>{{.Nama}}</td>
+      <td>{{printf "%.2f" .IPSTerakhir}}</td>
+      <td>{{if .StatusKRS}}{{.StatusKRS}}{{else}}Belum ada KRS{{end}}</td>
+      <td><a href="/bimbingan/{{.ID}}" aria-label="Lihat KRS {{.Nama}}">Lihat KRS</a></td>
+    </tr>
+    {{end}}
+  </tbody>
+</table>
+{{else}}
+<p>Belum ada mahasiswa bimbingan.</p>
+{{end}}
+{{end}}

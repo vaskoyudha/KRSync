@@ -28,6 +28,20 @@ func main() {
 	}
 	defer db.Close()
 
+	srv := &http.Server{
+		Addr:              cfg.Addr,
+		Handler:           middleware.Logging(newMux(db, cfg)),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	log.Printf("server jalan di %s", cfg.Addr)
+	log.Fatal(srv.ListenAndServe())
+}
+
+func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 	view := handler.NewRenderer()
 	halaman := &handler.HalamanHandler{View: view}
 
@@ -95,6 +109,20 @@ func main() {
 		Semester: semesterRepo,
 		Mhs:      mhsRepo,
 	}
+	dosenH := &handler.DosenHandler{
+		View: view,
+		Svc: &service.DosenService{
+			Dosen: adminH.DosenWali, Mhs: mhsRepo, Semester: semesterRepo,
+			KRS: krsRepo, Detail: detailRepo,
+		},
+	}
+	rekapH := &handler.AdminRekapHandler{
+		View: view,
+		Svc: &service.RekapService{
+			Semester: semesterRepo,
+			Rekap:    &repository.RekapRepo{DB: db},
+		},
+	}
 
 	// publik
 	mux := http.NewServeMux()
@@ -110,6 +138,7 @@ func main() {
 	adminOnly := func(h http.HandlerFunc) http.Handler {
 		return authMw.RequireRole("ADMIN_PRODI", h)
 	}
+	privat.Handle("GET /admin/rekap", adminOnly(rekapH.Daftar))
 	privat.Handle("GET /admin/semester", adminOnly(adminH.DaftarSemester))
 	privat.Handle("POST /admin/semester", adminOnly(adminH.SimpanSemester))
 	privat.Handle("GET /admin/kurikulum", adminOnly(adminH.DaftarKurikulum))
@@ -138,19 +167,17 @@ func main() {
 	privat.Handle("GET /krs/tunggu", studentOnly(krsH.Tunggu))
 	privat.Handle("GET /krs/lembar", studentOnly(krsH.Lembar))
 
-	mux.Handle("/", authMw.RequireLogin(privat))
-
-	srv := &http.Server{
-		Addr:              cfg.Addr,
-		Handler:           middleware.Logging(mux),
-		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      30 * time.Second,
-		IdleTimeout:       60 * time.Second,
+	dosenOnly := func(h http.HandlerFunc) http.Handler {
+		return authMw.RequireRole("DOSEN_WALI", h)
 	}
+	privat.Handle("GET /bimbingan", dosenOnly(dosenH.Bimbingan))
+	privat.Handle("GET /bimbingan/{id}", dosenOnly(dosenH.Detail))
+	proteksiAsal := http.NewCrossOriginProtection()
+	privat.Handle("POST /bimbingan/{id}/setujui", proteksiAsal.Handler(dosenOnly(dosenH.Setujui)))
+	privat.Handle("POST /bimbingan/{id}/revisi", proteksiAsal.Handler(dosenOnly(dosenH.MintaRevisi)))
 
-	log.Printf("server jalan di %s", cfg.Addr)
-	log.Fatal(srv.ListenAndServe())
+	mux.Handle("/", authMw.RequireLogin(privat))
+	return mux
 }
 
 func bukaDB(dsn string) (*sql.DB, error) {

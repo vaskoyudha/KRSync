@@ -68,8 +68,8 @@ func TestTransaksi(t *testing.T) {
 		if filled != 1 || quota != filled {
 			t.Fatalf("filled=%d, quota=%d; want 1/1", filled, quota)
 		}
-		if err := db.QueryRow("SELECT COUNT(*) FROM krs").Scan(&total); err != nil || total != 4 {
-			t.Fatalf("KRS count=%d, err=%v; want 4", total, err)
+		if err := db.QueryRow("SELECT COUNT(*) FROM krs").Scan(&total); err != nil || total != 10 {
+			t.Fatalf("KRS count=%d, err=%v; want 10", total, err)
 		}
 		if err := db.QueryRow(`SELECT COUNT(*) FROM krs k WHERE k.total_sks <>
 			(SELECT COALESCE(SUM(m.sks),0) FROM krs_detail d

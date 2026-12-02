@@ -31,7 +31,7 @@ func scanSemester(row interface{ Scan(...any) error }) (model.Semester, error) {
 // Semua mengembalikan seluruh semester.
 func (r *SemesterRepo) Semua(ctx context.Context) ([]model.Semester, error) {
 	rows, err := r.DB.QueryContext(ctx,
-		"SELECT "+kolomSemester+" FROM semester ORDER BY tahun_ajaran DESC, periode")
+		"SELECT "+kolomSemester+" FROM semester WHERE deleted_at IS NULL ORDER BY tahun_ajaran DESC, periode")
 	if err != nil {
 		return nil, fmt.Errorf("daftar semester: %w", err)
 	}
@@ -51,7 +51,7 @@ func (r *SemesterRepo) Semua(ctx context.Context) ([]model.Semester, error) {
 // CariByID mengambil satu semester berdasarkan id.
 func (r *SemesterRepo) CariByID(ctx context.Context, id int64) (model.Semester, error) {
 	s, err := scanSemester(r.DB.QueryRowContext(ctx,
-		"SELECT "+kolomSemester+" FROM semester WHERE id = ?", id))
+		"SELECT "+kolomSemester+" FROM semester WHERE id = ? AND deleted_at IS NULL", id))
 	if errors.Is(err, sql.ErrNoRows) {
 		return s, model.ErrNotFound
 	}
@@ -65,7 +65,7 @@ func (r *SemesterRepo) CariByID(ctx context.Context, id int64) (model.Semester, 
 func (r *SemesterRepo) Aktif(ctx context.Context) (model.Semester, error) {
 	s, err := scanSemester(r.DB.QueryRowContext(ctx, `
 		SELECT `+kolomSemester+` FROM semester
-		WHERE status_periode <> 'SELESAI'
+		WHERE status_periode <> 'SELESAI' AND deleted_at IS NULL
 		ORDER BY tahun_ajaran DESC, periode DESC LIMIT 1`))
 	if errors.Is(err, sql.ErrNoRows) {
 		return s, model.ErrNotFound
@@ -94,6 +94,16 @@ func (r *SemesterRepo) UbahStatus(ctx context.Context, id int64, status string) 
 		"UPDATE semester SET status_periode = ? WHERE id = ?", status, id)
 	if err != nil {
 		return fmt.Errorf("ubah status semester %d: %w", id, err)
+	}
+	return pastikanAdaBaris(res)
+}
+
+// Hapus menonaktifkan semester (soft delete) tanpa menghapus riwayat.
+func (r *SemesterRepo) Hapus(ctx context.Context, id int64) error {
+	res, err := r.DB.ExecContext(ctx,
+		"UPDATE semester SET deleted_at = NOW() WHERE id = ? AND deleted_at IS NULL", id)
+	if err != nil {
+		return fmt.Errorf("hapus semester %d: %w", id, err)
 	}
 	return pastikanAdaBaris(res)
 }

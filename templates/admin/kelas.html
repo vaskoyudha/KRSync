@@ -81,6 +81,7 @@
           <th>Jam</th>
           <th>Ruangan</th>
           <th>Kuota</th>
+          <th>Aksi</th>
         </tr>
       </thead>
       <tbody>
@@ -93,6 +94,11 @@
           <td>{{.JamMulai}}–{{.JamSelesai}}</td>
           <td>{{.Ruangan}}</td>
           <td>{{.KuotaMaksimal}}</td>
+          <td>
+            <form class="inline-form" method="post" action="/admin/kelas/{{.ID}}/hapus" onsubmit="return confirm('Hapus kelas ini?')">
+              <button type="submit" class="link-action danger">Hapus</button>
+            </form>
+          </td>
         </tr>
         {{end}}
       </tbody>

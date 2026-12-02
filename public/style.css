@@ -1460,3 +1460,27 @@ main h2 {
     align-items: flex-start;
   }
 }
+
+/* ---------- Tombol hapus pada tabel admin ---------- */
+
+button.link-action {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.link-action.danger:hover {
+  border-color: #b42318;
+  background: #fef3f2;
+  color: #b42318;
+}
+
+.inline-form {
+  display: inline;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}

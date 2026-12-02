@@ -56,6 +56,7 @@
           <th>Status</th>
           <th>Mulai</th>
           <th>Selesai</th>
+          <th>Aksi</th>
         </tr>
       </thead>
       <tbody>
@@ -67,6 +68,11 @@
           <td>{{.StatusPeriode}}</td>
           <td>{{.TanggalMulai}}</td>
           <td>{{.TanggalSelesai}}</td>
+          <td>
+            <form class="inline-form" method="post" action="/admin/semester/{{.ID}}/hapus" onsubmit="return confirm('Hapus semester ini?')">
+              <button type="submit" class="link-action danger">Hapus</button>
+            </form>
+          </td>
         </tr>
         {{end}}
       </tbody>

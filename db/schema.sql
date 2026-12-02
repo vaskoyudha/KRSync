@@ -43,6 +43,7 @@ CREATE TABLE semester (
     tanggal_mulai   DATE NOT NULL,
     tanggal_selesai DATE NOT NULL,
     created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at      TIMESTAMP NULL,
     UNIQUE KEY uq_semester (tahun_ajaran, periode),
     CONSTRAINT chk_semester_periode CHECK (periode IN ('GANJIL','GENAP')),
     CONSTRAINT chk_semester_status CHECK (status_periode IN ('PENGISIAN_KRS','PERKULIAHAN','MASA_PERUBAHAN_KRS','SELESAI'))

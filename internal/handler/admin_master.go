@@ -355,3 +355,68 @@ func (h *AdminMasterHandler) SimpanNilai(w http.ResponseWriter, r *http.Request)
 	}
 	http.Redirect(w, r, "/admin/nilai", http.StatusSeeOther)
 }
+
+// HapusSemester menonaktifkan semester (soft delete).
+func (h *AdminMasterHandler) HapusSemester(w http.ResponseWriter, r *http.Request) {
+	id, ok := idDariPath(w, r)
+	if !ok {
+		return
+	}
+	if err := h.Semester.Hapus(r.Context(), id); err != nil {
+		gagal(w, err)
+		return
+	}
+	http.Redirect(w, r, "/admin/semester", http.StatusSeeOther)
+}
+
+// HapusKurikulum menonaktifkan kurikulum (soft delete).
+func (h *AdminMasterHandler) HapusKurikulum(w http.ResponseWriter, r *http.Request) {
+	id, ok := idDariPath(w, r)
+	if !ok {
+		return
+	}
+	if err := h.Kurikulum.Hapus(r.Context(), id); err != nil {
+		gagal(w, err)
+		return
+	}
+	http.Redirect(w, r, "/admin/kurikulum", http.StatusSeeOther)
+}
+
+// HapusMK menonaktifkan mata kuliah (soft delete).
+func (h *AdminMasterHandler) HapusMK(w http.ResponseWriter, r *http.Request) {
+	id, ok := idDariPath(w, r)
+	if !ok {
+		return
+	}
+	if err := h.MK.Hapus(r.Context(), id); err != nil {
+		gagal(w, err)
+		return
+	}
+	http.Redirect(w, r, "/admin/mk", http.StatusSeeOther)
+}
+
+// HapusKelas menonaktifkan kelas paralel (soft delete).
+func (h *AdminMasterHandler) HapusKelas(w http.ResponseWriter, r *http.Request) {
+	id, ok := idDariPath(w, r)
+	if !ok {
+		return
+	}
+	if err := h.Kelas.Hapus(r.Context(), id); err != nil {
+		gagal(w, err)
+		return
+	}
+	http.Redirect(w, r, "/admin/kelas", http.StatusSeeOther)
+}
+
+// HapusPrasyarat menghapus satu grup prasyarat beserta itemnya.
+func (h *AdminMasterHandler) HapusPrasyarat(w http.ResponseWriter, r *http.Request) {
+	id, ok := idDariPath(w, r)
+	if !ok {
+		return
+	}
+	if err := h.Prasyarat.HapusGrup(r.Context(), id); err != nil {
+		gagal(w, err)
+		return
+	}
+	http.Redirect(w, r, "/admin/prasyarat", http.StatusSeeOther)
+}

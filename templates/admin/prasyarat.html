@@ -54,6 +54,7 @@
           <th>MK ID</th>
           <th>Kondisi</th>
           <th>Daftar MK Prasyarat</th>
+          <th>Aksi</th>
         </tr>
       </thead>
       <tbody>
@@ -64,6 +65,11 @@
           <td><span class="badge">{{.Kondisi}}</span></td>
           <td>
             {{range .Items}}{{.MkNama}} (min {{printf "%.2f" .NilaiMin}}); {{end}}
+          </td>
+          <td>
+            <form class="inline-form" method="post" action="/admin/prasyarat/{{.ID}}/hapus" onsubmit="return confirm('Hapus grup prasyarat ini?')">
+              <button type="submit" class="link-action danger">Hapus</button>
+            </form>
           </td>
         </tr>
         {{end}}

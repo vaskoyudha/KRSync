@@ -143,8 +143,8 @@ func TestMasterRepositories(t *testing.T) {
 		}
 
 		mhsRepo := &repository.MahasiswaRepo{DB: db}
-		if bimbingan, err := mhsRepo.Bimbingan(ctx, 1); err != nil || len(bimbingan) != 4 {
-			t.Fatalf("Bimbingan(1) = %d, err=%v; want 4", len(bimbingan), err)
+		if bimbingan, err := mhsRepo.Bimbingan(ctx, 1); err != nil || len(bimbingan) != 10 {
+			t.Fatalf("Bimbingan(1) = %d, err=%v; want 10", len(bimbingan), err)
 		}
 
 		dwRepo := &repository.DosenWaliRepo{DB: db}

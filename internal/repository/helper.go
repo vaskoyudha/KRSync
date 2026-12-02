@@ -1,3 +1,4 @@
+// Pemilik: Bersama (tim) — helper repository.
 // Berkas ini berisi helper bersama untuk repository.
 package repository
 

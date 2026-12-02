@@ -1,3 +1,4 @@
+// Pemilik: Fariz — Task 13: CRUD master data.
 // Berkas ini berisi handler CRUD data master oleh Admin Prodi
 // (semester, kurikulum, mata kuliah, kelas, prasyarat, dan nilai).
 package handler

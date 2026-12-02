@@ -1,3 +1,4 @@
+// Pemilik: Vasco — Task 3: renderer template.
 // Berkas ini berisi renderer template HTML beserta layout bersama.
 package handler
 

@@ -1,3 +1,4 @@
+// Pemilik: Shofwan — Task 19: service rekap.
 // Berkas ini berisi service rekap kelas untuk Admin Prodi.
 package service
 

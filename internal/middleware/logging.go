@@ -1,3 +1,4 @@
+// Pemilik: Vasco — Task 1: logging request.
 // Package middleware berisi middleware HTTP yang dapat dipasang di depan
 // handler, seperti logging request dan pengecekan autentikasi/otorisasi.
 package middleware

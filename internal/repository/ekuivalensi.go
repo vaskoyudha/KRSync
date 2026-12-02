@@ -1,3 +1,4 @@
+// Pemilik: Fariz — Task 12: repo ekuivalensi.
 // Berkas ini berisi repository ekuivalensi mata kuliah (MK baru <-> MK lama).
 package repository
 

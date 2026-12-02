@@ -1,3 +1,4 @@
+// Pemilik: Fariz — Task 11–12: uji master.
 // Berkas ini berisi uji integrasi repository terhadap MySQL sungguhan.
 // Dilewati otomatis bila TEST_DB_DSN tidak di-set.
 package repository_test

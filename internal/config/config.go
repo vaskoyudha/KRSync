@@ -1,3 +1,4 @@
+// Pemilik: Vasco — Task 1: konfigurasi aplikasi.
 // Package config bertanggung jawab membaca konfigurasi aplikasi dari file
 // .env dan variabel environment (alamat server, DSN database, opsi cookie).
 package config

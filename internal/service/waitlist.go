@@ -1,3 +1,4 @@
+// Pemilik: Saghita — Task 16: antrean.
 // Berkas ini berisi service promosi daftar tunggu (waitlist) saat kursi kosong.
 package service
 

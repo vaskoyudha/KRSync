@@ -1,3 +1,4 @@
+// Pemilik: Vasco — Task 4: model user.
 // Package model berisi definisi akun user dan error terkait autentikasi.
 package model
 

@@ -1,3 +1,4 @@
+// Pemilik: Fariz — Task 12: repo riwayat nilai.
 // Berkas ini berisi repository riwayat nilai mahasiswa.
 package repository
 

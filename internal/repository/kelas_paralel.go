@@ -1,3 +1,4 @@
+// Pemilik: Fariz — Task 12: repo kelas paralel.
 // Berkas ini berisi repository kelas paralel (kelas yang ditawarkan tiap semester).
 package repository
 

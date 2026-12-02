@@ -1,3 +1,4 @@
+// Pemilik: Vasco — Task 1 & 6: shell server dan wiring route.
 // Package main adalah titik masuk aplikasi web KRSync.
 // Berkas ini menyusun seluruh dependensi (config, database, repository,
 // service, handler), mendaftarkan route, lalu menjalankan server HTTP.

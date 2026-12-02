@@ -1,3 +1,4 @@
+// Pemilik: Ricky — Task 10: uji nilai.
 // Berkas ini berisi unit test pengolahan nilai terbaik dan peta nilai.
 package service
 

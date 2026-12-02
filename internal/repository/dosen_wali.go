@@ -1,3 +1,4 @@
+// Pemilik: Fariz — Task 12: repo dosen wali.
 // Berkas ini berisi repository data dosen wali.
 package repository
 

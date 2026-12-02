@@ -1,3 +1,4 @@
+// Pemilik: Saghita — Task 14: model KRS.
 // Package model berisi konstanta status dan struct transaksi KRS,
 // daftar tunggu, bimbingan, serta rekap kelas.
 package model

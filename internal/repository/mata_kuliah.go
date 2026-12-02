@@ -1,3 +1,4 @@
+// Pemilik: Fariz — Task 11: repo mata kuliah.
 // Berkas ini berisi repository mata kuliah.
 package repository
 

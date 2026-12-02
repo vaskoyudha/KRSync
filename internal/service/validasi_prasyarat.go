@@ -1,3 +1,4 @@
+// Pemilik: Ricky — Task 8: prasyarat.
 // Berkas ini berisi evaluasi prasyarat mata kuliah (grup AND/OR).
 package service
 

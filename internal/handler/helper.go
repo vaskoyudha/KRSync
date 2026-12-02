@@ -1,3 +1,4 @@
+// Pemilik: Vasco — Task 3: util handler.
 // Berkas ini berisi helper kecil untuk parsing form dan penanganan error HTTP.
 package handler
 

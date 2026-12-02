@@ -1,3 +1,4 @@
+// Pemilik: Saghita — Task 16: uji antrean.
 // Berkas ini berisi uji integrasi MySQL untuk promosi waitlist tanpa overbook.
 // Dilewati otomatis bila TEST_DB_DSN tidak di-set.
 package service

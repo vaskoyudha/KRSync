@@ -1,3 +1,4 @@
+// Pemilik: Fariz & Shofwan — Task 2: uji schema dan seed.
 // Berkas ini menguji DDL dan seed transaksi terhadap MySQL terisolasi:
 // constraint, status yang diizinkan, duplikasi, dan konsistensi jumlah kursi.
 package db_test

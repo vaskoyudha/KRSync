@@ -1,3 +1,4 @@
+// Pemilik: Fariz — Task 12: repo prasyarat.
 // Berkas ini berisi repository prasyarat mata kuliah (grup AND/OR beserta item).
 package repository
 

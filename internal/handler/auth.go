@@ -1,3 +1,4 @@
+// Pemilik: Vasco — Task 5: handler login dan logout.
 // Berkas ini berisi handler autentikasi: form login, proses login, dan logout.
 package handler
 

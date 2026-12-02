@@ -1,3 +1,4 @@
+// Pemilik: Fariz — Task 11: model akademik.
 // Package model berisi struct dan konstanta inti yang merepresentasikan
 // data akademik (mahasiswa, kelas, mata kuliah, KRS, dan lainnya).
 package model

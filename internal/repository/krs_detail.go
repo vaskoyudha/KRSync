@@ -1,3 +1,4 @@
+// Pemilik: Saghita — Task 14: repo detail KRS.
 // Berkas ini berisi repository detail baris KRS (mata kuliah yang diambil).
 package repository
 

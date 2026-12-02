@@ -1,3 +1,4 @@
+// Pemilik: Vasco — Task 6: uji route dan wiring.
 // Berkas ini menguji alur web end-to-end (login, bimbingan, approval, rekap,
 // lembar KRS) terhadap database MySQL nyata. Di-skip bila TEST_DB_DSN kosong.
 package main

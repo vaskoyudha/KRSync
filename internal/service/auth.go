@@ -1,3 +1,4 @@
+// Pemilik: Vasco — Task 4: service auth.
 // Berkas ini berisi service autentikasi (login/logout akun user).
 package service
 

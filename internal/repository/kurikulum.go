@@ -1,3 +1,4 @@
+// Pemilik: Fariz — Task 11: repo kurikulum.
 // Berkas ini berisi repository kurikulum.
 package repository
 

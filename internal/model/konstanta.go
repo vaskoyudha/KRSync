@@ -1,3 +1,4 @@
+// Pemilik: Ricky — Task 7: konstanta aturan.
 // Package model berisi konstanta nilai ambang domain akademik.
 package model
 

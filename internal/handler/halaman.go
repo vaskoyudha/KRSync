@@ -1,3 +1,4 @@
+// Pemilik: Vasco — Task 3: beranda.
 // Berkas ini berisi handler untuk halaman umum seperti beranda.
 package handler
 

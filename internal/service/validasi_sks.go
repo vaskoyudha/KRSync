@@ -1,3 +1,4 @@
+// Pemilik: Ricky — Task 7: batas SKS.
 // Berkas ini berisi aturan batas SKS berdasarkan IPS mahasiswa.
 package service
 

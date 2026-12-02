@@ -1,3 +1,4 @@
+// Pemilik: Saghita — Task 14: repo KRS.
 // Berkas ini berisi repository inti KRS: pencarian, status, dan persetujuan.
 package repository
 

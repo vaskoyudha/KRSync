@@ -1,3 +1,4 @@
+// Pemilik: Saghita — Task 15: service KRS.
 // Berkas ini berisi service inti KRS: aturan transisi status, validasi
 // penambahan kelas, dan alur isi/pengajuan KRS mahasiswa.
 package service

@@ -1,3 +1,4 @@
+// Pemilik: Ricky — Task 7: uji SKS.
 // Berkas ini berisi unit test aturan batas SKS berdasarkan IPS.
 package service
 

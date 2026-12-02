@@ -1,3 +1,4 @@
+// Pemilik: Ricky — Task 8: uji prasyarat.
 // Berkas ini berisi unit test evaluasi prasyarat (grup AND/OR).
 package service
 

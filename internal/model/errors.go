@@ -1,3 +1,4 @@
+// Pemilik: Bersama (tim) — model error domain lintas layer.
 // Package model berisi definisi error domain yang dipakai lintas layer.
 package model
 

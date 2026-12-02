@@ -1,3 +1,4 @@
+// Pemilik: Fariz — Task 12: repo mahasiswa.
 // Berkas ini berisi repository data mahasiswa.
 package repository
 

@@ -1,3 +1,4 @@
+// Pemilik: Fariz — Task 11: model mahasiswa.
 // Package model berisi struct data mahasiswa, riwayat nilai, dan dosen wali.
 package model
 

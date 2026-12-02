@@ -1,3 +1,4 @@
+// Pemilik: Saghita — Task 17: halaman KRS mahasiswa.
 // Berkas ini berisi handler KRS untuk mahasiswa: dashboard, isi KRS,
 // daftar tunggu, pengajuan, dan lembar KRS.
 package handler

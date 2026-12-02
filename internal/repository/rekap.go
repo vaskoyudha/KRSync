@@ -1,3 +1,4 @@
+// Pemilik: Shofwan — Task 19: repo rekap.
 // Berkas ini berisi repository rekap kelas untuk Admin Prodi.
 package repository
 

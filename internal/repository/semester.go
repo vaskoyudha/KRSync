@@ -1,3 +1,4 @@
+// Pemilik: Fariz — Task 11: repo semester.
 // Berkas ini berisi repository semester (periode akademik).
 package repository
 

@@ -1,3 +1,4 @@
+// Pemilik: Saghita — Task 15: uji state machine.
 // Berkas ini berisi unit test machine state (transisi status) KRS.
 package service
 

@@ -1,3 +1,4 @@
+// Pemilik: Saghita — Task 14: repo daftar tunggu.
 // Berkas ini berisi repository daftar tunggu kelas (antrean saat kelas penuh).
 package repository
 

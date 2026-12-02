@@ -1,3 +1,4 @@
+// Pemilik: Vasco — Task 4: uji auth.
 // Berkas ini berisi unit test untuk validasi login.
 package service
 

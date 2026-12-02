@@ -1,3 +1,4 @@
+// Pemilik: Ricky — Task 9: bentrok jadwal.
 // Berkas ini berisi aturan deteksi bentrok jadwal dan ruangan.
 package service
 

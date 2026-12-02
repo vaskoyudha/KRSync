@@ -4,9 +4,11 @@ package handler
 
 import (
 	"bytes"
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
+	"os"
 )
 
 // Renderer menyimpan satu set template per halaman. Setiap halaman
@@ -20,6 +22,15 @@ type Renderer struct {
 var funcs = template.FuncMap{
 	// add_one menambah satu; dipakai untuk penomoran baris di template.
 	"add_one": func(n int) int { return n + 1 },
+	// asset mengembalikan URL statis dengan query versi dari waktu ubah file,
+	// sehingga browser tidak memakai CSS/JS lama dari cache setelah diubah.
+	"asset": func(path string) string {
+		info, err := os.Stat("public/" + path)
+		if err != nil {
+			return "/static/" + path
+		}
+		return fmt.Sprintf("/static/%s?v=%d", path, info.ModTime().Unix())
+	},
 }
 
 // NewRenderer memuat semua template halaman. Setiap task yang menambah

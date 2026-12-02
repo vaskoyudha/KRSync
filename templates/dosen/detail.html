@@ -55,6 +55,18 @@
     </form>
   </div>
 </div>
+{{else}}
+<div class="panel"><div class="panel-body">
+  {{if eq .Bimbingan.KRS.StatusKRS "DRAFT"}}
+  <p class="hint">KRS masih <strong>DRAFT</strong>. Mahasiswa harus mengajukan KRS terlebih dahulu; keputusan dosen tersedia setelah status <strong>DIAJUKAN</strong>.</p>
+  {{else if eq .Bimbingan.KRS.StatusKRS "REVISI"}}
+  <p class="hint">KRS sedang menunggu revisi dari mahasiswa. Keputusan tersedia lagi setelah mahasiswa mengajukan ulang.</p>
+  {{else if eq .Bimbingan.KRS.StatusKRS "DISETUJUI_TERKUNCI"}}
+  <p class="hint">KRS sudah disetujui dan terkunci. Tidak ada aksi yang diperlukan.</p>
+  {{else}}
+  <p class="hint">Tidak ada aksi keputusan untuk status {{.Bimbingan.KRS.StatusKRS}}.</p>
+  {{end}}
+</div></div>
 {{end}}
 {{else}}
 <div class="empty"><strong>Belum ada KRS</strong><span>Mahasiswa belum memiliki KRS semester aktif.</span></div>

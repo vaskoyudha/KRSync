@@ -16,13 +16,18 @@ go run ./cmd/web
 
 Lalu buka <http://localhost:8090>.
 
-## Akun Demo
+## Login & Akun
 
-| Role      | Email               | Password   |
-|-----------|---------------------|------------|
-| Admin     | `admin@krsync.test` | `admin123` |
-| Dosen     | `dosen@krsync.test` | `dosen123` |
-| Mahasiswa | `budi@krsync.test`  | `mhs123`   |
+Login di <http://localhost:8090/login>. **Tidak ada registrasi mandiri** — akun dibuat lewat seed/admin.
+
+| Nama | Email | Role | Password |
+|------|-------|------|----------|
+| Admin Prodi | `admin@krsync.test` | `ADMIN_PRODI` | `admin123` |
+| Dr. Bambang Sutrisno, M.Kom | `dosen@krsync.test` | `DOSEN_WALI` | `dosen123` |
+| Budi Santoso | `budi@krsync.test` | `MAHASISWA` | `mhs123` |
+| Citra Lestari | `citra@krsync.test` | `MAHASISWA` | `mhs123` |
+| Dian Pratama | `dian@krsync.test` | `MAHASISWA` | `mhs123` |
+| Eko Wijaya | `eko@krsync.test` | `MAHASISWA` | `mhs123` |
 
 ## Perintah Umum
 

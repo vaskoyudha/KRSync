@@ -110,15 +110,42 @@ Buka di browser:
 http://localhost:8090
 ```
 
-## 9. Login akun demo
+## 9. Login & Registrasi
 
-| Role      | Email                 | Password   |
-|-----------|-----------------------|------------|
-| Admin     | `admin@krsync.test`   | `admin123` |
-| Dosen     | `dosen@krsync.test`   | `dosen123` |
-| Mahasiswa | `budi@krsync.test`    | `mhs123`   |
+**Login:** buka <http://localhost:8090/login>. Kalau membuka <http://localhost:8090> tanpa sesi, otomatis diarahkan ke halaman login.
 
-Mahasiswa lain: `citra`, `dian`, `eko` (`@krsync.test`, password `mhs123`).
+**Registrasi:** aplikasi ini **tidak menyediakan registrasi mandiri** — tidak ada halaman `/register`. Akun hanya dibuat oleh **Admin Prodi** atau lewat data seed (`db/seed.sql`).
+
+Route autentikasi:
+
+| Method | Path | Fungsi |
+|--------|------|--------|
+| GET  | `/login`  | Menampilkan form login |
+| POST | `/login`  | Memproses login (buat cookie session) |
+| POST | `/logout` | Menghapus session dan keluar |
+
+### Daftar Akun (dari seed)
+
+| ID | Nama | Email | Role | Password |
+|----|------|-------|------|----------|
+| 1 | Admin Prodi | `admin@krsync.test` | `ADMIN_PRODI` | `admin123` |
+| 2 | Dr. Bambang Sutrisno, M.Kom | `dosen@krsync.test` | `DOSEN_WALI` | `dosen123` |
+| 3 | Budi Santoso | `budi@krsync.test` | `MAHASISWA` | `mhs123` |
+| 4 | Citra Lestari | `citra@krsync.test` | `MAHASISWA` | `mhs123` |
+| 5 | Dian Pratama | `dian@krsync.test` | `MAHASISWA` | `mhs123` |
+| 6 | Eko Wijaya | `eko@krsync.test` | `MAHASISWA` | `mhs123` |
+
+Password disimpan sebagai hash **bcrypt** (bukan teks biasa).
+
+### Hak Akses per Role
+
+| Role | Akses |
+|------|-------|
+| `ADMIN_PRODI` | Master data (semester, kurikulum, mata kuliah, kelas, prasyarat, nilai), rekap prodi |
+| `DOSEN_WALI` | Daftar bimbingan, tinjau/putuskan KRS mahasiswa |
+| `MAHASISWA` | Isi KRS, ajukan, lihat daftar tunggu, cetak lembar KRS |
+
+**Logout:** tekan tombol keluar di aplikasi, atau kirim `POST /logout`.
 
 ---
 

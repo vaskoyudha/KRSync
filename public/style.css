@@ -1326,17 +1326,6 @@ main h2 {
   color: #f6efe4;
 }
 
-.auth-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: #fff;
-  font-family: var(--serif);
-  font-size: 1.4rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
 .auth-visual-content h2 {
   margin: 0 0 12px;
   color: #fff;

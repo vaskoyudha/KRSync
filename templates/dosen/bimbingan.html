@@ -1,8 +1,22 @@
 <!-- Pemilik: Shofwan — Task 18: halaman dosen. -->
 {{define "content"}}
 {{/* Halaman dosen: daftar mahasiswa bimbingan dengan status KRS lifetime. */}}
-<h1>Mahasiswa Bimbingan</h1>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Dosen Wali</p>
+    <h1>Mahasiswa Bimbingan</h1>
+    <p class="page-sub">Tinjau pengajuan KRS mahasiswa dan beri keputusan.</p>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat"><span>Total Bimbingan</span><strong>{{.TotalBimbingan}}</strong><span class="stat-foot">Mahasiswa di bawah bimbingan Anda</span></div>
+  <div class="stat"><span>Menunggu Keputusan</span><strong>{{.TotalDiajukan}}</strong><span class="stat-foot">KRS berstatus DIAJUKAN</span></div>
+  <div class="stat"><span>Masih Draf</span><strong>{{.TotalDraft}}</strong><span class="stat-foot">KRS berstatus DRAFT</span></div>
+</div>
+
 {{if .Daftar}}
+<div class="table-wrap">
 <table>
   <thead><tr><th scope="col">NIM</th><th scope="col">Nama</th><th scope="col">IPS</th><th scope="col">Status KRS</th><th scope="col">Aksi</th></tr></thead>
   <tbody>
@@ -12,12 +26,13 @@
       <td>{{.Nama}}</td>
       <td>{{printf "%.2f" .IPSTerakhir}}</td>
       <td>{{if .StatusKRS}}<span class="badge badge-{{.StatusKRS}}">{{.StatusKRS}}</span>{{else}}<span class="muted">Belum ada KRS</span>{{end}}</td>
-      <td><a href="/bimbingan/{{.ID}}" aria-label="Lihat KRS {{.Nama}}">Lihat KRS</a></td>
+      <td><a class="link-action" href="/bimbingan/{{.ID}}" aria-label="Lihat KRS {{.Nama}}">Lihat KRS</a></td>
     </tr>
     {{end}}
   </tbody>
 </table>
+</div>
 {{else}}
-<p>Belum ada mahasiswa bimbingan.</p>
+<div class="empty"><strong>Belum ada mahasiswa bimbingan</strong><span>Mahasiswa bimbingan akan tampil di sini.</span></div>
 {{end}}
 {{end}}

@@ -1,61 +1,79 @@
 <!-- Pemilik: Fariz — Task 13: halaman admin master. -->
 {{define "content"}}
 {{/* Halaman kelola semester: form tambah dan tabel daftar semester. */}}
-<h1>Kelola Semester</h1>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Administrasi Prodi</p>
+    <h1>Kelola Semester</h1>
+    <p class="page-sub">Atur tahun ajaran, periode, dan status pengisian KRS.</p>
+  </div>
+</div>
 
-<form method="post" action="/admin/semester" class="card form-grid">
-  <h2>Tambah Semester</h2>
-  <label>Tahun Ajaran
-    <input type="text" name="tahun_ajaran" placeholder="2025/2026" required>
-  </label>
-  <label>Periode
-    <select name="periode" required>
-      <option value="GANJIL">GANJIL</option>
-      <option value="GENAP">GENAP</option>
-    </select>
-  </label>
-  <label>Status Periode
-    <select name="status_periode" required>
-      <option value="PENGISIAN_KRS">PENGISIAN_KRS</option>
-      <option value="PERKULIAHAN">PERKULIAHAN</option>
-      <option value="MASA_PERUBAHAN_KRS">MASA_PERUBAHAN_KRS</option>
-      <option value="SELESAI">SELESAI</option>
-    </select>
-  </label>
-  <label>Tanggal Mulai
-    <input type="date" name="tanggal_mulai" required>
-  </label>
-  <label>Tanggal Selesai
-    <input type="date" name="tanggal_selesai" required>
-  </label>
-  <button type="submit" class="btn">Simpan Semester</button>
-</form>
+<div class="panel">
+  <div class="panel-head">
+    <div><h2>Tambah Semester</h2><p class="panel-sub">Semester baru untuk periode akademik.</p></div>
+  </div>
+  <div class="panel-body">
+    <form method="post" action="/admin/semester" class="form-grid">
+      <label>Tahun Ajaran
+        <input type="text" name="tahun_ajaran" placeholder="2025/2026" required>
+      </label>
+      <label>Periode
+        <select name="periode" required>
+          <option value="GANJIL">GANJIL</option>
+          <option value="GENAP">GENAP</option>
+        </select>
+      </label>
+      <label>Status Periode
+        <select name="status_periode" required>
+          <option value="PENGISIAN_KRS">PENGISIAN_KRS</option>
+          <option value="PERKULIAHAN">PERKULIAHAN</option>
+          <option value="MASA_PERUBAHAN_KRS">MASA_PERUBAHAN_KRS</option>
+          <option value="SELESAI">SELESAI</option>
+        </select>
+      </label>
+      <label>Tanggal Mulai
+        <input type="date" name="tanggal_mulai" required>
+      </label>
+      <label>Tanggal Selesai
+        <input type="date" name="tanggal_selesai" required>
+      </label>
+      <button type="submit" class="btn">Simpan Semester</button>
+    </form>
+  </div>
+</div>
 
-{{/* Tabel daftar semester yang sudah tersimpan. */}}
-<table class="tbl">
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>Tahun Ajaran</th>
-      <th>Periode</th>
-      <th>Status</th>
-      <th>Mulai</th>
-      <th>Selesai</th>
-    </tr>
-  </thead>
-  <tbody>
-    {{range .Daftar}}
-    <tr>
-      <td>{{.ID}}</td>
-      <td>{{.TahunAjaran}}</td>
-      <td>{{.Periode}}</td>
-      <td>{{.StatusPeriode}}</td>
-      <td>{{.TanggalMulai}}</td>
-      <td>{{.TanggalSelesai}}</td>
-    </tr>
+<div class="panel">
+  <div class="panel-head"><div><h2>Daftar Semester</h2></div></div>
+  <div class="panel-body">
+    {{if .Daftar}}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Tahun Ajaran</th>
+          <th>Periode</th>
+          <th>Status</th>
+          <th>Mulai</th>
+          <th>Selesai</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Daftar}}
+        <tr>
+          <td>{{.ID}}</td>
+          <td>{{.TahunAjaran}}</td>
+          <td>{{.Periode}}</td>
+          <td>{{.StatusPeriode}}</td>
+          <td>{{.TanggalMulai}}</td>
+          <td>{{.TanggalSelesai}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
     {{else}}
-    <tr><td colspan="6">Belum ada data semester.</td></tr>
+    <div class="empty"><strong>Belum ada semester</strong><span>Tambahkan semester pertama melalui form di atas.</span></div>
     {{end}}
-  </tbody>
-</table>
+  </div>
+</div>
 {{end}}

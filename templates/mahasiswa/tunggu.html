@@ -1,10 +1,20 @@
 <!-- Pemilik: Saghita — Task 17: halaman KRS mahasiswa. -->
 {{define "content"}}
 {{/* Halaman daftar tunggu kelas milik mahasiswa beserta status antreannya. */}}
-<h1>Daftar Tunggu</h1>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Mahasiswa</p>
+    <h1>Daftar Tunggu</h1>
+    <p class="page-sub">Antrean kelas penuh yang Anda ikuti.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-light" href="/krs/isi">Isi KRS</a>
+  </div>
+</div>
 {{with .Pesan}}<p class="notice">{{.}}</p>{{end}}
 
 {{if .Daftar}}
+<div class="table-wrap">
 <table>
   <thead>
     <tr>
@@ -18,14 +28,13 @@
     <tr>
       <td>{{.MkNama}}</td>
       <td>{{.KodeKelas}}</td>
-      <td>{{.StatusAntre}}</td>
+      <td><span class="badge badge-{{.StatusAntre}}">{{.StatusAntre}}</span></td>
     </tr>
     {{end}}
   </tbody>
 </table>
+</div>
 {{else}}
-<p>Anda tidak sedang menunggu kelas mana pun.</p>
+<div class="empty"><strong>Belum ada antrean</strong><span>Anda tidak sedang menunggu kelas mana pun.</span></div>
 {{end}}
-
-<p><a class="btn btn-light" href="/krs/isi">Isi KRS</a></p>
 {{end}}

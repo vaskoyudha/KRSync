@@ -1,53 +1,74 @@
 <!-- Pemilik: Saghita — Task 17: halaman KRS mahasiswa. -->
 {{define "content"}}
 {{/* Dashboard akademik mahasiswa: IPS, batas SKS, status KRS, dan MK diambil. */}}
-<h1>Dashboard Akademik</h1>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Dashboard Akademik</p>
+    <h1>Dashboard Akademik</h1>
+    <p class="page-sub">{{.Mahasiswa.Nama}} · {{.Mahasiswa.NIM}} · {{.Semester.TahunAjaran}} {{.Semester.Periode}}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-light" href="/krs/isi">Tambah Mata Kuliah</a>
+    <a class="btn btn-light" href="/krs/lembar">Lihat Lembar KRS</a>
+  </div>
+</div>
 {{with .Pesan}}<p class="notice">{{.}}</p>{{end}}
 {{with .Error}}<p class="error">{{.}}</p>{{end}}
 
-<p>{{.Mahasiswa.Nama}} · {{.Mahasiswa.NIM}} · {{.Semester.TahunAjaran}} {{.Semester.Periode}}</p>
-
 <div class="stat-grid">
-  <div class="stat"><span>IPS terakhir</span><strong>{{printf "%.2f" .Mahasiswa.IPSTerakhir}}</strong></div>
-  <div class="stat"><span>Batas SKS</span><strong>{{.BatasSKS}}</strong></div>
-  <div class="stat"><span>Total SKS KRS</span><strong>{{.KRS.TotalSKS}}</strong></div>
-  <div class="stat"><span>Status KRS</span><strong><span class="badge badge-{{.KRS.StatusKRS}}">{{.KRS.StatusKRS}}</span></strong></div>
+  <div class="stat"><span>IPS terakhir</span><strong>{{printf "%.2f" .Mahasiswa.IPSTerakhir}}</strong><span class="stat-foot">Indeks prestasi semester lalu</span></div>
+  <div class="stat"><span>Batas SKS</span><strong>{{.BatasSKS}}</strong><span class="stat-foot">Maksimum SKS semester ini</span></div>
+  <div class="stat"><span>Total SKS KRS</span><strong>{{.KRS.TotalSKS}}</strong><span class="stat-foot">SKS yang sudah diambil</span></div>
+  <div class="stat"><span>Status KRS</span><strong><span class="badge badge-{{.KRS.StatusKRS}}">{{.KRS.StatusKRS}}</span></strong><span class="stat-foot">Status pengajuan saat ini</span></div>
 </div>
+
 {{if eq .KRS.StatusKRS "REVISI"}}
 {{with .KRS.CatatanDosen}}<p class="notice"><strong>Catatan dosen wali:</strong> {{.}}</p>{{end}}
 {{end}}
 
-<h2>Mata Kuliah Diambil</h2>
-{{if .Detail}}
-<table>
-  <thead>
-    <tr>
-      <th>Mata Kuliah</th>
-      <th>Kelas</th>
-      <th>SKS</th>
-      {{if $.BolehUbah}}<th>Aksi</th>{{end}}
-    </tr>
-  </thead>
-  <tbody>
-    {{range .Detail}}
-    <tr>
-      <td>{{.MkNama}}</td>
-      <td>{{.KodeKelas}}</td>
-      <td>{{.SKS}}</td>
-      {{if $.BolehUbah}}
-      <td>
-        <form method="post" action="/krs/kelas/{{.KelasParalelID}}/hapus">
-          <button class="btn btn-light" type="submit">Hapus</button>
-        </form>
-      </td>
-      {{end}}
-    </tr>
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Mata Kuliah Diambil</h2>
+      <p class="panel-sub">{{len .Detail}} mata kuliah aktif pada semester ini</p>
+    </div>
+  </div>
+  <div class="panel-body">
+    {{if .Detail}}
+    <table>
+      <thead>
+        <tr>
+          <th>Mata Kuliah</th>
+          <th>Kelas</th>
+          <th>SKS</th>
+          {{if $.BolehUbah}}<th>Aksi</th>{{end}}
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Detail}}
+        <tr>
+          <td>{{.MkNama}}</td>
+          <td>{{.KodeKelas}}</td>
+          <td>{{.SKS}}</td>
+          {{if $.BolehUbah}}
+          <td>
+            <form method="post" action="/krs/kelas/{{.KelasParalelID}}/hapus">
+              <button class="btn btn-light" type="submit">Hapus</button>
+            </form>
+          </td>
+          {{end}}
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <div class="empty">
+      <strong>Belum ada mata kuliah</strong>
+      <span>KRS semester ini masih kosong. Tambahkan kelas untuk memulai.</span>
+    </div>
     {{end}}
-  </tbody>
-</table>
-{{else}}
-<p>Belum ada mata kuliah di KRS semester ini.</p>
-{{end}}
+  </div>
+</div>
 
 {{if .BolehUbah}}
 <form method="post" action="/krs/ajukan">
@@ -56,9 +77,4 @@
 {{else}}
 <p class="hint">KRS berstatus {{.KRS.StatusKRS}} dan tidak dapat diubah.</p>
 {{end}}
-
-<p>
-  <a class="btn btn-light" href="/krs/isi">Tambah Mata Kuliah</a>
-  <a class="btn btn-light" href="/krs/lembar">Lihat Lembar KRS</a>
-</p>
 {{end}}

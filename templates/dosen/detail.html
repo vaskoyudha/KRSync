@@ -1,44 +1,62 @@
 <!-- Pemilik: Shofwan — Task 18: halaman dosen. -->
 {{define "content"}}
 {{/* Halaman detail KRS bimbingan: rincian kelas dan tombol keputusan dosen. */}}
-<h1>Detail KRS Bimbingan</h1>
-<p>{{.Bimbingan.Mahasiswa.Nama}} · {{.Bimbingan.Mahasiswa.NIM}} · {{.Bimbingan.Semester.TahunAjaran}} {{.Bimbingan.Semester.Periode}}</p>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Dosen Wali</p>
+    <h1>Detail KRS Bimbingan</h1>
+    <p class="page-sub">{{.Bimbingan.Mahasiswa.Nama}} · {{.Bimbingan.Mahasiswa.NIM}} · {{.Bimbingan.Semester.TahunAjaran}} {{.Bimbingan.Semester.Periode}}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-light" href="/bimbingan">Kembali ke Daftar</a>
+  </div>
+</div>
 {{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
 
 {{if .Bimbingan.KRS.ID}}
-<p>Status KRS: <span class="badge badge-{{.Bimbingan.KRS.StatusKRS}}">{{.Bimbingan.KRS.StatusKRS}}</span></p>
-{{with .Bimbingan.Detail}}
-<table>
-  <thead><tr><th scope="col">Mata Kuliah</th><th scope="col">Kelas</th><th scope="col">SKS</th></tr></thead>
-  <tbody>
-    {{range .}}<tr><td>{{.MkNama}}</td><td>{{.KodeKelas}}</td><td>{{.SKS}}</td></tr>{{end}}
-  </tbody>
-  <tfoot><tr><th scope="row" colspan="2">Total SKS</th><td>{{$.Bimbingan.KRS.TotalSKS}}</td></tr></tfoot>
-</table>
-{{else}}
-<p>Belum ada mata kuliah aktif.</p>
-{{end}}
-{{with .Bimbingan.KRS.CatatanDosen}}<p>Catatan revisi terakhir: {{.}}</p>{{end}}
+<div class="panel">
+  <div class="panel-head">
+    <div><h2>Rincian KRS</h2><p class="panel-sub">Status: {{.Bimbingan.KRS.StatusKRS}}</p></div>
+    <span class="badge badge-{{.Bimbingan.KRS.StatusKRS}}">{{.Bimbingan.KRS.StatusKRS}}</span>
+  </div>
+  <div class="panel-body">
+    {{with .Bimbingan.Detail}}
+    <table>
+      <thead><tr><th scope="col">Mata Kuliah</th><th scope="col">Kelas</th><th scope="col">SKS</th></tr></thead>
+      <tbody>
+        {{range .}}<tr><td>{{.MkNama}}</td><td>{{.KodeKelas}}</td><td>{{.SKS}}</td></tr>{{end}}
+      </tbody>
+      <tfoot><tr><th scope="row" colspan="2">Total SKS</th><td>{{$.Bimbingan.KRS.TotalSKS}}</td></tr></tfoot>
+    </table>
+    {{else}}
+    <div class="empty"><strong>Belum ada mata kuliah aktif</strong></div>
+    {{end}}
+    {{with .Bimbingan.KRS.CatatanDosen}}<p class="notice"><strong>Catatan revisi terakhir:</strong> {{.}}</p>{{end}}
+  </div>
+</div>
 
 {{if .BolehPutuskan}}
-<form method="post" action="/bimbingan/{{.Bimbingan.Mahasiswa.ID}}/setujui">
-  <input type="hidden" name="krs_id" value="{{.Bimbingan.KRS.ID}}">
-  <input type="hidden" name="versi_pengajuan" value="{{.Bimbingan.KRS.VersiPengajuan}}">
-  <button type="submit" class="btn">Setujui KRS</button>
-</form>
-<form class="form" method="post" action="/bimbingan/{{.Bimbingan.Mahasiswa.ID}}/revisi">
-  <input type="hidden" name="krs_id" value="{{.Bimbingan.KRS.ID}}">
-  <input type="hidden" name="versi_pengajuan" value="{{.Bimbingan.KRS.VersiPengajuan}}">
-  <div class="form-group">
-    <label for="catatan">Catatan revisi (wajib)</label>
-    <textarea id="catatan" name="catatan" rows="3" required>{{.Catatan}}</textarea>
+<div class="panel">
+  <div class="panel-head"><div><h2>Keputusan Dosen Wali</h2><p class="panel-sub">Setujui KRS atau minta revisi dengan catatan.</p></div></div>
+  <div class="panel-body">
+    <form method="post" action="/bimbingan/{{.Bimbingan.Mahasiswa.ID}}/setujui">
+      <input type="hidden" name="krs_id" value="{{.Bimbingan.KRS.ID}}">
+      <input type="hidden" name="versi_pengajuan" value="{{.Bimbingan.KRS.VersiPengajuan}}">
+      <button type="submit" class="btn">Setujui KRS</button>
+    </form>
+    <form class="form" method="post" action="/bimbingan/{{.Bimbingan.Mahasiswa.ID}}/revisi">
+      <input type="hidden" name="krs_id" value="{{.Bimbingan.KRS.ID}}">
+      <input type="hidden" name="versi_pengajuan" value="{{.Bimbingan.KRS.VersiPengajuan}}">
+      <div class="form-group">
+        <label for="catatan">Catatan revisi (wajib)</label>
+        <textarea id="catatan" name="catatan" rows="3" required>{{.Catatan}}</textarea>
+      </div>
+      <button type="submit" class="btn btn-light">Minta Revisi</button>
+    </form>
   </div>
-  <button type="submit" class="btn btn-light">Minta Revisi</button>
-</form>
+</div>
 {{end}}
 {{else}}
-<p>Mahasiswa belum memiliki KRS semester aktif.</p>
+<div class="empty"><strong>Belum ada KRS</strong><span>Mahasiswa belum memiliki KRS semester aktif.</span></div>
 {{end}}
-
-<p><a href="/bimbingan">Kembali ke daftar bimbingan</a></p>
 {{end}}

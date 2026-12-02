@@ -1,14 +1,22 @@
 <!-- Pemilik: Saghita — Task 17: halaman KRS mahasiswa. -->
 {{define "content"}}
 {{/* Halaman isi KRS: daftar kelas yang ditawarkan dan aksi tambah/daftar tunggu. */}}
-<h1>Isi KRS</h1>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Mahasiswa</p>
+    <h1>Isi KRS</h1>
+    <p class="page-sub">{{.Mahasiswa.Nama}} · {{.Mahasiswa.NIM}} · Total {{.KRS.TotalSKS}} SKS dari batas {{.BatasSKS}} SKS.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-light" href="/krs">Kembali ke Dashboard</a>
+  </div>
+</div>
 {{with .Pesan}}<p class="notice">{{.}}</p>{{end}}
 {{with .Error}}<p class="error">{{.}}</p>{{end}}
 
-<p>{{.Mahasiswa.Nama}} · {{.Mahasiswa.NIM}} · Total {{.KRS.TotalSKS}} SKS dari batas {{.BatasSKS}} SKS.</p>
-
 {{if .BolehUbah}}
   {{if .Kelas}}
+  <div class="table-wrap">
   <table>
     <thead>
       <tr>
@@ -40,12 +48,13 @@
       {{end}}
     </tbody>
   </table>
+  </div>
   {{else}}
-  <p>Belum ada kelas yang ditawarkan pada semester ini.</p>
+  <div class="empty"><strong>Belum ada kelas</strong><span>Belum ada kelas yang ditawarkan pada semester ini.</span></div>
   {{end}}
 {{else}}
+<div class="panel"><div class="panel-body">
 <p class="hint">KRS berstatus {{.KRS.StatusKRS}} dan tidak dapat diubah.</p>
+</div></div>
 {{end}}
-
-<p><a class="btn btn-light" href="/krs">Kembali ke Dashboard</a></p>
 {{end}}

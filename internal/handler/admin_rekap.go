@@ -23,7 +23,16 @@ func (h *AdminRekapHandler) Daftar(w http.ResponseWriter, r *http.Request) {
 		gagal(w, err)
 		return
 	}
+	// Ringkas total keterisian untuk kartu statistik di halaman rekap.
+	totalTerisi, totalKuota, totalMenunggu := 0, 0, 0
+	for _, k := range kelas {
+		totalTerisi += k.JumlahTerisi
+		totalKuota += k.KuotaMaksimal
+		totalMenunggu += k.JumlahMenunggu
+	}
 	h.View.Tampil(w, "admin/rekap.html", map[string]any{
 		"Title": "Rekap Kelas", "User": u, "Semester": semester, "Kelas": kelas,
+		"TotalKelas": len(kelas), "TotalTerisi": totalTerisi, "TotalKuota": totalKuota,
+		"TotalMenunggu": totalMenunggu,
 	})
 }

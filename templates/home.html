@@ -1,11 +1,25 @@
 <!-- Pemilik: Vasco — Task 3: layout dan shell. -->
 {{define "content"}}
 {{/* Halaman beranda: hero sambutan dan tautan cepat sesuai role user. */}}
-<section class="hero">
+<section class="dash-hero">
   <p class="eyebrow">Sistem KRS Prodi</p>
   <h1>Selamat datang{{with .User}}{{if .Nama}}, {{.Nama}}{{end}}{{end}}</h1>
-  <p class="lead">Kelola rencana studi, pantau kuota kelas, dan ajukan KRS ke dosen wali dalam satu tempat.</p>
+  <p>Kelola rencana studi, pantau kuota kelas, dan ajukan KRS ke dosen wali dalam satu tempat.</p>
+  {{with .User}}
+  <div class="hero-actions">
+    {{if eq .Role "ADMIN_PRODI"}}
+    <a class="btn" href="/admin/rekap">Buka Rekap Kelas</a>
+    <a class="btn btn-light" href="/admin/kelas">Kelola Kelas</a>
+    {{else if eq .Role "MAHASISWA"}}
+    <a class="btn" href="/krs">Buka Dashboard Akademik</a>
+    <a class="btn btn-light" href="/krs/isi">Isi KRS</a>
+    {{else if eq .Role "DOSEN_WALI"}}
+    <a class="btn" href="/bimbingan">Tinjau Bimbingan</a>
+    {{end}}
+  </div>
+  {{end}}
 </section>
+
 {{with .User}}
 <div class="quick-grid">
   {{if eq .Role "ADMIN_PRODI"}}

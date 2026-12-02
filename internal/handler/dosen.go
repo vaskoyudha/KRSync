@@ -26,8 +26,19 @@ func (h *DosenHandler) Bimbingan(w http.ResponseWriter, r *http.Request) {
 		gagal(w, err)
 		return
 	}
+	// Hitung ringkasan status untuk kartu statistik di halaman bimbingan.
+	diajukan, draft := 0, 0
+	for _, d := range daftar {
+		switch d.StatusKRS {
+		case model.StatusDiajukan:
+			diajukan++
+		case model.StatusDraft:
+			draft++
+		}
+	}
 	h.View.Tampil(w, "dosen/bimbingan.html", map[string]any{
 		"Title": "Mahasiswa Bimbingan", "User": u, "Daftar": daftar,
+		"TotalBimbingan": len(daftar), "TotalDiajukan": diajukan, "TotalDraft": draft,
 	})
 }
 

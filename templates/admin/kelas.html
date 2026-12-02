@@ -1,87 +1,105 @@
 <!-- Pemilik: Fariz — Task 13: halaman admin master. -->
 {{define "content"}}
 {{/* Halaman kelola kelas paralel: form tambah dan tabel jadwal kelas. */}}
-<h1>Kelola Kelas Paralel</h1>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Administrasi Prodi</p>
+    <h1>Kelola Kelas Paralel</h1>
+    <p class="page-sub">Atur jadwal, ruangan, dosen pengampu, dan kuota kelas.</p>
+  </div>
+</div>
 
-<form method="post" action="/admin/kelas" class="card form-grid">
-  <h2>Tambah Kelas Paralel</h2>
-  <label>Semester
-    <select name="semester_id" required>
-      {{range .SemesterList}}
-      <option value="{{.ID}}">{{.TahunAjaran}} {{.Periode}}</option>
-      {{end}}
-    </select>
-  </label>
-  <label>Mata Kuliah
-    <select name="mk_id" required>
-      {{range .MKList}}
-      <option value="{{.ID}}">{{.Kode}} — {{.Nama}} ({{.SKS}} SKS)</option>
-      {{end}}
-    </select>
-  </label>
-  <label>Kode Kelas
-    <input type="text" name="kode_kelas" placeholder="A" required>
-  </label>
-  <label>Dosen Pengampu
-    <select name="dosen_id">
-      <option value="0">— Belum ditentukan —</option>
-      {{range .DosenList}}
-      <option value="{{.ID}}">{{.Nama}}</option>
-      {{end}}
-    </select>
-  </label>
-  <label>Hari
-    <select name="hari" required>
-      <option value="SENIN">SENIN</option>
-      <option value="SELASA">SELASA</option>
-      <option value="RABU">RABU</option>
-      <option value="KAMIS">KAMIS</option>
-      <option value="JUMAT">JUMAT</option>
-      <option value="SABTU">SABTU</option>
-    </select>
-  </label>
-  <label>Jam Mulai
-    <input type="time" name="jam_mulai" required>
-  </label>
-  <label>Jam Selesai
-    <input type="time" name="jam_selesai" required>
-  </label>
-  <label>Ruangan
-    <input type="text" name="ruangan" placeholder="R101" required>
-  </label>
-  <label>Kuota Maksimal
-    <input type="number" name="kuota_maksimal" min="1" value="40" required>
-  </label>
-  <button type="submit" class="btn">Tambah Kelas</button>
-</form>
+<div class="panel">
+  <div class="panel-head">
+    <div><h2>Tambah Kelas Paralel</h2><p class="panel-sub">Kelas yang ditawarkan pada semester terpilih.</p></div>
+  </div>
+  <div class="panel-body">
+    <form method="post" action="/admin/kelas" class="form-grid">
+      <label>Semester
+        <select name="semester_id" required>
+          {{range .SemesterList}}
+          <option value="{{.ID}}">{{.TahunAjaran}} {{.Periode}}</option>
+          {{end}}
+        </select>
+      </label>
+      <label>Mata Kuliah
+        <select name="mk_id" required>
+          {{range .MKList}}
+          <option value="{{.ID}}">{{.Kode}} — {{.Nama}} ({{.SKS}} SKS)</option>
+          {{end}}
+        </select>
+      </label>
+      <label>Kode Kelas
+        <input type="text" name="kode_kelas" placeholder="A" required>
+      </label>
+      <label>Dosen Pengampu
+        <select name="dosen_id">
+          <option value="0">— Belum ditentukan —</option>
+          {{range .DosenList}}
+          <option value="{{.ID}}">{{.Nama}}</option>
+          {{end}}
+        </select>
+      </label>
+      <label>Hari
+        <select name="hari" required>
+          <option value="SENIN">SENIN</option>
+          <option value="SELASA">SELASA</option>
+          <option value="RABU">RABU</option>
+          <option value="KAMIS">KAMIS</option>
+          <option value="JUMAT">JUMAT</option>
+          <option value="SABTU">SABTU</option>
+        </select>
+      </label>
+      <label>Jam Mulai
+        <input type="time" name="jam_mulai" required>
+      </label>
+      <label>Jam Selesai
+        <input type="time" name="jam_selesai" required>
+      </label>
+      <label>Ruangan
+        <input type="text" name="ruangan" placeholder="R101" required>
+      </label>
+      <label>Kuota Maksimal
+        <input type="number" name="kuota_maksimal" min="1" value="40" required>
+      </label>
+      <button type="submit" class="btn">Tambah Kelas</button>
+    </form>
+  </div>
+</div>
 
-{{/* Tabel daftar kelas paralel yang ditawarkan semester aktif. */}}
-<table class="tbl">
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>Mata Kuliah</th>
-      <th>Kelas</th>
-      <th>Hari</th>
-      <th>Jam</th>
-      <th>Ruangan</th>
-      <th>Kuota</th>
-    </tr>
-  </thead>
-  <tbody>
-    {{range .Daftar}}
-    <tr>
-      <td>{{.ID}}</td>
-      <td>{{.MkNama}}</td>
-      <td>{{.KodeKelas}}</td>
-      <td>{{.Hari}}</td>
-      <td>{{.JamMulai}}–{{.JamSelesai}}</td>
-      <td>{{.Ruangan}}</td>
-      <td>{{.KuotaMaksimal}}</td>
-    </tr>
+<div class="panel">
+  <div class="panel-head"><div><h2>Daftar Kelas Paralel</h2><p class="panel-sub">Kelas pada semester aktif.</p></div></div>
+  <div class="panel-body">
+    {{if .Daftar}}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Mata Kuliah</th>
+          <th>Kelas</th>
+          <th>Hari</th>
+          <th>Jam</th>
+          <th>Ruangan</th>
+          <th>Kuota</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Daftar}}
+        <tr>
+          <td>{{.ID}}</td>
+          <td>{{.MkNama}}</td>
+          <td>{{.KodeKelas}}</td>
+          <td>{{.Hari}}</td>
+          <td>{{.JamMulai}}–{{.JamSelesai}}</td>
+          <td>{{.Ruangan}}</td>
+          <td>{{.KuotaMaksimal}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
     {{else}}
-    <tr><td colspan="7">Belum ada kelas paralel.</td></tr>
+    <div class="empty"><strong>Belum ada kelas</strong><span>Tambahkan kelas paralel melalui form di atas.</span></div>
     {{end}}
-  </tbody>
-</table>
+  </div>
+</div>
 {{end}}

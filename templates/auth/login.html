@@ -1,20 +1,45 @@
 <!-- Pemilik: Vasco — Task 5: halaman login. -->
 {{define "content"}}
-{{/* Halaman login: form email/password dan pesan error bila gagal. */}}
-<section class="auth-card">
-  <h1>Masuk KRSync</h1>
-  {{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
-  <form class="form" method="post" action="/login">
-    <div class="form-group">
-      <label for="email">Email</label>
-      <input type="email" id="email" name="email" value="{{.Email}}" required autofocus>
+{{/* Halaman login dua kolom: visual mahasiswa di kiri, kartu form di kanan. */}}
+<section class="auth-split">
+  <aside class="auth-visual">
+    <img class="auth-photo" src="/static/img/login-campus.jpg" alt="Mahasiswa berkumpul di kampus">
+    <div class="auth-overlay"></div>
+    <div class="auth-visual-content">
+      <a class="auth-brand" href="/"><span class="brand-mark" aria-hidden="true">K</span>KRSync</a>
+      <div>
+        <p class="eyebrow">Sistem KRS Prodi</p>
+        <h2>Rencanakan studimu dengan tenang.</h2>
+        <p>Pantau kuota kelas, ajukan KRS, dan dapatkan persetujuan dosen wali dalam satu tempat.</p>
+        <ul class="auth-points">
+          <li>Isi dan ajukan KRS semester ini</li>
+          <li>Pantau daftar tunggu kelas</li>
+          <li>Persetujuan dosen wali</li>
+        </ul>
+      </div>
+      <p class="auth-credit">Foto: Unsplash</p>
     </div>
-    <div class="form-group">
-      <label for="password">Password</label>
-      <input type="password" id="password" name="password" required>
+  </aside>
+
+  <div class="auth-panel">
+    <div class="auth-card">
+      <p class="eyebrow">Selamat datang</p>
+      <h1>Masuk KRSync</h1>
+      <p class="auth-sub">Gunakan akun yang diberikan Admin Prodi.</p>
+      {{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+      <form class="form" method="post" action="/login">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" value="{{.Email}}" required autofocus>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required>
+        </div>
+        <button class="btn" type="submit">Masuk</button>
+      </form>
+      <p class="hint">Akun dibuat oleh Admin Prodi. Tidak ada pendaftaran mandiri.</p>
     </div>
-    <button class="btn" type="submit">Masuk</button>
-  </form>
-  <p class="hint">Akun dibuat oleh Admin Prodi. Tidak ada pendaftaran mandiri.</p>
+  </div>
 </section>
 {{end}}

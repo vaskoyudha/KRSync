@@ -1,53 +1,71 @@
 <!-- Pemilik: Fariz — Task 13: halaman admin master. -->
 {{define "content"}}
 {{/* Halaman kelola kurikulum: form tambah/ubah dan tabel daftar. */}}
-<h1>Kelola Kurikulum</h1>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Administrasi Prodi</p>
+    <h1>Kelola Kurikulum</h1>
+    <p class="page-sub">Kurikulum mengelompokkan mata kuliah per angkatan.</p>
+  </div>
+</div>
 
-<form method="post" action="{{if .Edit}}/admin/kurikulum/{{.Edit.ID}}/edit{{else}}/admin/kurikulum{{end}}" class="card form-grid">
-  <h2>{{if .Edit}}Ubah Kurikulum{{else}}Tambah Kurikulum{{end}}</h2>
-  <label>Kode
-    <input type="text" name="kode" value="{{if .Edit}}{{.Edit.Kode}}{{end}}" placeholder="K2024" required>
-  </label>
-  <label>Nama
-    <input type="text" name="nama" value="{{if .Edit}}{{.Edit.Nama}}{{end}}" placeholder="Kurikulum 2024" required>
-  </label>
-  <label>Tahun Mulai
-    <input type="number" name="tahun_mulai" value="{{if .Edit}}{{.Edit.TahunMulai}}{{else}}2024{{end}}" required>
-  </label>
-  <label>Aktif
-    <select name="is_active">
-      <option value="1" {{if .Edit}}{{if .Edit.IsActive}}selected{{end}}{{else}}selected{{end}}>Aktif</option>
-      <option value="0" {{if .Edit}}{{if not .Edit.IsActive}}selected{{end}}{{end}}>Nonaktif</option>
-    </select>
-  </label>
-  <button type="submit" class="btn">{{if .Edit}}Perbarui{{else}}Tambah Kurikulum{{end}}</button>
-</form>
+<div class="panel">
+  <div class="panel-head">
+    <div><h2>{{if .Edit}}Ubah Kurikulum{{else}}Tambah Kurikulum{{end}}</h2><p class="panel-sub">Isi kode, nama, dan tahun mulai kurikulum.</p></div>
+  </div>
+  <div class="panel-body">
+    <form method="post" action="{{if .Edit}}/admin/kurikulum/{{.Edit.ID}}/edit{{else}}/admin/kurikulum{{end}}" class="form-grid">
+      <label>Kode
+        <input type="text" name="kode" value="{{if .Edit}}{{.Edit.Kode}}{{end}}" placeholder="K2024" required>
+      </label>
+      <label>Nama
+        <input type="text" name="nama" value="{{if .Edit}}{{.Edit.Nama}}{{end}}" placeholder="Kurikulum 2024" required>
+      </label>
+      <label>Tahun Mulai
+        <input type="number" name="tahun_mulai" value="{{if .Edit}}{{.Edit.TahunMulai}}{{else}}2024{{end}}" required>
+      </label>
+      <label>Aktif
+        <select name="is_active">
+          <option value="1" {{if .Edit}}{{if .Edit.IsActive}}selected{{end}}{{else}}selected{{end}}>Aktif</option>
+          <option value="0" {{if .Edit}}{{if not .Edit.IsActive}}selected{{end}}{{end}}>Nonaktif</option>
+        </select>
+      </label>
+      <button type="submit" class="btn">{{if .Edit}}Perbarui{{else}}Tambah Kurikulum{{end}}</button>
+    </form>
+  </div>
+</div>
 
-{{/* Tabel daftar kurikulum dengan tautan edit tiap baris. */}}
-<table class="tbl">
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>Kode</th>
-      <th>Nama</th>
-      <th>Tahun Mulai</th>
-      <th>Status</th>
-      <th>Aksi</th>
-    </tr>
-  </thead>
-  <tbody>
-    {{range .Daftar}}
-    <tr>
-      <td>{{.ID}}</td>
-      <td>{{.Kode}}</td>
-      <td>{{.Nama}}</td>
-      <td>{{.TahunMulai}}</td>
-      <td>{{if .IsActive}}Aktif{{else}}Nonaktif{{end}}</td>
-      <td><a href="/admin/kurikulum/{{.ID}}/edit">Edit</a></td>
-    </tr>
+<div class="panel">
+  <div class="panel-head"><div><h2>Daftar Kurikulum</h2></div></div>
+  <div class="panel-body">
+    {{if .Daftar}}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Kode</th>
+          <th>Nama</th>
+          <th>Tahun Mulai</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Daftar}}
+        <tr>
+          <td>{{.ID}}</td>
+          <td>{{.Kode}}</td>
+          <td>{{.Nama}}</td>
+          <td>{{.TahunMulai}}</td>
+          <td>{{if .IsActive}}Aktif{{else}}Nonaktif{{end}}</td>
+          <td><a class="link-action" href="/admin/kurikulum/{{.ID}}/edit">Edit</a></td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
     {{else}}
-    <tr><td colspan="6">Belum ada data kurikulum.</td></tr>
+    <div class="empty"><strong>Belum ada kurikulum</strong><span>Tambahkan kurikulum melalui form di atas.</span></div>
     {{end}}
-  </tbody>
-</table>
+  </div>
+</div>
 {{end}}

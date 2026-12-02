@@ -1,9 +1,22 @@
 <!-- Pemilik: Fariz — Task 13: halaman admin master. -->
 {{define "content"}}
 {{/* Halaman rekap kelas: keterisian kursi dan antrean per kelas (semester aktif). */}}
-<h1>Rekap Kelas</h1>
-<p>Semester {{.Semester.TahunAjaran}} {{.Semester.Periode}}</p>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Administrasi Prodi</p>
+    <h1>Rekap Kelas</h1>
+    <p class="page-sub">Semester {{.Semester.TahunAjaran}} {{.Semester.Periode}} · keterisian kursi dan antrean per kelas.</p>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat"><span>Jumlah Kelas</span><strong>{{.TotalKelas}}</strong><span class="stat-foot">Kelas pada semester aktif</span></div>
+  <div class="stat"><span>Total Terisi</span><strong>{{.TotalTerisi}}</strong><span class="stat-foot">Kursi terisi dari {{.TotalKuota}} kuota</span></div>
+  <div class="stat"><span>Menunggu</span><strong>{{.TotalMenunggu}}</strong><span class="stat-foot">Mahasiswa di daftar tunggu</span></div>
+</div>
+
 {{if .Kelas}}
+<div class="table-wrap">
 <table>
   <thead><tr><th scope="col">Mata Kuliah</th><th scope="col">Kelas</th><th scope="col">Ruangan</th><th scope="col">Terisi / Kuota</th><th scope="col">Menunggu</th></tr></thead>
   <tbody>
@@ -18,7 +31,11 @@
     {{end}}
   </tbody>
 </table>
+</div>
 {{else}}
-<p>Belum ada kelas paralel pada semester aktif.</p>
+<div class="empty">
+  <strong>Belum ada kelas</strong>
+  <span>Belum ada kelas paralel pada semester aktif.</span>
+</div>
 {{end}}
 {{end}}

@@ -1,13 +1,37 @@
 <!-- Pemilik: Vasco — Task 3: layout dan shell. -->
 {{define "header"}}
-{{/* Topbar dengan brand KRSync dan identitas user yang sedang login. */}}
-<header class="topbar">
-  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">K</span>KRSync</a>
-  {{with .User}}{{if .Nama}}
+{{if .User}}
+{{/* Appbar ringkas: hanya tampil di layar kecil, desktop memakai sidebar. */}}
+<header class="topbar app-topbar">
+  <button class="icon-btn menu-btn" type="button" data-sidebar-open aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="/"><img class="brand-logo" src="{{asset `img/krsync-icon.png`}}" alt="" width="36" height="36"><img class="brand-word" src="{{asset `img/krsync-wordmark.png`}}" alt="KRSync" width="119" height="27"></a>
   <span class="who">
-    <span class="who-name">{{.Nama}}</span>
-    <span class="who-role">{{.Role}}</span>
+    <span class="who-name">{{.User.Nama}}</span>
+    <span class="who-role">{{if eq .User.Role "ADMIN_PRODI"}}Admin{{else if eq .User.Role "DOSEN_WALI"}}Dosen{{else}}Mhs{{end}}</span>
   </span>
-  {{end}}{{end}}
 </header>
+{{else if eq .Title "Masuk"}}
+<header class="topbar auth-topbar">
+  <a class="brand" href="/"><img class="brand-logo" src="{{asset `img/krsync-icon.png`}}" alt="" width="36" height="36"><img class="brand-word" src="{{asset `img/krsync-wordmark.png`}}" alt="KRSync" width="119" height="27"></a>
+  <a class="nav-back" href="/">Kembali ke beranda</a>
+</header>
+{{else}}
+{{/* Navigasi pemasaran untuk halaman publik. */}}
+<header class="topbar public-nav">
+  <div class="nav-inner">
+    <a class="brand" href="/"><img class="brand-logo" src="{{asset `img/krsync-icon.png`}}" alt="" width="36" height="36"><img class="brand-word" src="{{asset `img/krsync-wordmark.png`}}" alt="KRSync" width="119" height="27"></a>
+    <nav class="public-links" aria-label="Navigasi halaman">
+      <a href="#fitur">Fitur</a>
+      <a href="#cara-kerja">Cara kerja</a>
+      <a href="#peran">Untuk siapa</a>
+    </nav>
+    <div class="nav-actions">
+      <span class="nav-note">Sistem KRS Prodi</span>
+      <a class="btn btn-sm" href="/login">Masuk</a>
+    </div>
+  </div>
+</header>
+{{end}}
 {{end}}

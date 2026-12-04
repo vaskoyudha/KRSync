@@ -154,11 +154,12 @@ func newMux(db *sql.DB, cfg config.Config) *http.ServeMux {
 	mux.HandleFunc("GET /login", authH.FormLogin)
 	mux.HandleFunc("POST /login", authH.Login)
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("public"))))
+	// Beranda publik: tamu melihat landing page, user login melihat dashboard.
+	mux.Handle("GET /{$}", authMw.Optional(http.HandlerFunc(halaman.Home)))
 
 	// privat: route yang wajib login. Semua route di bawah ini juga dibungkus
 	// middleware RequireLogin sebelum dipasang ke mux utama.
 	privat := http.NewServeMux()
-	privat.HandleFunc("GET /{$}", halaman.Home)
 	privat.HandleFunc("POST /logout", authH.Logout)
 
 	// adminOnly membatasi sebuah handler agar hanya bisa diakses role ADMIN_PRODI.

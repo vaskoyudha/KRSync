@@ -1,27 +1,122 @@
 <!-- Pemilik: Vasco — Task 3: layout dan shell. -->
+{{define "navicon"}}
+<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{{- if eq . "home"}}<path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/>
+{{- else if eq . "plus-square"}}<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>
+{{- else if eq . "clock"}}<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>
+{{- else if eq . "file"}}<path d="M7 3.5h6.5L18 8v12.5H7z"/><path d="M13.5 3.5V8H18"/><path d="M9.5 12h6M9.5 15.5h6"/>
+{{- else if eq . "grid"}}<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>
+{{- else if eq . "calendar"}}<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/>
+{{- else if eq . "pen"}}<path d="M14.5 5.5 18.5 9.5 9 19H5v-4z"/><path d="M13 7l4 4"/>
+{{- else if eq . "book"}}<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/>
+{{- else if eq . "list"}}<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>
+{{- else if eq . "link"}}<path d="M10 13.5a4 4 0 0 1 0-5.7l2-2a4 4 0 0 1 5.7 5.7l-1.2 1.2"/><path d="M14 10.5a4 4 0 0 1 0 5.7l-2 2a4 4 0 0 1-5.7-5.7l1.2-1.2"/>
+{{- else if eq . "users"}}<path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="8" r="3.2"/><path d="M20 19v-1.5a3.5 3.5 0 0 0-2.6-3.4"/><path d="M15.5 5.2a3.2 3.2 0 0 1 0 5.6"/>
+{{- else if eq . "search"}}<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>
+{{- else if eq . "plus"}}<path d="M12 5v14M5 12h14"/>
+{{- else if eq . "arrow-right"}}<path d="M5 12h14M13 6l6 6-6 6"/>
+{{- else if eq . "logout"}}<path d="M14 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><path d="M9 12h11M17 8l4 4-4 4"/>
+{{- else if eq . "panel-left"}}<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9 4.5v15"/>
+{{- else if eq . "x"}}<path d="M6 6l12 12M18 6 6 18"/>
+{{- else if eq . "check"}}<path d="m5 12 4 4L19 6"/>
+{{- else if eq . "cap"}}<path d="m3 9 9-4 9 4-9 4z"/><path d="M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/><path d="M21 9v5"/>
+{{- else if eq . "bolt"}}<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>
+{{- else if eq . "bell"}}<path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/>
+{{- end}}
+</svg>
+{{end}}
+
 {{define "sidebar"}}
-{{/* Menu samping; tautan berbeda sesuai role user (admin, mahasiswa, dosen). */}}
-<nav class="sidebar" aria-label="Navigasi utama">
-  {{with .User}}
-  {{if .ID}}
-  {{if eq .Role "ADMIN_PRODI"}}
-    <a href="/admin/rekap">Rekap Kelas</a>
-    <a href="/admin/semester">Semester</a>
-    <a href="/admin/kurikulum">Kurikulum &amp; MK</a>
-    <a href="/admin/mk">Mata Kuliah</a>
-    <a href="/admin/prasyarat">Prasyarat &amp; Ekuivalensi</a>
-    <a href="/admin/kelas">Kelas Paralel</a>
-    <a href="/admin/nilai">Input Nilai</a>
-  {{else if eq .Role "MAHASISWA"}}
-    <a href="/krs">Dashboard Akademik</a>
-    <a href="/krs/isi">Isi KRS</a>
-    <a href="/krs/tunggu">Daftar Tunggu</a>
-    <a href="/krs/lembar">Lembar KRS</a>
-  {{else if eq .Role "DOSEN_WALI"}}
-    <a href="/bimbingan">Mahasiswa Bimbingan</a>
-  {{end}}
-  <form method="post" action="/logout"><button class="btn btn-light" type="submit">Keluar</button></form>
-  {{end}}
-  {{end}}
-</nav>
+{{with .User}}
+<aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+  <div class="sidebar-scroll">
+    <div class="sidebar-brand">
+      <a class="brand" href="/"><img class="brand-logo" src="{{asset `img/krsync-icon.png`}}" alt="" width="36" height="36"><img class="brand-word" src="{{asset `img/krsync-wordmark.png`}}" alt="KRSync" width="119" height="27"></a>
+      <div class="sidebar-tools">
+        <button class="icon-btn sidebar-close" type="button" data-sidebar-close aria-label="Tutup menu">{{template "navicon" "x"}}</button>
+        <button class="icon-btn sidebar-collapse" type="button" data-sidebar-toggle aria-label="Ciutkan sidebar" aria-expanded="true">{{template "navicon" "panel-left"}}</button>
+      </div>
+    </div>
+
+    <div class="side-user">
+      <span class="avatar" aria-hidden="true">{{printf "%.1s" .Nama}}</span>
+      <div class="side-user-text">
+        <strong>{{.Nama}}</strong>
+        <span>{{if eq .Role "ADMIN_PRODI"}}Admin Prodi{{else if eq .Role "DOSEN_WALI"}}Dosen Wali{{else}}Mahasiswa{{end}}</span>
+      </div>
+    </div>
+
+    {{if eq .Role "ADMIN_PRODI"}}
+    <a class="side-cta" href="/admin/nilai" title="Input Nilai">
+      <span class="side-cta-label">Input Nilai</span>
+      <span class="side-cta-plus">{{template "navicon" "plus"}}</span>
+    </a>
+    {{else if eq .Role "MAHASISWA"}}
+    <a class="side-cta" href="/krs/isi" title="Isi KRS">
+      <span class="side-cta-label">Isi KRS</span>
+      <span class="side-cta-plus">{{template "navicon" "plus"}}</span>
+    </a>
+    {{else}}
+    <a class="side-cta" href="/bimbingan" title="Tinjau KRS">
+      <span class="side-cta-label">Tinjau KRS</span>
+      <span class="side-cta-plus">{{template "navicon" "arrow-right"}}</span>
+    </a>
+    {{end}}
+
+    <label class="side-search">
+      {{template "navicon" "search"}}
+      <input type="search" placeholder="Cari menu" aria-label="Cari menu" data-nav-search autocomplete="off">
+      <kbd>/</kbd>
+    </label>
+
+    <nav class="side-nav">
+      {{if eq .Role "ADMIN_PRODI"}}
+      <p class="nav-section">Ruang kerja</p>
+      <a href="/admin/rekap" title="Rekap Kelas">{{template "navicon" "grid"}}<span class="nav-label">Rekap Kelas</span></a>
+      <a href="/admin/kelas" title="Kelas Paralel">{{template "navicon" "calendar"}}<span class="nav-label">Kelas Paralel</span></a>
+      <a href="/admin/nilai" title="Input Nilai">{{template "navicon" "pen"}}<span class="nav-label">Input Nilai</span></a>
+      <p class="nav-section">Master data</p>
+      <a href="/admin/semester" title="Semester">{{template "navicon" "calendar"}}<span class="nav-label">Semester</span></a>
+      <a href="/admin/kurikulum" title="Kurikulum &amp; MK">{{template "navicon" "book"}}<span class="nav-label">Kurikulum &amp; MK</span></a>
+      <a href="/admin/mk" title="Mata Kuliah">{{template "navicon" "list"}}<span class="nav-label">Mata Kuliah</span></a>
+      <a href="/admin/prasyarat" title="Prasyarat &amp; Ekuivalensi">{{template "navicon" "link"}}<span class="nav-label">Prasyarat &amp; Ekuivalensi</span></a>
+      {{else if eq .Role "MAHASISWA"}}
+      <p class="nav-section">Ruang kerja</p>
+      <a href="/krs" title="Dashboard Akademik">{{template "navicon" "home"}}<span class="nav-label">Dashboard Akademik</span></a>
+      <a href="/krs/isi" title="Isi KRS">{{template "navicon" "plus-square"}}<span class="nav-label">Isi KRS</span></a>
+      <a href="/krs/tunggu" title="Daftar Tunggu">{{template "navicon" "clock"}}<span class="nav-label">Daftar Tunggu</span></a>
+      <a href="/krs/lembar" title="Lembar KRS">{{template "navicon" "file"}}<span class="nav-label">Lembar KRS</span></a>
+      {{else if eq .Role "DOSEN_WALI"}}
+      <p class="nav-section">Ruang kerja</p>
+      <a href="/bimbingan" title="Mahasiswa Bimbingan">{{template "navicon" "users"}}<span class="nav-label">Mahasiswa Bimbingan</span></a>
+      {{end}}
+    </nav>
+
+    <div class="side-card">
+      {{if eq .Role "ADMIN_PRODI"}}
+      <span class="side-card-kicker">Rekap prodi</span>
+      <strong>Keterisian kelas semester ini.</strong>
+      <p>Cek kursi dan daftar tunggu sebelum menambah kelas paralel.</p>
+      <a href="/admin/rekap">Buka rekap {{template "navicon" "arrow-right"}}</a>
+      {{else if eq .Role "MAHASISWA"}}
+      <span class="side-card-kicker">Pengingat</span>
+      <strong>Ajukan KRS sebelum masa pengisian berakhir.</strong>
+      <p>Dosen wali meninjau setelah KRS diajukan. Status terlihat di dashboard.</p>
+      <a href="/krs">Lihat status {{template "navicon" "arrow-right"}}</a>
+      {{else}}
+      <span class="side-card-kicker">Bimbingan</span>
+      <strong>Ada pengajuan yang menunggu?</strong>
+      <p>Tinjau KRS mahasiswa bimbingan dan beri keputusan atau catatan.</p>
+      <a href="/bimbingan">Lihat bimbingan {{template "navicon" "arrow-right"}}</a>
+      {{end}}
+    </div>
+  </div>
+
+  <div class="sidebar-foot">
+    <form method="post" action="/logout">
+      <button class="btn btn-light btn-block" type="submit" title="Keluar">{{template "navicon" "logout"}}<span>Keluar</span></button>
+    </form>
+  </div>
+</aside>
+{{end}}
 {{end}}

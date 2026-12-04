@@ -1,20 +1,23 @@
 <!-- Pemilik: Vasco — Task 5: halaman login. -->
 {{define "content"}}
-{{/* Halaman login dua kolom: visual mahasiswa di kiri, kartu form di kanan. */}}
+{{/* Halaman login dua kolom: visual kampus di kiri, kartu form di kanan. */}}
 <section class="auth-split">
   <aside class="auth-visual">
     <img class="auth-photo" src="/static/img/login-campus.jpg" alt="Mahasiswa berkumpul di kampus">
     <div class="auth-overlay"></div>
     <div class="auth-visual-content">
       <div>
-        <p class="eyebrow">Sistem KRS Prodi</p>
-        <h2>Rencanakan studimu dengan tenang.</h2>
-        <p>Pantau kuota kelas, ajukan KRS, dan dapatkan persetujuan dosen wali dalam satu tempat.</p>
+        <h2>Rencana studi yang tenang, dari kelas sampai persetujuan.</h2>
+        <p>Pantau kuota kelas, ajukan KRS, dan dapatkan keputusan dosen wali dalam satu alur yang tercatat.</p>
         <ul class="auth-points">
           <li>Isi dan ajukan KRS semester ini</li>
           <li>Pantau daftar tunggu kelas</li>
-          <li>Persetujuan dosen wali</li>
+          <li>Lembar KRS siap dicetak</li>
         </ul>
+      </div>
+      <div class="auth-quote">
+        <p>“Kuota, jadwal, dan prasyarat diperiksa sebelum KRS sampai ke dosen wali.”</p>
+        <span>KRSync · Prodi Teknik Informatika</span>
       </div>
       <p class="auth-credit">Foto: Unsplash</p>
     </div>
@@ -22,7 +25,11 @@
 
   <div class="auth-panel">
     <div class="auth-card">
-      <p class="eyebrow">Selamat datang</p>
+      <div class="auth-brand">
+        <img class="auth-brand-icon" src="{{asset `img/krsync-icon.png`}}" alt="" width="42" height="42">
+        <img class="auth-brand-word" src="{{asset `img/krsync-wordmark.png`}}" alt="KRSync" width="132" height="30">
+      </div>
+      <p class="eyebrow">Selamat datang kembali</p>
       <h1>Masuk KRSync</h1>
       <p class="auth-sub">Gunakan akun yang diberikan Admin Prodi.</p>
       {{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
@@ -35,9 +42,12 @@
           <label for="password">Password</label>
           <input type="password" id="password" name="password" required>
         </div>
-        <button class="btn" type="submit">Masuk</button>
+        <button class="btn" type="submit">Masuk {{template "navicon" "arrow-right"}}</button>
       </form>
-      <p class="hint">Akun dibuat oleh Admin Prodi. Tidak ada pendaftaran mandiri.</p>
+      <div class="auth-card-foot">
+        <strong>Belum punya akun?</strong>
+        <span>Akun dibuat oleh Admin Prodi. Tidak ada pendaftaran mandiri.</span>
+      </div>
     </div>
   </div>
 </section>

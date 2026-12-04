@@ -5,3 +5,7 @@
 *.test
 *.sqlite
 *.sqlite3
+
+# Aset merek yang dipakai template
+!public/img/krsync-icon.png
+!public/img/krsync-wordmark.png

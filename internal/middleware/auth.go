@@ -50,6 +50,26 @@ func (a *Auth) RequireLogin(next http.Handler) http.Handler {
 	})
 }
 
+// Optional mencoba mengisi data user dari cookie session, tetapi tetap
+// melanjutkan request sebagai tamu bila tidak ada session yang valid.
+// Dipakai halaman publik yang tampilannya berubah untuk user yang login.
+func (a *Auth) Optional(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		c, err := r.Cookie("session")
+		if err != nil {
+			next.ServeHTTP(w, r)
+			return
+		}
+		u, err := a.Svc.UserDariToken(r.Context(), c.Value)
+		if err != nil {
+			next.ServeHTTP(w, r)
+			return
+		}
+		ctx := context.WithValue(r.Context(), ctxKey{}, u)
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
 // RequireRole membatasi akses berdasarkan role user.
 // WAJIB dipasang SETELAH RequireLogin karena bergantung pada user di context.
 func (a *Auth) RequireRole(role string, next http.Handler) http.Handler {

@@ -1,38 +1,248 @@
-<!-- Pemilik: Vasco — Task 3: layout dan shell. -->
+<!-- Pemilik: Vasco — Task 3: beranda. -->
 {{define "content"}}
-{{/* Halaman beranda: hero sambutan dan tautan cepat sesuai role user. */}}
+{{if .User}}
+{{/* Beranda untuk user login: ringkasan peran dan pintasan kerja. */}}
 <section class="dash-hero">
-  <p class="eyebrow">Sistem KRS Prodi</p>
-  <h1>Selamat datang{{with .User}}{{if .Nama}}, {{.Nama}}{{end}}{{end}}</h1>
-  <p>Kelola rencana studi, pantau kuota kelas, dan ajukan KRS ke dosen wali dalam satu tempat.</p>
-  {{with .User}}
-  <div class="hero-actions">
-    {{if eq .Role "ADMIN_PRODI"}}
-    <a class="btn" href="/admin/rekap">Buka Rekap Kelas</a>
-    <a class="btn btn-light" href="/admin/kelas">Kelola Kelas</a>
-    {{else if eq .Role "MAHASISWA"}}
-    <a class="btn" href="/krs">Buka Dashboard Akademik</a>
-    <a class="btn btn-light" href="/krs/isi">Isi KRS</a>
-    {{else if eq .Role "DOSEN_WALI"}}
-    <a class="btn" href="/bimbingan">Tinjau Bimbingan</a>
-    {{end}}
+  <div class="dash-hero-copy">
+    <p class="eyebrow">{{if eq .User.Role "ADMIN_PRODI"}}Administrasi Prodi{{else if eq .User.Role "DOSEN_WALI"}}Bimbingan Akademik{{else}}Ruang Mahasiswa{{end}}</p>
+    <h1>Selamat datang, {{.User.Nama}}</h1>
+    <p>{{if eq .User.Role "ADMIN_PRODI"}}Kelola semester, kelas paralel, dan nilai dari satu tempat. Rekap keterisian kelas selalu mengikuti data terbaru.{{else if eq .User.Role "DOSEN_WALI"}}Tinjau pengajuan KRS mahasiswa bimbingan, beri catatan, lalu setujui saat rencana studinya sudah sesuai.{{else}}Susun rencana studi, pantau kuota kelas, dan ajukan KRS ke dosen wali. Semua status terlihat di dashboard.{{end}}</p>
+    <div class="hero-actions">
+      {{if eq .User.Role "ADMIN_PRODI"}}
+      <a class="btn" href="/admin/rekap">Buka Rekap Kelas {{template "navicon" "arrow-right"}}</a>
+      <a class="btn btn-light" href="/admin/kelas">Kelola Kelas</a>
+      {{else if eq .User.Role "MAHASISWA"}}
+      <a class="btn" href="/krs">Buka Dashboard Akademik {{template "navicon" "arrow-right"}}</a>
+      <a class="btn btn-light" href="/krs/isi">Isi KRS</a>
+      {{else if eq .User.Role "DOSEN_WALI"}}
+      <a class="btn" href="/bimbingan">Tinjau Bimbingan {{template "navicon" "arrow-right"}}</a>
+      {{end}}
+    </div>
   </div>
-  {{end}}
+  <aside class="dash-hero-note" aria-label="Alur singkat">
+    <span class="hero-note-kicker">Alur singkat</span>
+    <ol class="hero-mini-steps">
+      {{if eq .User.Role "ADMIN_PRODI"}}
+      <li><span>01</span>Atur kelas dan kuota</li>
+      <li><span>02</span>Input nilai mahasiswa</li>
+      <li><span>03</span>Pantau rekap prodi</li>
+      {{else if eq .User.Role "MAHASISWA"}}
+      <li><span>01</span>Susun rencana studi</li>
+      <li><span>02</span>Ajukan ke dosen wali</li>
+      <li><span>03</span>Cetak lembar KRS</li>
+      {{else}}
+      <li><span>01</span>Buka daftar bimbingan</li>
+      <li><span>02</span>Tinjau rincian KRS</li>
+      <li><span>03</span>Setujui atau revisi</li>
+      {{end}}
+    </ol>
+  </aside>
 </section>
 
-{{with .User}}
 <div class="quick-grid">
-  {{if eq .Role "ADMIN_PRODI"}}
-  <a class="quick" href="/admin/rekap"><span class="quick-kicker">Administrasi</span><strong>Rekap Kelas</strong><span class="quick-desc">Pantau keterisian kelas dan daftar tunggu.</span></a>
-  <a class="quick" href="/admin/kelas"><span class="quick-kicker">Administrasi</span><strong>Kelas Paralel</strong><span class="quick-desc">Atur jadwal, ruangan, dan kuota kelas.</span></a>
-  <a class="quick" href="/admin/nilai"><span class="quick-kicker">Akademik</span><strong>Input Nilai</strong><span class="quick-desc">Catat riwayat nilai mahasiswa.</span></a>
-  {{else if eq .Role "MAHASISWA"}}
-  <a class="quick" href="/krs"><span class="quick-kicker">Mahasiswa</span><strong>Dashboard Akademik</strong><span class="quick-desc">Lihat IPS, batas SKS, dan status KRS.</span></a>
-  <a class="quick" href="/krs/isi"><span class="quick-kicker">Mahasiswa</span><strong>Isi KRS</strong><span class="quick-desc">Pilih kelas dan ajukan rencana studi.</span></a>
-  <a class="quick" href="/krs/lembar"><span class="quick-kicker">Mahasiswa</span><strong>Lembar KRS</strong><span class="quick-desc">Cetak lembar rencana studi siap tanda tangan.</span></a>
-  {{else if eq .Role "DOSEN_WALI"}}
-  <a class="quick" href="/bimbingan"><span class="quick-kicker">Dosen Wali</span><strong>Mahasiswa Bimbingan</strong><span class="quick-desc">Tinjau dan setujui pengajuan KRS.</span></a>
+  {{if eq .User.Role "ADMIN_PRODI"}}
+  <a class="quick" href="/admin/rekap">
+    <span class="quick-icon">{{template "navicon" "grid"}}</span>
+    <span class="quick-body"><span class="quick-kicker">Administrasi</span><strong>Rekap Kelas</strong><span class="quick-desc">Pantau keterisian kelas dan daftar tunggu semester aktif.</span></span>
+    <span class="quick-arrow">{{template "navicon" "arrow-right"}}</span>
+  </a>
+  <a class="quick" href="/admin/kelas">
+    <span class="quick-icon">{{template "navicon" "calendar"}}</span>
+    <span class="quick-body"><span class="quick-kicker">Administrasi</span><strong>Kelas Paralel</strong><span class="quick-desc">Atur jadwal, ruangan, dosen pengampu, dan kuota.</span></span>
+    <span class="quick-arrow">{{template "navicon" "arrow-right"}}</span>
+  </a>
+  <a class="quick" href="/admin/nilai">
+    <span class="quick-icon">{{template "navicon" "pen"}}</span>
+    <span class="quick-body"><span class="quick-kicker">Akademik</span><strong>Input Nilai</strong><span class="quick-desc">Catat riwayat nilai untuk prasyarat dan perhitungan IPS.</span></span>
+    <span class="quick-arrow">{{template "navicon" "arrow-right"}}</span>
+  </a>
+  {{else if eq .User.Role "MAHASISWA"}}
+  <a class="quick" href="/krs">
+    <span class="quick-icon">{{template "navicon" "home"}}</span>
+    <span class="quick-body"><span class="quick-kicker">Mahasiswa</span><strong>Dashboard Akademik</strong><span class="quick-desc">Lihat IPS, batas SKS, status KRS, dan mata kuliah yang diambil.</span></span>
+    <span class="quick-arrow">{{template "navicon" "arrow-right"}}</span>
+  </a>
+  <a class="quick" href="/krs/isi">
+    <span class="quick-icon">{{template "navicon" "plus-square"}}</span>
+    <span class="quick-body"><span class="quick-kicker">Mahasiswa</span><strong>Isi KRS</strong><span class="quick-desc">Pilih kelas yang ditawarkan dan ajukan rencana studi.</span></span>
+    <span class="quick-arrow">{{template "navicon" "arrow-right"}}</span>
+  </a>
+  <a class="quick" href="/krs/lembar">
+    <span class="quick-icon">{{template "navicon" "file"}}</span>
+    <span class="quick-body"><span class="quick-kicker">Mahasiswa</span><strong>Lembar KRS</strong><span class="quick-desc">Cetak lembar rencana studi siap tanda tangan.</span></span>
+    <span class="quick-arrow">{{template "navicon" "arrow-right"}}</span>
+  </a>
+  {{else if eq .User.Role "DOSEN_WALI"}}
+  <a class="quick" href="/bimbingan">
+    <span class="quick-icon">{{template "navicon" "users"}}</span>
+    <span class="quick-body"><span class="quick-kicker">Dosen Wali</span><strong>Mahasiswa Bimbingan</strong><span class="quick-desc">Tinjau pengajuan KRS dan beri keputusan atau catatan revisi.</span></span>
+    <span class="quick-arrow">{{template "navicon" "arrow-right"}}</span>
+  </a>
   {{end}}
+</div>
+{{else}}
+{{/* Landing page publik. */}}
+<div class="landing-page">
+  <section class="hero-section">
+    <div class="hero-copy">
+      <h1>Rencana studi yang rapi, sampai <em>persetujuan dosen</em>.</h1>
+      <p class="hero-lead">KRSync menyatukan pengisian KRS, kuota kelas, daftar tunggu, dan keputusan dosen wali. Satu alur yang jelas untuk mahasiswa, dosen, dan admin prodi.</p>
+      <div class="hero-actions">
+        <a class="btn btn-lg" href="/login">Masuk ke KRSync {{template "navicon" "arrow-right"}}</a>
+        <a class="btn btn-light btn-lg" href="#cara-kerja">Lihat alur kerja</a>
+      </div>
+      <ul class="hero-points">
+        <li>{{template "navicon" "check"}}Validasi bentrok, SKS, dan prasyarat</li>
+        <li>{{template "navicon" "check"}}Status pengajuan yang jelas</li>
+        <li>{{template "navicon" "check"}}Lembar KRS siap cetak</li>
+      </ul>
+    </div>
+
+    <div class="hero-stage">
+      <figure class="stage-frame">
+        <img src="/static/img/login-campus.jpg" alt="Mahasiswa berkumpul di area kampus" loading="eager">
+        <figcaption><span>Prodi Teknik Informatika</span><span>Ganjil 2025/2026</span></figcaption>
+      </figure>
+      <article class="preview-card">
+        <header class="preview-head">
+          <span class="preview-pill">KRS semester ini</span>
+          <span class="badge badge-DISETUJUI">DISETUJUI</span>
+        </header>
+        <h2>Rencana studi Budi</h2>
+        <p class="preview-sub">8 SKS · 3 mata kuliah</p>
+        <ul class="preview-rows">
+          <li><span>Basis Data</span><span>3 SKS</span></li>
+          <li><span>Pemrograman Web</span><span>3 SKS</span></li>
+          <li><span>Jaringan Komputer</span><span>2 SKS</span></li>
+        </ul>
+        <div class="preview-progress" aria-hidden="true"><span></span></div>
+        <footer class="preview-foot"><span>Kuota aman di semua kelas</span><a href="/login">Lihat lembar</a></footer>
+      </article>
+      <div class="float-card">
+        <span class="float-icon">{{template "navicon" "check"}}</span>
+        <div><strong>Disetujui dosen wali</strong><span>Status terkunci, siap dicetak</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="role-strip" id="peran">
+    <div class="role-board">
+      <div class="role-board-head">
+        <p class="section-kicker">Tiga peran, satu alur</p>
+        <h2>Satu sistem untuk seluruh proses KRS.</h2>
+      </div>
+      <div class="role-columns">
+        <article class="role-col">
+          <span class="role-icon">{{template "navicon" "cap"}}</span>
+          <h3>Mahasiswa</h3>
+          <p>Susun rencana studi, pantau kuota, dan ajukan KRS tanpa berpindah aplikasi.</p>
+          <ul><li>Validasi otomatis saat memilih kelas</li><li>Daftar tunggu saat kursi penuh</li></ul>
+        </article>
+        <article class="role-col">
+          <span class="role-icon">{{template "navicon" "users"}}</span>
+          <h3>Dosen wali</h3>
+          <p>Tinjau pengajuan dengan rincian lengkap, lalu setujui atau minta revisi.</p>
+          <ul><li>Catatan revisi tersimpan</li><li>Riwayat keputusan per mahasiswa</li></ul>
+        </article>
+        <article class="role-col">
+          <span class="role-icon">{{template "navicon" "grid"}}</span>
+          <h3>Admin prodi</h3>
+          <p>Kelola kelas, jadwal, dan nilai sambil memantau keterisian kursi.</p>
+          <ul><li>Rekap kelas dan antrean</li><li>Data master dalam satu tempat</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature-section" id="fitur">
+    <div class="section-heading">
+      <p class="section-kicker">Yang dijaga sistem</p>
+      <h2>Aturan akademik berjalan otomatis, bukan diingat manual.</h2>
+      <p>KRSync memeriksa hal-hal yang sering terlewat sebelum KRS sampai ke dosen wali.</p>
+    </div>
+    <div class="bento">
+      <article class="bento-card bento-wide">
+        <span class="bento-icon">{{template "navicon" "bolt"}}</span>
+        <h3>Validasi sebelum menyimpan</h3>
+        <p>Bentrok jadwal, batas SKS, prasyarat, dan ekuivalensi diperiksa saat kelas ditambahkan. Kesalahan muncul di tempat, bukan saat persetujuan.</p>
+        <div class="check-chips">
+          <span>{{template "navicon" "check"}}Bentrok jadwal</span>
+          <span>{{template "navicon" "check"}}Batas SKS</span>
+          <span>{{template "navicon" "check"}}Prasyarat</span>
+          <span>{{template "navicon" "check"}}Ekuivalensi</span>
+        </div>
+      </article>
+      <article class="bento-card">
+        <span class="bento-icon">{{template "navicon" "clock"}}</span>
+        <h3>Kuota dan daftar tunggu</h3>
+        <p>Kursi penuh tidak lagi jadi jalan buntu. Mahasiswa masuk antrean, sistem mempromosikan saat ada kursi kosong.</p>
+        <div class="quota-meter">
+          <div class="quota-row"><span>Basis Data · A</span><strong>1/1</strong></div>
+          <div class="quota-bar"><span></span></div>
+          <div class="quota-note">2 mahasiswa di daftar tunggu</div>
+        </div>
+      </article>
+      <article class="bento-card">
+        <span class="bento-icon">{{template "navicon" "file"}}</span>
+        <h3>Persetujuan yang tercatat</h3>
+        <p>Setiap keputusan dosen menyimpan status dan catatan. KRS yang disetujui terkunci dari perubahan.</p>
+        <div class="flow-chips">
+          <span>DRAFT</span><i></i><span>DIAJUKAN</span><i></i><span class="is-done">DISETUJUI</span>
+        </div>
+      </article>
+      <article class="bento-card bento-wide">
+        <span class="bento-icon">{{template "navicon" "grid"}}</span>
+        <h3>Rekap untuk prodi</h3>
+        <p>Keterisian dan antrean per kelas terlihat dalam satu layar, siap dipakai saat rapat akademik.</p>
+        <div class="rekap-bars">
+          <div class="rekap-row"><span>Basis Data</span><div class="rekap-bar"><i class="is-full"></i></div><strong>1/1</strong></div>
+          <div class="rekap-row"><span>Pemrograman Web</span><div class="rekap-bar"><i class="is-half"></i></div><strong>0/40</strong></div>
+          <div class="rekap-row"><span>Jaringan Komputer</span><div class="rekap-bar"><i class="is-low"></i></div><strong>0/40</strong></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="steps-section" id="cara-kerja">
+    <div class="section-heading">
+      <p class="section-kicker">Cara kerja</p>
+      <h2>Dari memilih kelas sampai lembar KRS.</h2>
+    </div>
+    <ol class="steps">
+      <li class="step">
+        <span class="step-num">01</span>
+        <div class="step-body">
+          <h3>Masuk dengan akun prodi</h3>
+          <p>Akun dibuat oleh Admin Prodi. Mahasiswa, dosen wali, dan admin melihat menu sesuai perannya.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num">02</span>
+        <div class="step-body">
+          <h3>Susun rencana studi</h3>
+          <p>Pilih kelas yang ditawarkan. Sistem memeriksa jadwal, SKS, prasyarat, dan kuota secara langsung.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num">03</span>
+        <div class="step-body">
+          <h3>Ajukan dan pantau</h3>
+          <p>Dosen wali menyetujui atau memberi catatan revisi. Setelah disetujui, lembar KRS siap dicetak.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="cta-section">
+    <div class="cta-card">
+      <div class="cta-copy">
+        <p class="eyebrow">Mulai dari sini</p>
+        <h2>KRS semester ini menunggu disusun.</h2>
+        <p>Masuk dengan akun yang diberikan Admin Prodi. Tidak ada pendaftaran mandiri di KRSync.</p>
+      </div>
+      <a class="btn btn-light btn-lg" href="/login">Masuk ke KRSync {{template "navicon" "arrow-right"}}</a>
+    </div>
+  </section>
 </div>
 {{end}}
 {{end}}

@@ -1,24 +1,34 @@
 <!-- Pemilik: Vasco — Task 3: layout dan shell. -->
 {{define "layout"}}
-{{/* Kerangka halaman utama: head, header, sidebar, konten, dan footer. */}}
+{{/* Kerangka halaman: navigasi publik untuk tamu, shell dengan sidebar
+     mengambang untuk user yang sudah login. */}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f3eee4">
+  <meta name="theme-color" content="#eef3fa">
+  <meta name="description" content="KRSync — sistem Kartu Rencana Studi untuk mahasiswa, dosen wali, dan admin prodi.">
   <title>{{.Title}} — KRSync</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231b1916'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='18' fill='%23f3eee4' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{{asset `img/krsync-icon.png`}}">
   <link rel="stylesheet" href="{{asset `style.css`}}">
 </head>
-<body class="{{if not .User}}is-auth{{end}}">
+<body class="{{if .User}}is-app{{else}}is-public{{end}}{{if eq .Title "Masuk"}} is-auth{{end}}">
   <a class="skip" href="#konten">Lewati ke konten</a>
   {{template "header" .}}
-  <div class="shell{{if not .User}} shell-auth{{end}}">
-    {{if .User}}{{template "sidebar" .}}{{end}}
+  {{if .User}}
+  <div class="shell">
+    {{template "sidebar" .}}
     <main id="konten">{{template "content" .}}</main>
   </div>
+  <div class="scrim" data-sidebar-close aria-hidden="true"></div>
+  {{else}}
+  <main id="konten" class="landing">{{template "content" .}}</main>
+  {{end}}
   {{template "footer" .}}
   <script src="{{asset `app.js`}}" defer></script>
 </body>

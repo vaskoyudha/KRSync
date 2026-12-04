@@ -1,2 +1,22 @@
 <!-- Pemilik: Vasco — Task 3: layout dan shell. -->
-{{define "footer"}}{{/* Footer ringkas di bawah setiap halaman. */}}<footer class="foot">KRSync · Sistem KRS Prodi</footer>{{end}}
+{{define "footer"}}
+{{if .User}}
+<footer class="foot app-foot"><span>KRSync · Sistem KRS Prodi</span><span>Semester berjalan</span></footer>
+{{else if ne .Title "Masuk"}}
+<footer class="landing-foot">
+  <div class="landing-foot-inner">
+    <div class="landing-foot-brand">
+      <a class="brand" href="/"><img class="brand-logo" src="{{asset `img/krsync-icon.png`}}" alt="" width="36" height="36"><img class="brand-word" src="{{asset `img/krsync-wordmark.png`}}" alt="KRSync" width="119" height="27"></a>
+      <p>Satu alur untuk pengisian KRS, persetujuan dosen wali, dan rekap prodi.</p>
+    </div>
+    <nav class="landing-foot-links" aria-label="Tautan footer">
+      <a href="#fitur">Fitur</a>
+      <a href="#cara-kerja">Cara kerja</a>
+      <a href="#peran">Untuk siapa</a>
+      <a href="/login">Masuk</a>
+    </nav>
+  </div>
+  <p class="landing-foot-note">KRSync · Sistem KRS Prodi · 2026</p>
+</footer>
+{{end}}
+{{end}}

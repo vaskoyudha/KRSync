@@ -97,6 +97,21 @@ func loginWeb(t *testing.T, app http.Handler, email, password string) *http.Cook
 	return nil
 }
 
+// TestBerandaPublikDanLogin memastikan tamu melihat landing page dan user
+// yang sudah login melihat dashboard pada route yang sama.
+func TestBerandaPublikDanLogin(t *testing.T) {
+	_, app := testWeb(t)
+	guest := requestWeb(t, app, nil, "GET", "/", nil, http.StatusOK).Body.String()
+	if !strings.Contains(guest, "Mulai dari sini") || !strings.Contains(guest, "Masuk ke KRSync") {
+		t.Fatal("beranda tamu tidak menampilkan landing page")
+	}
+	budi := loginWeb(t, app, "budi@krsync.test", "mhs123")
+	dash := requestWeb(t, app, budi, "GET", "/", nil, http.StatusOK).Body.String()
+	if !strings.Contains(dash, "Selamat datang, Budi Santoso") || strings.Contains(dash, "Mulai dari sini") {
+		t.Fatal("beranda user login tidak menampilkan dashboard")
+	}
+}
+
 // TestApprovalDosenWali menguji alur menyetujui/meminta revisi KRS oleh
 // dosen wali, termasuk validasi catatan, deteksi form usang, dan hasil akhir.
 func TestApprovalDosenWali(t *testing.T) {
